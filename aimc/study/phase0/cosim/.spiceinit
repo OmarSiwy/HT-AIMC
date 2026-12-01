@@ -1,0 +1,7 @@
+* ngspice settings for every deck here (sky130 spinit, one thread: the BSIM4 OpenMP pool lost to one thread on these decks)
+set ngbehavior=hsa
+set skywaterpdk
+set ng_nomodcheck
+set num_threads=1
+option noinit
+option klu

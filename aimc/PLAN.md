@@ -18,7 +18,15 @@ Kit: sky130A. Every number is derived from a kit card through gm/ID, so another 
 - ESPice is not in the shell (source at `EDA-Tools/Simulator/ESPice`, no release binary in `sources.json`).
 - **layoutrack is not used** (user, 2026-11-30). KLayout and Magic directly. `rla.sky130` and
   `rla.verify` need layoutrack, so only rla's kit-free core is available.
-- Verilog-A compiles with openvaf-r first. If it fails on a model, use VerA (`vera --emit-osdi`).
+- **Verilog-A for ngspice compiles with VerA only** (`vera --emit-osdi`). The shell's openvaf-r runs `@(cross)` and
+  `@(timer)` bodies at every evaluation with no error, misplaces `transition`, and rejects `$rdist_normal`,
+  so compiling there does not mean correct (`study/phase0/cosim`). Reproduced by the orchestrator: cross,
+  timer, transition, the native-vs-VA check at tt and ss, the bench-as-ports run at 10p, and stop/fix on c01.
+- Known limits of VerA OSDI in ngspice: "Timestep too small" when a timer lands one rounding residue
+  before a step (a one-line fix exists, `study/phase0/cosim/boundstep.diff`; not applied, `ask` at G0a);
+  no `$strobe` or `final_step` output, so checks read saved nodes; start from DC.
+- Deck cost: ngspice expands all 51 sections of `sky130.lib.spice` (about 100 s). `flow.py run` includes
+  only the wanted section. The `mc` section fails for `nfet_01v8` on ngspice 45: use `*_mm`.
 - Schemify `builtin/`: sprack `_core` is built. secular (`rla`) and layoutrack `_core` are not.
   gmidw and cktimg are pure Python. By plain `PYTHONPATH` gmidw, sprack, cktimg and rla fail to import;
   layoutrack imports (its core is loaded lazily). The flake now builds the other four as packages.
@@ -88,14 +96,14 @@ Tile level stays in `arch/`, `tb/`, `sim/`.
 - **Tile, architecture level.** `tb/tb_aimc_tile.va` and `tb/tb_ml_layer.va` on VerA. Frozen at G0a.
   A child's measured value enters as a parameter override; each tile parameter already names one effect.
 - **Block level.** One sprack bench per block on ngspice. The device under test is `beh` (Verilog-A
-  through openvaf-r), `sch` or `ext`. Each bench measures the tile parameters that block owns.
+  through VerA OSDI), `sch` or `ext`. Each bench measures the tile parameters that block owns.
 - **Tile, transistor level.** A reduced tile (small NR), every block at `sch` or `ext`, codes compared
   with the golden from the format macros. Used for G1f and G5.
 
-Unknown, resolved in phase 0: whether one simulator can run the Verilog-A testbench around a
-transistor netlist (ESPice with VerA, or ngspice with OSDI). If none can, the transistor-level tile
-bench is a SPICE deck plus a Python golden, frozen at G0b and shown equal to the VerA bench on the
-behavioral tile first.
+Resolved in phase 0: ngspice with VerA OSDI runs the VA testbench around transistors if the bench's
+DUT pins become ports (4 edits) and the checks move to Python on saved nodes. Both, plus the VerA timer
+fix, are G0b questions for the human. Without them: a SPICE deck with the same Python checks. Either way
+it must be shown equal to the bench on the behavioral tile first, with non-ideal tiles too.
 
 ## Phases
 
@@ -218,3 +226,19 @@ Replace the projected numbers in `docs/density.md` with the extracted tile's.
    phase 1 repeats it over seeds, and every phase 2 `derive.py` also reports 4 and 8 bit.
 3. Deliverable: a bare tile macro. No pads, no shuttle pin budget.
 4. Commit under `aimc/` at each gate, on branch `aimc-flow`: yes.
+
+## Unattended mode (user, 2026-11-30 night: "go until the end by yourself")
+
+The human is away and has delegated the picks. The orchestrator continues past each DECIDE under these rules.
+
+- Every DECIDE is made by the orchestrator from the written record, marked `PROVISIONAL (delegated)` in the
+  decision record with the evidence, the runner-up and what would reverse it. It is never called signed.
+- A freeze is committed with "provisional" in the message. The human re-signs or reverses it on return.
+- Not delegated, and left as `ask`: any waiver, any relaxed limit, any edit to a frozen spec or bench to
+  pass, final sign-off (G7). An unmet spec goes back a stage or stops that branch. It is not lowered.
+- Not done without the human: pushes, deleting anything outside this project's own scratch, changes to the
+  Schemify or VerA checkouts, `nix-collect-garbage`, changing `flake.nix` beyond tools this flow needs.
+  The one exception already asked for: filing the VerA timer bug upstream.
+- A stage whose evidence is not there does not start. "The end" may be a clean stop with the reason.
+- Stop all simulation if free disk is under 15 GB. Kill only by verified PID.
+- Open items for the human, newest last, in `aimc/ASK.md`, one block each: question, evidence, options, pick.

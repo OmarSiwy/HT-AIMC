@@ -1,0 +1,11 @@
+--- lib/osdi_dyn/eval.zig
++++ lib/osdi_dyn/eval.zig
+@@ -253,7 +253,7 @@
+             self.bound = if (@hasField(D.Instance, "bound_step")) self.inst.bound_step else std.math.inf(f64);
+             if (sim.kind != .tran) return;
+             const bp = D.pendingBreakpoint(&self.inst, self.t_acc) orelse return;
+-            const b = if (bp > sim.t) bp - sim.t else sim.t - self.t_acc;
++            const b = if (bp - sim.t > 1e-9 * bp) bp - sim.t else sim.t - self.t_acc;
+             if (b > 0) self.bound = @min(self.bound, b);
+         }
+     };
