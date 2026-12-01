@@ -1,0 +1,658 @@
+{
+  "nodes": {
+    "asap7": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1721314045,
+        "narHash": "sha256-/U+NHOPT+qL1I2h2q4WudvLYNxQmCwxtJ9KANe9PPpw=",
+        "owner": "The-OpenROAD-Project",
+        "repo": "asap7_pdk_r1p7",
+        "rev": "58d72c9d291e186a77468586ab0c43d8a21eda6a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "The-OpenROAD-Project",
+        "repo": "asap7_pdk_r1p7",
+        "type": "github"
+      }
+    },
+    "conformance": {
+      "inputs": {
+        "flake-utils": [
+          "schemify",
+          "sprack",
+          "flake-utils"
+        ],
+        "nixpkgs": [
+          "schemify",
+          "sprack",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794243639,
+        "narHash": "sha256-DyZQ4Dl4Iv7JeYTgmwVpt0d2nwrSSQ7ikWz/EZU8XwE=",
+        "ref": "main",
+        "rev": "4d565dd4e7ca6e7304a3619031df6c17846ae1f1",
+        "revCount": 118,
+        "type": "git",
+        "url": "https://github.com/Scouren/Conformance-Suite"
+      },
+      "original": {
+        "ref": "main",
+        "rev": "4d565dd4e7ca6e7304a3619031df6c17846ae1f1",
+        "type": "git",
+        "url": "https://github.com/Scouren/Conformance-Suite"
+      }
+    },
+    "conformance_2": {
+      "inputs": {
+        "flake-utils": [
+          "vera",
+          "flake-utils"
+        ],
+        "nixpkgs": [
+          "vera",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792934738,
+        "narHash": "sha256-oHaL3MM8huTJdBZeZnbfk9zdgXxG397IMknUw0Q5Jtk=",
+        "owner": "OpenFAT",
+        "repo": "VAMS-Conformance-Suite",
+        "rev": "044c6cced380ad62bfd43c5ef76400b0f964697a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "OpenFAT",
+        "repo": "VAMS-Conformance-Suite",
+        "type": "github"
+      }
+    },
+    "flake-compat": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1696426674,
+        "narHash": "sha256-kvjfFW7WAETZlt09AgDn1MrtKzP7t90Vf7vypd3OL1U=",
+        "owner": "edolstra",
+        "repo": "flake-compat",
+        "rev": "0f9255e01c2351cc7d116c072cb317785dd33b33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "edolstra",
+        "repo": "flake-compat",
+        "type": "github"
+      }
+    },
+    "flake-compat_2": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1696426674,
+        "narHash": "sha256-kvjfFW7WAETZlt09AgDn1MrtKzP7t90Vf7vypd3OL1U=",
+        "owner": "edolstra",
+        "repo": "flake-compat",
+        "rev": "0f9255e01c2351cc7d116c072cb317785dd33b33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "edolstra",
+        "repo": "flake-compat",
+        "type": "github"
+      }
+    },
+    "flake-compat_3": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1696426674,
+        "narHash": "sha256-kvjfFW7WAETZlt09AgDn1MrtKzP7t90Vf7vypd3OL1U=",
+        "owner": "edolstra",
+        "repo": "flake-compat",
+        "rev": "0f9255e01c2351cc7d116c072cb317785dd33b33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "edolstra",
+        "repo": "flake-compat",
+        "type": "github"
+      }
+    },
+    "flake-utils": {
+      "inputs": {
+        "systems": "systems"
+      },
+      "locked": {
+        "lastModified": 1794427683,
+        "narHash": "sha256-o7ey9gEilsxaifqJWnBDlYSKbNWYQYtKwDyXeZU2kaU=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "cd489559845d81f673a12885576016c65cbe9363",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "flake-utils_2": {
+      "inputs": {
+        "systems": "systems_2"
+      },
+      "locked": {
+        "lastModified": 1731533236,
+        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "flake-utils_3": {
+      "inputs": {
+        "systems": "systems_5"
+      },
+      "locked": {
+        "lastModified": 1731533236,
+        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "freepdk45": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1608196087,
+        "narHash": "sha256-UMGO8bOnw6dXUGWnTlesdjpDS+yWGcN7kKdoZ/lEDBk=",
+        "owner": "baichen318",
+        "repo": "FreePDK45",
+        "rev": "a75cb116a3efd1d3ae05b695285452e6ffbc7ca5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "baichen318",
+        "repo": "FreePDK45",
+        "type": "github"
+      }
+    },
+    "gf180mcu_fd_pr": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792400777,
+        "narHash": "sha256-U1+kW3dQEzd+tJMj97Xhwg4e/wmBfmxeTzsIrZVA+ds=",
+        "owner": "fossi-foundation",
+        "repo": "globalfoundries-pdk-libs-gf180mcu_fd_pr",
+        "rev": "5e4be8726e2ae8be099c4131f697a353d6457874",
+        "type": "github"
+      },
+      "original": {
+        "owner": "fossi-foundation",
+        "repo": "globalfoundries-pdk-libs-gf180mcu_fd_pr",
+        "rev": "5e4be8726e2ae8be099c4131f697a353d6457874",
+        "type": "github"
+      }
+    },
+    "ihp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794327219,
+        "narHash": "sha256-iv1N3E7AyB2h5x2nK4a7KHIioi1M5Z0Z+nstfeYzl+8=",
+        "owner": "IHP-GmbH",
+        "repo": "IHP-Open-PDK",
+        "rev": "e73adb4045731ddec21634146d536380057f6a26",
+        "type": "github"
+      },
+      "original": {
+        "owner": "IHP-GmbH",
+        "repo": "IHP-Open-PDK",
+        "type": "github"
+      }
+    },
+    "interop": {
+      "inputs": {
+        "nixpkgs": [
+          "schemify",
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1796007274,
+        "narHash": "sha256-YDjGAU8pKtn8ouMWIvf+J8/QJ2XZ7ZNSzbao0kk3owg=",
+        "owner": "Scouren",
+        "repo": "Interoperate",
+        "rev": "937c0c74542e7b1d4b96b4dacde9d9262f4f0e68",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Scouren",
+        "repo": "Interoperate",
+        "rev": "937c0c74542e7b1d4b96b4dacde9d9262f4f0e68",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1795371335,
+        "narHash": "sha256-oa2P5WZer1A4wuhatl92JyHHEjrrOdIyuvTuI5LUi9Q=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "619c39f6eac5d1ed6b8f073a9414baf7034b2356",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-x86_64-darwin": {
+      "locked": {
+        "lastModified": 1791244311,
+        "narHash": "sha256-cy5PsNucfXU5+KtLR+S9/zdkWOUplhL5Xr0LQWhSYbs=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "2bd3427b41d10b8318383195efe502ed1baca6cd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-26.05-darwin",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1782948114,
+        "narHash": "sha256-AXmz9ho4Lud5CsbrZsuSVwpQZ4o5FgZ1chxBn5cJ8+0=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "9e92285f211dad236540fd617d7e30e0b99bc0e1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_3": {
+      "locked": {
+        "lastModified": 1786719841,
+        "narHash": "sha256-QcpQOT0NQEFkI77t+YXPZqDJc35iIodG7zinieOwFUg=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "8be7bd0c83f12e2e3bbba07c9044d6fed9e66f7f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "schemify": "schemify",
+        "vera": "vera"
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "schemify",
+          "interop",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792307278,
+        "narHash": "sha256-wJgFFtw/vlzsjWrQFmTn40TTkSkqHM4XXN0nh4q4uMk=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "42076d1c6a0fb405ed04f9a674e4a8f69de62ba3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "schemify": {
+      "inputs": {
+        "flake-utils": "flake-utils",
+        "interop": "interop",
+        "nixpkgs": "nixpkgs",
+        "sprack": "sprack",
+        "zig-overlay": "zig-overlay_2"
+      },
+      "locked": {
+        "lastModified": 1796083010,
+        "narHash": "sha256-s4NS5/Qwsz7Vuo2wnSxNezG19K33YgBHK7N8OQ2UwmE=",
+        "ref": "agent-snapshot",
+        "rev": "51ee5a58c733cc12f47fd9cd8fd7b3b2dec0627a",
+        "revCount": 20,
+        "submodules": true,
+        "type": "git",
+        "url": "file:///home/omare/Documents/Projects/EDA-Tools/Schematic/Schemify-zig"
+      },
+      "original": {
+        "ref": "agent-snapshot",
+        "submodules": true,
+        "type": "git",
+        "url": "file:///home/omare/Documents/Projects/EDA-Tools/Schematic/Schemify-zig"
+      }
+    },
+    "sky130_fd_pr": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793723251,
+        "narHash": "sha256-2qJFBqmOz5wO7WKQoVD2TKPaDDFkyw3jeCilVnJO4JU=",
+        "owner": "fossi-foundation",
+        "repo": "skywater-pdk-libs-sky130_fd_pr",
+        "rev": "29b55153fd9f4badef05a02667184b81789d1f61",
+        "type": "github"
+      },
+      "original": {
+        "owner": "fossi-foundation",
+        "repo": "skywater-pdk-libs-sky130_fd_pr",
+        "type": "github"
+      }
+    },
+    "sprack": {
+      "inputs": {
+        "asap7": "asap7",
+        "conformance": "conformance",
+        "flake-utils": "flake-utils_2",
+        "freepdk45": "freepdk45",
+        "gf180mcu_fd_pr": "gf180mcu_fd_pr",
+        "ihp": "ihp",
+        "nixpkgs": "nixpkgs_2",
+        "sky130_fd_pr": "sky130_fd_pr",
+        "vacask-src": "vacask-src",
+        "zig-overlay": "zig-overlay",
+        "zls": "zls"
+      },
+      "locked": {
+        "path": "./builtin/sprack",
+        "type": "path"
+      },
+      "original": {
+        "path": "./builtin/sprack",
+        "type": "path"
+      },
+      "parent": [
+        "schemify"
+      ]
+    },
+    "systems": {
+      "locked": {
+        "lastModified": 1791244623,
+        "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_2": {
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_3": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_4": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_5": {
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_6": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "vacask-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794582867,
+        "narHash": "sha256-Y1ApTXMwgv4z664q7YaM1xIDIiRH5DiLwp6FKR6UPlI=",
+        "ref": "refs/heads/main",
+        "rev": "b2c15511a1a7c6246cca6bcfd8d38bfb3c750d7a",
+        "revCount": 1139,
+        "type": "git",
+        "url": "https://codeberg.org/arpadbuermen/VACASK"
+      },
+      "original": {
+        "rev": "b2c15511a1a7c6246cca6bcfd8d38bfb3c750d7a",
+        "type": "git",
+        "url": "https://codeberg.org/arpadbuermen/VACASK"
+      }
+    },
+    "vera": {
+      "inputs": {
+        "conformance": "conformance_2",
+        "flake-utils": "flake-utils_3",
+        "nixpkgs": "nixpkgs_3",
+        "nixpkgs-x86_64-darwin": "nixpkgs-x86_64-darwin",
+        "zig-overlay": "zig-overlay_3"
+      },
+      "locked": {
+        "lastModified": 1793657412,
+        "narHash": "sha256-wMoomDbZHBd8M8cdTbNeldcRwtErQgGkXSiujyIZKbg=",
+        "ref": "refs/tags/v0.23.0",
+        "rev": "0bc0092b345e7b87977e7240660ce6767ea78367",
+        "revCount": 2990,
+        "type": "git",
+        "url": "file:///home/omare/Documents/Projects/EDA-Tools/Simulator/VerA"
+      },
+      "original": {
+        "ref": "refs/tags/v0.23.0",
+        "type": "git",
+        "url": "file:///home/omare/Documents/Projects/EDA-Tools/Simulator/VerA"
+      }
+    },
+    "zig-flake": {
+      "inputs": {
+        "nixpkgs": [
+          "schemify",
+          "sprack",
+          "zls",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794400348,
+        "narHash": "sha256-ge/Hg9mrl90G8qBWrX0XjV1t0XVRduCg8vT63KVJEPo=",
+        "owner": "silversquirl",
+        "repo": "zig-flake",
+        "rev": "a16d0a105ba8f33a35b04ef67194e35784022a66",
+        "type": "github"
+      },
+      "original": {
+        "owner": "silversquirl",
+        "repo": "zig-flake",
+        "type": "github"
+      }
+    },
+    "zig-overlay": {
+      "inputs": {
+        "flake-compat": "flake-compat",
+        "nixpkgs": [
+          "schemify",
+          "sprack",
+          "nixpkgs"
+        ],
+        "systems": "systems_3"
+      },
+      "locked": {
+        "lastModified": 1795653043,
+        "narHash": "sha256-alGve0BY9JUFxtL5J+obMocAOVGJnbpiQsQwp18L7T0=",
+        "owner": "mitchellh",
+        "repo": "zig-overlay",
+        "rev": "162e5b9b43cb69fbd7b52c19d555c23932e19721",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mitchellh",
+        "repo": "zig-overlay",
+        "type": "github"
+      }
+    },
+    "zig-overlay_2": {
+      "inputs": {
+        "flake-compat": "flake-compat_2",
+        "nixpkgs": [
+          "schemify",
+          "nixpkgs"
+        ],
+        "systems": "systems_4"
+      },
+      "locked": {
+        "lastModified": 1795653043,
+        "narHash": "sha256-alGve0BY9JUFxtL5J+obMocAOVGJnbpiQsQwp18L7T0=",
+        "owner": "mitchellh",
+        "repo": "zig-overlay",
+        "rev": "162e5b9b43cb69fbd7b52c19d555c23932e19721",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mitchellh",
+        "repo": "zig-overlay",
+        "type": "github"
+      }
+    },
+    "zig-overlay_3": {
+      "inputs": {
+        "flake-compat": "flake-compat_3",
+        "nixpkgs": [
+          "vera",
+          "nixpkgs"
+        ],
+        "systems": "systems_6"
+      },
+      "locked": {
+        "lastModified": 1792326242,
+        "narHash": "sha256-RKLMwqJUag/IQSZD6DhqWW/9JSNSg0hJeG4Ww5WqQ2A=",
+        "owner": "mitchellh",
+        "repo": "zig-overlay",
+        "rev": "e7e40b6e759546e3da1182ddc338c165862b5a54",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mitchellh",
+        "repo": "zig-overlay",
+        "type": "github"
+      }
+    },
+    "zls": {
+      "inputs": {
+        "nixpkgs": [
+          "schemify",
+          "sprack",
+          "nixpkgs"
+        ],
+        "zig-flake": "zig-flake"
+      },
+      "locked": {
+        "lastModified": 1794608446,
+        "narHash": "sha256-TFMDd8FQ2lNRhxoj9Fwn8P11NOmIg40YiRLUOwpQ9h8=",
+        "owner": "zigtools",
+        "repo": "zls",
+        "rev": "9d9c9d2c41b15ed00e2b1004780e069fef495109",
+        "type": "github"
+      },
+      "original": {
+        "owner": "zigtools",
+        "repo": "zls",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

@@ -132,5 +132,5 @@ independent d01 program agrees on all four draws, engine equals vamini on 22/22.
 
 ## 11. Throughput at equal area (user, 2026-12-01)
 Applied: spec row `tops_mm2_vs_digital` replaces `tops_vs_digital`, PLAN definitions updated, `study/AREA.md` sets what area includes, all families told. The earlier TOPS table, including "digital leads", is not the ranking any more.
-Not final: n01's area (0.634 TOPS/mm2 at tt, against the best digital 0.415, 0.372 against 0.185 at ss/125 vs ss/-40) leaves out recombination, block adders, the per-tile output scale and the reference. Digital includes
-weights and block adders. Estimated missing part about a quarter of n01's area, so the lead shrinks but probably does not vanish. Families asked to recount.
+Not final: n01 as reported is 0.634 TOPS/mm2 at tt (digital 0.415) and 0.430 at ss/-40/1.62 (digital 0.185 at ss/-40/1.60). Its area leaves out recombination, block adders, the per-tile output scale and the reference. Digital includes
+weights and block adders. The missing part was guessed by the orchestrator at about a quarter of n01's area (not computed), which would leave n01 ahead but narrower. Families asked to recount.
