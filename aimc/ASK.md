@@ -241,3 +241,11 @@ Verdict: no architecture in the document survives; c01 stays (the sky130 reading
 ## 27. Literature reading for ASAP7 (sota-lit, ~14:00)
 Measured digital in-memory macros: 16.3 TOPS/mm2 (22 nm, 4b x 4b), 41.6 (12 nm, 4b/8b), 221 (5 nm, 4b x 4b), 55.0 (3 nm, INT12 x INT12). None at 7 nm found. No analog silicon at 16 nm or below found above a digital macro of its node. Operation counts differ; only the direction is usable.
 c01's lead on sky130 (5x on B) is against a 0.42 TOPS/mm2 digital tile and says nothing about ASAP7. Capacitance needed at 0.7 V is about 6.6 times (agent's arithmetic, not checked). One pass per word survives the kit change (levels 22.6 mV apart, 4.2 mV accuracy).
+
+## 28. Digital bar at ASAP7, first estimate by the orchestrator (2026-12-01 ~14:15)
+Native 6-bit sign-magnitude column of 64 rows, adder tree registered at every level, synthesised with yosys+ABC against the ASAP7 RVT TT liberty (0.7 V, 25 C; `study/asap7/digital/`): 1,264 um2 of cells per 64 MACs (no wires, no weight storage, no clock), combinational path 278 ps (multiplier and sign in one stage).
+With weight latches, 0.70 density and 5 % overhead (ASSUMED): about 31 um2 per MAC, 2.0 mm2 for 256 x 256. At a 0.34 ns clock (path plus setup and clk-to-q, not timed): A 385 TOPS, about 19,000 TOPS in 100 mm2. Not laid out, not pipelined for speed.
+c01's capacitors at sky130: four 1.53 pF lines, one dummy line, 32 converters with two 240 fF integration capacitors, about 23 pF per 64x4 tile. Keeping the signal-to-noise at 0.7 V needs (1.8/0.7)^2 = 6.6 times that, 152 pF.
+Per tile and 256x256: 127,000 um2 and 32.5 mm2 at 1.2 fF/um2, 76,000 and 19.5 at 2.0, 38,000 and 9.7 at 4.0 (ASAP7 has no capacitor layer, densities ASSUMED; capacitors may sit over logic). Against about 2 mm2 for digital.
+So c01's capacitors alone are 5 to 16 times the digital tile's area. c01 is faster than digital per pass only if its issue interval stays under the 0.34 ns here. Direction: at 7 nm B is digital's by about a factor of 5 to 16 or more before c01's other parts. First version of this line said 300 pF and 25 to 85 mm2: a guess, wrong, replaced by the computed values.
+Not evidence: wires, power, matching, comparator speed at 0.7 V, the digital path pipelining. The agents' results replace it.

@@ -1,0 +1,6 @@
+read_verilog col.v
+synth -top col -flatten
+read_liberty -lib AO.lib INVBUF.lib OA.lib SEQ.lib SIMPLE.lib
+dfflibmap -liberty SEQ.lib
+abc -liberty SIMPLE.lib -liberty INVBUF.lib -liberty AO.lib -liberty OA.lib -D 200 -script +strash;ifraig;scorr;dc2;dch,-f;map,-B,0.9,-D,200;topo;buffer,-c;topo;upsize,-D,200;dnsize,-D,200;stime,-p
+stat -liberty SIMPLE.lib -liberty INVBUF.lib -liberty AO.lib -liberty OA.lib -liberty SEQ.lib
