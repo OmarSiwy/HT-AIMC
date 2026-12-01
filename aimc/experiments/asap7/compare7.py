@@ -11,7 +11,7 @@ EN = json.load(open(os.path.join(H_, 'digital', 'energy.json')))
 GRID = tuple(float(x) for x in os.environ.get('GRID', '1.2,1.4,1.6,1.8,2.0,2.25,2.5,2.8').split(','))
 TDEC = {'TT/27/0.7': 75.6e-12, 'SS/-40/0.63': 140e-12, 'FF/125/0.77': 52e-12}      # simulated comparator decision at 20 uV, 1.5 fF of C_int per input fin (comparator7.py, C_int 1000 fF); 20 % margin added
 FIN_PER_FF = 0.667
-CAL = {'pair 64x2': 2.0, 'quad 32x4': 2.2, 'c05 32x2': 1.6, 'pair 128x2': 2.0, 'oct 16x8': 2.0, 'quad 16x4': 1.6, 'pair 32x2, 2 passes': 1.8, 'pair 16x2': 1.2, 'oct 8x8': 1.6, 'quad 8x4': 1.4, 'c01p 64x1': 1.6, 'c01 64x1, 2 passes': 1.8}      # n from the 192 x 4 calibration, D <= 0.033 (compare7.py with NSEQ=192 DRAWS=4 D_OK=0.033), used when FAST=1
+CAL = {'pair 128x2': 1.8, 'c01 64x1, 2 passes': 1.6, 'c01p 64x1': 1.5, 'pair 32x2, 2 passes': 1.6, 'c05 32x2': 1.4, 'pair 16x2': 1.0, 'pair 64x2': 1.6, 'quad 8x4': 1.0, 'quad 16x4': 1.5, 'quad 32x4': 1.8, 'oct 8x8': 1.5, 'oct 16x8': 1.6}      # n from the 192 x 4 calibration, D <= 0.033 (compare7.py with NSEQ=192 DRAWS=4 D_OK=0.033), used when FAST=1
 D_OK, W_OK = float(os.environ.get('D_OK', '0.035')), 26.6                                      # common margin for every variant: gate is 0.04 and 26.1 dB
 VAR = (('pair 128x2', 128, 2, 1, 1), ('c01 64x1, 2 passes', 64, 1, 2, 1), ('c01p 64x1', 64, 1, 1, 1), ('pair 32x2, 2 passes', 32, 2, 2, 1), ('c05 32x2', 32, 2, 1, 1), ('pair 16x2', 16, 2, 1, 1), ('pair 64x2', 64, 2, 1, 1), ('quad 8x4', 8, 4, 1, 2), ('quad 16x4', 16, 4, 1, 2), ('quad 32x4', 32, 4, 1, 2), ('oct 8x8', 8, 8, 1, 4), ('oct 16x8', 16, 8, 1, 4))
 def cint(sig, p, cores=1):

@@ -1,6 +1,7 @@
 # Analog in-memory compute tiles on ASAP7: which architecture wins, and why
 
-> **Under correction (2026-12-01, 15:15).** An agent found that the accuracy model left out the share of the line's signal taken by the converter's hold capacitor. With it (and with line noise counted consistently), c06 as sized fails the accuracy gate (D 0.041 against 0.04) and the +25 % noise stress (D 0.061). The Verilog-A views of c01p, c05 and c06 may share the omission and are unchecked. Every charge-cell number below is being recalibrated; treat them as optimistic until this note is gone.
+> **Withdrawn (2026-12-01): there is no established winner on ASAP7.** The accuracy model left out the share of the line's signal taken by the converter's hold capacitor. Recalibrated at full budget (192 x 4, D <= 0.033), c06 gives 25,400 TOPS in 100 mm2 (slow 16,300, fast 27,900) against digital's 25,500 (20,700, 28,500): a tie at typical, 2 % behind at fast, 21 % behind at slow, and 822 against 880 TOPS at 256 x 256. It is about 3.4 times ahead on TOPS/W (41 against 12) under the bus and comparator assumptions. The c06 figures below and in every chapter are from before the correction and must not be quoted. The Verilog-A views may share the omission. Six combinations are being tested.
+
 
 
 **Winner (provisional): [`arch/c06_pair64`](arch/c06_pair64/README.md)**: a charge-domain tile, one 6-bit word per pass, two 64-row MOS-capacitor lines of opposite sign per converter.
