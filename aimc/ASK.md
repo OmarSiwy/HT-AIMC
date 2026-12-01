@@ -186,3 +186,7 @@ Best A: n01 NR 16 sizes x2 53.5 tt / 32.5 ss-40 (B 35.9/21.9); n08 x2 60.7 tt / 
 TOPS/W it gave earlier (n01 1.33, n08 1.04, n04 0.81) are withdrawn by its author (energy code missed flop clock pins and some vector nets); now n01 B 1.09, n01 A 0.63, n08 0.29, all still called upper bounds.
 - "c01 dominates n01 in A and B" (items 14 and the orchestrator's message to the user) is false for A: at ss/-40/1.62 n08 x2 (37.4) and n01 x2 (32.5) are above c01 A (31.7); at tt c01 62.3 is just above n08 60.7. In B c01 is far ahead of every charge_pipe design (213 tt, 109 ss-40 against at most 46.4, 23.3).
 - NR 32 x2 not evaluated (tool error twice, it stopped as told). NR 8 excluded by its own line-swing criterion.
+
+## 16. digital, equal-area bar (2026-12-01, reported 11:01). Supersedes item 11's digital figures
+Best digital TOPS/mm2 per corner, native 6 bit one pass, inclusive area, 5-seed median: tt 0.423, ss/-40/1.60 0.192, ss/100 0.216, ff/-40 0.692, ff/100 0.693 (B: 42.3, 19.2, 21.6, 69.2, 69.3). d01 best: 0.336, 0.146, 0.166, 0.523, 0.516. First two reports contained untimed paths and are invalid (author).
+A bar unchanged: native_fast, 102 tt / 44.8 ss-40 (from retime.json, its values). Its own uncertainty on B: +11 to 18 % if wires are isolated. Orchestrator checked: self-check passes, hashes, arithmetic of the table. Not rerun: the synthesis and timing.
