@@ -165,3 +165,7 @@ Best passing n01: NR 32, one fixed LSB of 4, n_il 6, M 3: 83.2 mm2, A 38.6 TOPS 
 
 **Current domain, scope cut (orchestrator, user wants less usage).** Its own early figure is about 12 TOPS per 100 mm2 at tt inclusive (a01, A 5.5), not checked, 3.4x below digital. Told to bound the other views instead of running them, and
 to report within 40 minutes. Consequence: the views it drops are ruled out on arithmetic bounds, not on measured corners. Earlier status: one shared-scratchpad file at the top level for about a minute, and four processes at times.
+
+**Current domain stopped by the user (2026-12-01, about 10:20 local)**, not just cut. Its files stay in study/current_domain as it left them: no report, figures unverified, its own last message said to use nothing from there. Decision on it: excluded from the ranking for lack of a report.
+No process of it was found after the stop. Reopening it means resuming or relaunching.
+p2-pipe is running again: the A/B message sent earlier reached it after its recount report. It is searching its best design for A and for B, so charge_pipe files have moved since the orchestrator verified them (snapshot kept). The recount figures in item 13 are from the verified snapshot.
