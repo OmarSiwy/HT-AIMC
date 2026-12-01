@@ -1,17 +1,18 @@
 """Orchestrator's independent check of the paired short lines (sota-wave R1/R2) and their combination with one pass per word. Own numpy tile (not wfloor.py, not floor.py): network in the loop, 6 bit, power-of-two range.
 usage: pair.py PHASE1_DIR TAG SEG H PASSES(1|2) CMP_uV OSV_uV [k=v ...]   SEG rows per line, H lines per conversion (H = 1: line against a dummy line; H even: half of them on each converter input)
-Noise: line kT/C (H lines, plus a dummy if H = 1), kT/C of the sampled converter nodes (2 nodes, C_h against the line), comparator (sigma_cmp, x sqrt(cores)), offset per conversion. Line: SEG(7 cu + cw) + cfix."""
+Noise: line kT/C (H lines, plus a dummy if H = 1), kT/C of the sampled converter nodes (2 nodes, C_h against the line), comparator (sigma_cmp, x sqrt(cores)), offset per conversion. Line: SEG(7 cu + cw) + cfix.
+share=1 (default): the sampled node c_h takes its share of the line's charge, so the signal at the comparator is cl/(cl+ch) of the line's. nscale multiplies every white noise."""
 import sys, math, numpy as np
 sys.path.insert(0, sys.argv[1]); import net
 from net import M
 P = net.params(1); tr, va, V = net.data(); K = 1.380649e-23
 seg, H, passes, cmp_, osv = int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), float(sys.argv[6])*1e-6, float(sys.argv[7])*1e-6
-o = dict(cu=2.64225e-15, cw=2.93e-15, cfix=137e-15, ch=107e-15, vref=0.7406, T=398.15, scu=0.0296, scp=0.05, smp=1, cores=1, gerr=0.0, rep=0, nseq=96, draws=2, nl=0.0, bits=8); o.update({k: float(v) for k, v in (a.split('=') for a in sys.argv[8:])})
+o = dict(cu=2.64225e-15, cw=2.93e-15, cfix=137e-15, ch=107e-15, vref=0.7406, T=398.15, scu=0.0296, scp=0.05, smp=1, cores=1, gerr=0.0, rep=0, nseq=96, draws=2, nl=0.0, bits=8, share=1, nscale=1.0); o.update({k: float(v) for k, v in (a.split('=') for a in sys.argv[8:])})
 B = seg*H; cl = seg*(7*o['cu']+o['cw'])+o['cfix']; FS = 31 if passes == 1 else 7; full = 32.0 if passes == 1 else 8.0
-vu = o['vref']*o['cu']/(full*cl)                                                 # V per product unit
+vu = o['vref']*o['cu']/(full*cl)*(cl/(cl+o['ch']) if o['share'] else 1.0)                                                 # V per product unit
 s_line = math.sqrt(K*o['T']/cl); s_smp = math.sqrt(K*o['T']*cl/(o['ch']*(cl+o['ch'])))*o['smp']
 nl = H if H > 1 else 2
-sig = math.sqrt(o['cores']*cmp_**2 + max(H, 2)*s_smp**2 + nl*s_line**2)                  # per conversion, V
+sig = o['nscale']*math.sqrt(o['cores']*cmp_**2 + max(H, 2)*s_smp**2 + nl*s_line**2)                  # per conversion, V
 def dig(c):
     g, a = np.sign(c), np.abs(c)
     return [(g*a, 1.0)] if passes == 1 else [(g*(a & 7), 1.0), (g*((a >> 3) & 3)*2, 4.0)]

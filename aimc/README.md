@@ -1,5 +1,8 @@
 # Analog in-memory compute tiles on ASAP7: which architecture wins, and why
 
+> **Under correction (2026-12-01, 15:15).** An agent found that the accuracy model left out the share of the line's signal taken by the converter's hold capacitor. With it, c06 as sized fails the accuracy gate (D 0.042 against 0.04). Every charge-cell number below is being recalibrated; treat them as optimistic until this note is gone.
+
+
 **Winner (provisional): [`arch/c06_pair64`](arch/c06_pair64/README.md)**: a charge-domain tile, one 6-bit word per pass, two 64-row MOS-capacitor lines of opposite sign per converter.
 On ASAP7 it gives **38,600 TOPS in 100 mm2**, 51 % above the strongest digital tile we can build (25,500), and 822 TOPS at 256 x 256 (digital 880). At the slow corner the lead is 20 %, and it disappears if the capacitor density is half what we assume. A design budget, not a layout or silicon.
 
