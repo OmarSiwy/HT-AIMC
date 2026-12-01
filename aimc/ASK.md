@@ -106,3 +106,14 @@ independent d01 program agrees on all four draws, engine equals vamini on 22/22.
 - **+10 % VDD**: 1.95 V and 1.98 V both kept; 1.98 V is extrapolated and labelled so.
 - **Timing parameters that no accuracy charge bounds** (t_bit, t_hop, tau_bl, n_il, t_dac; n06 nbit): each phase 2 derive.py must bound them from the card. Verifier rejects a typed one.
 - n04 and n08 hard-code YLSB = 4; other ranges need that fixed first. `corpus/` (VerA docs text) and `work/` (349 MB of builds) are not committed.
+
+## 10. Phase 2, notes as the families report (nothing decided here)
+- **The per-layer 26 dB row (item 9) decides a factor of two.** Every 2-pass `off` run of n01, n04, n08 fails it (16 to 23 dB). Without it, at the 0.05 bar, n08 `off`
+  (D 0.040 to 0.042, all five corners run) would count at 60 to 102 TOPS instead of 30 to 51 in 4-pass `split`. At the gate's 0.04 it is unresolved. n01 and n04 `off` do not gain that way at
+  their slow corners (D 0.061, 0.094). If you relax the row, rerun the families' table: the ranking changes.
+- `floor.py`'s `best` ignores that row. The orchestrator added the row after floor.py was written and did not notice. All families were told to pick the mapping from all rows.
+- charge_pipe checked by the orchestrator in a copy: params.json byte-identical from derive.py; 2 of 28 verdict rows (n01, n08, ss/125/1.62, split) byte-identical. Decks not rerun. Its converter noise
+  (0.14 to 0.24 LSB) is calculated, not simulated; at 0.5 LSB n01 and n08 fail the per-layer row, at 0.98 (a 28 nm measurement, other LSB size) all three fail.
+- PLAN says subagents do not spawn subagents. charge_pipe, time and digital each started one web-fetch helper. Prompts read: paper URLs and questions only, nothing about this project or its owner.
+- charge_pipe continued after two tool failures in a row where the brief says stop. Cause was its own decks (bad start, then failed operating points that exited 0); both kept, runner now refuses them.
+- Disk went from 21 to 50 GB free between 07:51 and about 08:33 local. No logged phase 2 agent deletion explains it (theirs are their own scratch). Cause not known.
