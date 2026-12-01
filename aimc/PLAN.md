@@ -47,8 +47,8 @@ Kit: sky130A. Every number is derived from a kit card through gm/ID, so another 
   (TOPS/mm² × 100 mm², inclusive area, `study/AREA.md`). First instruction: "When we compare TOPS, we compare them at the same area usage"; second: "give two values then 256x256 and same area".
 - Issue interval for ranking is the tile's own `t_iss`, derived from the card, never the value the bench
   measures on its 50 ps grid: that quantisation is up to 11 %, as large as the band (models agent, phase 0).
-- Order is lexicographic with a band: A beats B on equal-area throughput (TOPS/mm²) if more than 10 % ahead; inside the
-  band compare TOPS/W.
+- Order is lexicographic with a band (user, 2026-12-01: "Both, but TOPS in 100mm^2 is preferred more."): one tile beats another on TOPS in 100 mm²
+  if more than 10 % ahead; inside the band TOPS at 256 × 256 decides, then TOPS/W. The frozen row tops_mm2_vs_digital gates on TOPS in 100 mm².
 - Accuracy floor: SNR ≥ 26 dB, clipping ≤ 2 % (the `tb/tb_ml_layer.va` criterion), at every corner.
   The bench drives format-Q views only, so phase 1 must make one floor that every surviving view is
   measured by before it ranks anything. Today a01..n08 are checked only on synthetic 4-bit format-A data,

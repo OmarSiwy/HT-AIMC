@@ -5,7 +5,8 @@
 - **B. TOPS at the same area** = TOPS/mm2 x 100 mm2, inclusive area (the reference 100 mm2 changes no ratio).
 At the same corner (process, temperature; digital liberty at the nearest VDD, named). Each family reports its best design for A and its best design for B (they may differ),
 and both values for each. TOPS/W is given next to both. Accuracy rows unchanged (a tile that fails one is not ranked). The frozen row `tops_mm2_vs_digital` is value B;
-which value gates and ranks when they disagree is the user's decision (ASK 11), and until it is made no architecture is picked on one of them alone.
+which value gates and ranks: **decided by the user, 2026-12-01: "Both, but TOPS in 100mm^2 is preferred more."** So B (same area) gates and ranks first (10 % band),
+A is reported next to it and decides inside B's band, then TOPS/W.
 
 ## What every area must contain (digital and analog alike). State each: included / estimated (method) / missing
 1. Weight storage (bits, cell, per weight). 2. Multiply elements and lines. 3. Row and input drivers, DAC or input registers.

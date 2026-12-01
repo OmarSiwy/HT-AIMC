@@ -215,3 +215,8 @@ Digital B 42.0 tt, 19.2 ss/-40; c01 205, 105. n03 is below both at every one of 
 c01 A, power-of-two range, 14 corners at each rule's smallest LSB, droop NOT included: ss/-40/1.62 A 30.9, B 102, TOPS/W 2.3. Fixed LSB 4 without range hardware passes c01 A and c04 A with about 0.5 dB. c01 B and 128 rows fail or are unresolved.
 Droop: its deck failed twice and it stopped (right). The longest hold is the sampled CDAC, 17.2 ns: an upper bound of 4.9 mV at fs/125/1.62 and 1.4 mV at ff/125/1.62 against an LSB of 0.27 mV. The orchestrator's 0.2 mV test and the 0.69 mV line figure did not include it. **c01 is not passed at fs/125.**
 Orchestrator declined to have it rerun (the Fable agent has the job); p2-charge told to stop. a05 and n07: lines rise above the rail at full input, rows in the earlier files unusable. Hashes of all three sums verify.
+
+## 22. User decisions, 2026-12-01 ~11:40 ("1) Both, but TOPS in 100mm^2 is preferred more. Defaults look good")
+Closed: item 11's question (B, same area, ranks and gates first; A reported, decides inside B's 10 % band, then TOPS/W). Adopted reading: "both" means both are shown and used in that order; A is not a gate of its own (c01 fails one at every corner, digital would be the only tile left). Say if you meant both as gates.
+Closed as the user confirmed the table in the message: every corner (as frozen); 0.05 nat with 20 % margin; 26 dB in every layer; c01 with 64 rows; no power limit; 1.95 and 1.98 V both must pass, 1.98 labelled extrapolated.
+Not signed by this: the provisional freezes (kit card, G0a spec), G0b, G7. No waiver given.
