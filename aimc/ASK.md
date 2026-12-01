@@ -198,3 +198,9 @@ Orchestrator: hashes consistent, reported files unchanged, the pow2 rule agrees 
 ## 18. digital final (2026-12-01 ~11:12). Supersedes items 11 and 16
 A (256x256): native_fast 98.3 tt, 45.2 ss/-40, 51.4 ss/100, 149.7 ff/-40, 154.6 ff/100 (the resized netlist). B: best 42.0 tt, 19.2 ss/-40, 21.5 ss/100, 69.1 ff/-40, 69.3 ff/100. TOPS/W 0.33 to 0.83 depending on point.
 d01_fast 2.674 (column) vs 2.76 (tile): explained, two different quantities. ABC cannot check the forward path fully; its own ngspice path is 31 to 52 % faster than its STA (no layout parasitics). Orchestrator: hashes and arithmetic checked; synthesis and timing not rerun.
+
+## 19. topology study of n01 (Fable agent, reported ~11:15, scope n01; no longer the leading tile)
+No block topology beat the present ones. Two sizing changes (cell driver gate fanout 4, 64-unit CDAC) give, in its own re-run at equal benches, A +15..+38 %, B +28..+54 % over the baseline at the same corners (its inclusive area 139,320 um2 per tile for the baseline it copied; not compared with charge_pipe's newest).
+2-pass mode cannot be fixed inside the blocks (needs offset, noise and drift it could not reach). Comparator noise simulated (LTV ISF on the transistor deck, not transient noise): 552 / 351 / 504 / 499 uV at tt / ss-40 / ss125 / fs125, 0.58 to 0.80 of the card formula. Not checked against silicon.
+Its "for the user" item (signed pin digits, 2 passes, about 2x): **c01 already has that structure** (complementary row wires, sign and magnitude pins, 2 passes). So no pin-format change is needed for the leader. Orchestrator: hashes and frozen files consistent; nothing rerun.
+It now has the c01 redirect (message item in ASK 14).
