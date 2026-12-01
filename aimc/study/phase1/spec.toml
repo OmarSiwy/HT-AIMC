@@ -40,12 +40,12 @@ margin = 0.1
 unit = "dB"
 measure = "snr_min_6b"
 
-# -- throughput floor relative to the digital baseline, area-free
+# -- throughput at equal area (user, 2026-12-01: "When we compare TOPS, we compare them at the same area usage"). Rules: study/AREA.md
 [[row]]
-name = "tops_vs_digital"
-condition = "256x256 MVM, 2KN/(passes * t_iss), both tiles at their own t_iss from the kit card, same floor; digital = the fastest of d01, a10 and a native 6-bit-word digital tile (phase 2 digital family), not the 2-pass d01 only"
+name = "tops_mm2_vs_digital"
+condition = "TOPS/mm2 of the whole 256x256 tile, inclusive area (study/AREA.md), same corner, 2KN/(passes * t_iss) from the kit card; digital = the tile with the highest TOPS/mm2 at that corner among d01, a10 and the native 6-bit-word tile, same floor"
 target = 1.0
 sense = "min"
 margin = "10%"
 unit = "ratio"
-measure = "tops_vs_digital"
+measure = "tops_mm2_vs_digital"

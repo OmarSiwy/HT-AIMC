@@ -43,12 +43,12 @@ Kit: sky130A. Every number is derived from a kit card through gm/ID, so another 
 
 ## Definitions to sign at G0 (defaults)
 
-- Throughput = TOPS on one reference MVM shape, so it is 2·K·N / t_iss and area-free.
-  Default shape 256 × 256 (what `sim/scale.py` uses).
+- Throughput is compared **at equal area**: TOPS/mm² of the whole 256 × 256 tile, inclusive area (`study/AREA.md`). Changed by the user, 2026-12-01
+  (was: TOPS on one fixed 256 × 256 MVM, area-free). TOPS = 2·K·N / (passes · t_iss).
 - Issue interval for ranking is the tile's own `t_iss`, derived from the card, never the value the bench
   measures on its 50 ps grid: that quantisation is up to 11 %, as large as the band (models agent, phase 0).
-- Order is lexicographic with a band: A beats B on throughput if more than 10 % ahead; inside the
-  band compare TOPS/mm²; inside that band compare TOPS/W.
+- Order is lexicographic with a band: A beats B on equal-area throughput (TOPS/mm²) if more than 10 % ahead; inside the
+  band compare TOPS/W.
 - Accuracy floor: SNR ≥ 26 dB, clipping ≤ 2 % (the `tb/tb_ml_layer.va` criterion), at every corner.
   The bench drives format-Q views only, so phase 1 must make one floor that every surviving view is
   measured by before it ranks anything. Today a01..n08 are checked only on synthetic 4-bit format-A data,
@@ -222,7 +222,7 @@ Replace the projected numbers in `docs/density.md` with the extracted tile's.
 
 ## Decisions (signed 2026-11-30)
 
-1. Throughput definition and 10 % band as above: yes.
+1. Throughput definition and 10 % band as above: yes. Definition changed by the user 2026-12-01: "When we compare TOPS, we compare them at the same area usage".
 2. Activation precision (delegated): **6-bit sign-magnitude, design target**. Measured on the trained
    model: loss +0.287 at 6 bit against +0.262 at 8 bit, +0.391 at 5, +0.766 at 4 (`sim/results/ml_accuracy.txt`).
    6 bit keeps nearly all of the accuracy with a row DAC of 1/4 the levels. One trained model, one seed, so

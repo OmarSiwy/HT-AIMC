@@ -129,3 +129,8 @@ independent d01 program agrees on all four draws, engine equals vamini on 22/22.
 - digital, correction by its author after the mapping message (08:53): a10 as synthesised is 16.1 TOPS tt (4-pass `split`, worst layer 26.7 dB), not 32.2; its 2-pass rows need a bias constant that is not in the area.
   Native at 8 bit needs a per-column accumulator not in its area. The bar (native_fast, 6 bit) is unchanged. Files: only record.md and results/sha256.txt changed and select_map.py, results/selection.json added;
   params.json, derive.py and the sweeps are the ones checked before. Scratch: it deleted 142 of its own sweep netlists (list kept) and compressed 450 files. Nothing outside its scratch.
+
+## 11. Throughput at equal area (user, 2026-12-01)
+Applied: spec row `tops_mm2_vs_digital` replaces `tops_vs_digital`, PLAN definitions updated, `study/AREA.md` sets what area includes, all families told. The earlier TOPS table, including "digital leads", is not the ranking any more.
+Not final: n01's area (0.634 TOPS/mm2 at tt, against the best digital 0.415, 0.372 against 0.185 at ss/125 vs ss/-40) leaves out recombination, block adders, the per-tile output scale and the reference. Digital includes
+weights and block adders. Estimated missing part about a quarter of n01's area, so the lead shrinks but probably does not vanish. Families asked to recount.
