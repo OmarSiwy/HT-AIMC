@@ -162,3 +162,6 @@ Best passing n01: NR 32, one fixed LSB of 4, n_il 6, M 3: 83.2 mm2, A 38.6 TOPS 
   n01 1.25x, digital 1.0x at ss) or at every corner? The row is frozen at the second; it is yours to change.
 - Not safe: converter noise (calculated, +25 % fails), MIM over logic (31.0 tt if not allowed, then below digital), FO4 counts assumed. +12 % at tt is at the edge of the 10 % band.
 - 'The missing part is about a quarter of n01's area' (orchestrator) was wrong as a basis for a lead: at NR 16 the inclusive B is 36.6, the orchestrator's estimate was 43.
+
+**Current domain, scope cut (orchestrator, user wants less usage).** Its own early figure is about 12 TOPS per 100 mm2 at tt inclusive (a01, A 5.5), not checked, 3.4x below digital. Told to bound the other views instead of running them, and
+to report within 40 minutes. Consequence: the views it drops are ruled out on arithmetic bounds, not on measured corners. Earlier status: one shared-scratchpad file at the top level for about a minute, and four processes at times.
