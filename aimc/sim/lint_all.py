@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from vamini import load, lint
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INC = [os.path.join(ROOT, d) for d in ('lib', 'arch', 'tb')]
-ARCHS = sorted(f[:-3] for f in os.listdir(os.path.join(ROOT, 'arch')) if f.endswith('.va'))
+ARCHS = sorted(f for f in os.listdir(os.path.join(ROOT, 'arch')) if os.path.isfile(os.path.join(ROOT, 'arch', f, f + '.va')) and f[0] in 'ancd')
 bad = 0
 for a in ARCHS:
     for ideal in (False, True):

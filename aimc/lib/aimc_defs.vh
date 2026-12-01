@@ -6,6 +6,7 @@
 //   A  default      x unsigned 4 bit (0..15), w signed 4 bit (-7..7), 16 rows, y / 4 on 8 bits
 //   Q  -D FMT_Q     x sign-magnitude (code - 8), w = 4-bit mantissa * 2^(block exponent),
 //                   NR rows (default 64), outputs on a +-4 sigma range: YLSB grows as sqrt(NR)
+//   Q5 -D FMT_Q5    format Q with 6-bit pins: x sign-magnitude (code - 32), 5-bit magnitude, one pass per 6-bit word
 //   L  -D FMT_L     x and w logarithmic: sign + 3-bit exponent, value 0 or 2^((q - 7) / 2)
 //   Q + LoRA        w = resident base mantissa + rank-2 delta U V  (view c04 only)
 //   ML -D FMT_ML    format Q with codes taken from a trained layer (tb/ml_data.vh, -D ML_ROT for the rotated basis)
@@ -16,6 +17,14 @@
 
 `ifdef ARCH_C01_TALL_SEG
 `define FMT_Q
+`endif
+`ifdef ARCH_C05_PAIR32
+`define FMT_Q
+`define FMT_Q5
+`endif
+`ifdef ARCH_C01P_ONEPASS
+`define FMT_Q
+`define FMT_Q5
 `endif
 `ifdef ARCH_D01_DIG_TREE
 `define FMT_Q
@@ -46,7 +55,11 @@
 
 // One start pulse = one signed MVM: y[j] = sum_i x[i] * w[i][j]
 `define NC    4           // output columns
+`ifdef FMT_Q5
+`define XMAX  63          // activation pin code: 0..63
+`else
 `define XMAX  15          // activation pin code: 0..15
+`endif
 `define WMAX  7           // weight mantissa: sign + 3-bit magnitude
 `define CMIN  -128        // output code range: 8-bit two's complement
 `define CMAX  127
@@ -86,11 +99,17 @@
 `define HB(i, j, s)  ((`HA(i, j, s) * `HA(i, j, s) + 5) % 32749)
 `define HC(i, j, s)  ((`HB(i, j, s) * `HB(i, j, s) + `HA(i, j, s)) % 32749)
 `ifndef FMT_ML
-`define XCODE(i, k, s) (`HC((i) + 2000, (k) + 100, (s) + 9) % 16)
+`define XCODE(i, k, s) (`HC((i) + 2000, (k) + 100, (s) + 9) % (`XMAX + 1))
 `endif
 
 `ifdef FMT_Q
+`ifdef FMT_Q5
+`define XOFF  32
+`define XFS   32.0        // |x| at the row DAC full scale v_ref
+`else
 `define XOFF  8
+`define XFS   8.0
+`endif
 `ifdef FMT_ML
 // codes unpacked from ml_data.vh: 4 bits per value, offset by 8; 7 activation vectors per word
 `define YLSB  (`ML_YLSB)

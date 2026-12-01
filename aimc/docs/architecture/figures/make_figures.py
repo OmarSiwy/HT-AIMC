@@ -94,5 +94,6 @@ def knobs():
         y = 84+i*58; s.t(24, y+28, n, 14, w='600'); X = 240
         for j, o in enumerate(opts): w = max(96, len(o)*7.4+24); s.box(X, y+6, w, 38, 'analog' if j == pick else 'io', o, size=12, bold=j == pick); X += w+10
     s.save('knobs.svg')
-for f in (c05, evolution, families, noise, bars, asap7, knobs): f()
-print('wrote', sorted(x for x in os.listdir(H) if x.endswith('.svg')))
+if __name__ == '__main__':
+  for f in (c05, evolution, families, noise, bars, asap7, knobs): f()
+  print('wrote', sorted(x for x in os.listdir(H) if x.endswith('.svg')))

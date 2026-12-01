@@ -1,0 +1,27 @@
+`include "constants.vams"
+`include "disciplines.vams"
+module tb_harmonic_2layer_vams;
+electrical gnd;
+ground gnd;
+electrical x0, x1, x2, x3, h0, h1, h2, h3, y0, y1, y2, y3;
+electrical p1, p2, prst, pramp, v_rmse, v_pass;
+
+    // Layer 1: Dual-Rail Radix-16 + Fused Analog ReLU Bridge (zero interior ADC)
+    aimc_harmonic_tdc_pipe #(
+        .enable_relu_bridge(1), .enable_tdc(0)
+    ) u_layer1 (x0, x1, x2, x3, h0, h1, h2, h3, gnd);
+
+    // Layer 2: Terminal 7-Bit Vernier TDC Readout (Total H* = 4 hops)
+    aimc_harmonic_tdc_pipe #(
+        .enable_relu_bridge(0), .enable_tdc(1),
+        .w00( 0.50), .w01(-0.75), .w02( 0.25), .w03( 0.50),
+        .w10(-0.50), .w11( 0.25), .w12( 0.75), .w13(-0.25),
+        .w20( 0.75), .w21( 0.50), .w22(-0.25), .w23(-0.50),
+        .w30(-0.25), .w31( 0.50), .w32( 0.50), .w33( 0.75)
+    ) u_layer2 (h0, h1, h2, h3, y0, y1, y2, y3, gnd);
+
+    tb_aimc_gemm_driver_checker #(.t_cyc(2.0e-9)) u_stim (
+        x0, x1, x2, x3, y0, y1, y2, y3, p1, p2, prst, pramp, v_rmse, v_pass, gnd
+    );
+
+endmodule

@@ -1,0 +1,64 @@
+`include "constants.vams"
+`include "disciplines.vams"
+module aimc_voltage_tnsa_neurram (x0, x1, x2, x3, y0, y1, y2, y3, gnd);
+inout x0, x1, x2, x3, y0, y1, y2, y3, gnd;
+electrical x0, x1, x2, x3, y0, y1, y2, y3, gnd;
+electrical slp0, slm0, slp1, slm1, slp2, slm2, slp3, slm3;
+
+    parameter integer mode_transpose = 0 from [0:1]; // 0: Forward W^T*x, 1: Transpose W*x
+    parameter real w00 =  0.75 from [-1:1]; parameter real w01 = -0.50 from [-1:1];
+    parameter real w02 =  0.25 from [-1:1]; parameter real w03 = -0.75 from [-1:1];
+    parameter real w10 = -0.25 from [-1:1]; parameter real w11 =  0.75 from [-1:1];
+    parameter real w12 = -0.50 from [-1:1]; parameter real w13 =  0.50 from [-1:1];
+    parameter real w20 =  0.50 from [-1:1]; parameter real w21 =  0.25 from [-1:1];
+    parameter real w22 =  0.75 from [-1:1]; parameter real w23 = -0.25 from [-1:1];
+    parameter real w30 = -0.50 from [-1:1]; parameter real w31 = -0.25 from [-1:1];
+    parameter real w32 =  0.50 from [-1:1]; parameter real w33 =  0.75 from [-1:1];
+
+    parameter real g_base = 10.0e-6  from (0:inf); // 100 kOhm mid-conductance
+    parameter real mod_d  = 0.80     from (0:0.95);
+    parameter real v_in_s = 0.40     from (0:inf);
+    parameter real c_sl   = 25.0e-15 from (0:inf);
+    parameter real r_out  = 500.0    from (0:inf);
+
+    real m00, m01, m02, m03, m10, m11, m12, m13;
+    real m20, m21, m22, m23, m30, m31, m32, m33;
+    real v0, v1, v2, v3, g_sum, scale;
+
+    analog begin
+        if (mode_transpose == 0) begin
+            m00=w00; m10=w10; m20=w20; m30=w30;
+            m01=w01; m11=w11; m21=w21; m31=w31;
+            m02=w02; m12=w12; m22=w22; m32=w32;
+            m03=w03; m13=w13; m23=w23; m33=w33;
+        end else begin
+            m00=w00; m10=w01; m20=w02; m30=w03;
+            m01=w10; m11=w11; m21=w12; m31=w13;
+            m02=w20; m12=w21; m22=w22; m32=w23;
+            m03=w30; m13=w31; m23=w32; m33=w33;
+        end
+
+        v0 = v_in_s * V(x0, gnd); v1 = v_in_s * V(x1, gnd);
+        v2 = v_in_s * V(x2, gnd); v3 = v_in_s * V(x3, gnd);
+        g_sum = 8.0 * g_base;
+
+        I(slp0, gnd) <+ g_sum*V(slp0,gnd) - g_base*((1+mod_d*m00)*v0 + (1+mod_d*m10)*v1 + (1+mod_d*m20)*v2 + (1+mod_d*m30)*v3) + ddt(c_sl*V(slp0,gnd));
+        I(slm0, gnd) <+ g_sum*V(slm0,gnd) - g_base*((1-mod_d*m00)*v0 + (1-mod_d*m10)*v1 + (1-mod_d*m20)*v2 + (1-mod_d*m30)*v3) + ddt(c_sl*V(slm0,gnd));
+
+        I(slp1, gnd) <+ g_sum*V(slp1,gnd) - g_base*((1+mod_d*m01)*v0 + (1+mod_d*m11)*v1 + (1+mod_d*m21)*v2 + (1+mod_d*m31)*v3) + ddt(c_sl*V(slp1,gnd));
+        I(slm1, gnd) <+ g_sum*V(slm1,gnd) - g_base*((1-mod_d*m01)*v0 + (1-mod_d*m11)*v1 + (1-mod_d*m21)*v2 + (1-mod_d*m31)*v3) + ddt(c_sl*V(slm1,gnd));
+
+        I(slp2, gnd) <+ g_sum*V(slp2,gnd) - g_base*((1+mod_d*m02)*v0 + (1+mod_d*m12)*v1 + (1+mod_d*m22)*v2 + (1+mod_d*m32)*v3) + ddt(c_sl*V(slp2,gnd));
+        I(slm2, gnd) <+ g_sum*V(slm2,gnd) - g_base*((1-mod_d*m02)*v0 + (1-mod_d*m12)*v1 + (1-mod_d*m22)*v2 + (1-mod_d*m32)*v3) + ddt(c_sl*V(slm2,gnd));
+
+        I(slp3, gnd) <+ g_sum*V(slp3,gnd) - g_base*((1+mod_d*m03)*v0 + (1+mod_d*m13)*v1 + (1+mod_d*m23)*v2 + (1+mod_d*m33)*v3) + ddt(c_sl*V(slp3,gnd));
+        I(slm3, gnd) <+ g_sum*V(slm3,gnd) - g_base*((1-mod_d*m03)*v0 + (1-mod_d*m13)*v1 + (1-mod_d*m23)*v2 + (1-mod_d*m33)*v3) + ddt(c_sl*V(slm3,gnd));
+
+        scale = (mod_d * v_in_s) / 4.0;
+        I(y0, gnd) <+ (V(y0, gnd) - V(slp0, slm0) / scale) / r_out;
+        I(y1, gnd) <+ (V(y1, gnd) - V(slp1, slm1) / scale) / r_out;
+        I(y2, gnd) <+ (V(y2, gnd) - V(slp2, slm2) / scale) / r_out;
+        I(y3, gnd) <+ (V(y3, gnd) - V(slp3, slm3) / scale) / r_out;
+    end
+
+endmodule

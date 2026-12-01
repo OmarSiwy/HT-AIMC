@@ -12,7 +12,7 @@ from vamini import load, lint, Exec
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INC = [os.path.join(ROOT, d) for d in ('lib', 'arch', 'tb')]
 # the 18 baseline views on data format A; the co-designed views (c*, d*) run in run_codesign.py
-ARCHS = sorted(f[:-3] for f in os.listdir(os.path.join(ROOT, 'arch')) if f.endswith('.va') and f[0] in 'an')
+ARCHS = sorted(f for f in os.listdir(os.path.join(ROOT, 'arch')) if os.path.isfile(os.path.join(ROOT, 'arch', f, f + '.va')) and f[0] in 'an')
 NR, NC, XMAX, YLSB = 16, 4, 15, 4.0
 DT = 50e-12                       # testbench grid
 VDD = 0.8

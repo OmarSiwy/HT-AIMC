@@ -1,0 +1,28 @@
+`include "constants.vams"
+`include "disciplines.vams"
+module aimc_th_pipe_stage (v_in, v_out, v_clk, gnd);
+inout v_in, v_out, v_clk, gnd;
+electrical v_in, v_out, v_clk, gnd;
+electrical n_hold;
+
+    parameter real r_on    = 1.5e3    from (0:inf);
+    parameter real c_hold  = 20.0e-15 from (0:inf);
+    parameter real v_th    = 0.4      from (0:inf);
+    parameter real v_sm    = 0.02     from (0:inf);
+    parameter real g_min   = 1.0e-12  from (0:inf);
+    parameter real r_out   = 500.0    from (0:inf);
+
+    real sw_cond, g_sw, q_hold;
+
+    analog begin
+        sw_cond = 0.5 * (1.0 + tanh((V(v_clk, gnd) - v_th) / v_sm));
+        g_sw    = g_min + sw_cond / r_on;
+
+        I(v_in, n_hold) <+ g_sw * V(v_in, n_hold);
+        q_hold          = c_hold * V(n_hold, gnd);
+        I(n_hold, gnd)  <+ ddt(q_hold) + g_min * V(n_hold, gnd);
+
+        I(v_out, gnd)   <+ (V(v_out, gnd) - V(n_hold, gnd)) / r_out;
+    end
+
+endmodule

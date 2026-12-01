@@ -1,0 +1,34 @@
+`include "constants.vams"
+`include "disciplines.vams"
+module aimc_smooth_adc (v_in, v_out, v_clk, gnd);
+inout v_in, v_out, v_clk, gnd;
+electrical v_in, v_out, v_clk, gnd;
+electrical n_samp;
+
+    parameter integer n_bits = 7        from [3:12];
+    parameter real v_fs      = 3.2      from (0:inf);
+    parameter real r_sw      = 1.0e3    from (0:inf);
+    parameter real c_samp    = 15.0e-15 from (0:inf);
+    parameter real r_out     = 500.0    from (0:inf);
+    parameter real v_th      = 0.4      from (0:inf);
+    parameter real v_sm      = 0.02     from (0:inf);
+    parameter real g_min     = 1.0e-12  from (0:inf);
+
+    real sw, lsb, v_clamp, x_norm, v_q, q_s;
+
+    analog begin
+        sw  = 0.5 * (1.0 + tanh((V(v_clk, gnd) - v_th) / v_sm));
+        I(v_in, n_samp) <+ (g_min + sw / r_sw) * V(v_in, n_samp);
+        q_s = c_samp * V(n_samp, gnd);
+        I(n_samp, gnd)  <+ ddt(q_s) + g_min * V(n_samp, gnd);
+
+        lsb     = v_fs / (pow(2.0, n_bits - 1) - 1.0);
+        v_clamp = v_fs * tanh(V(n_samp, gnd) / v_fs);
+        x_norm  = v_clamp / lsb;
+        v_q     = lsb * (x_norm - (sin(`M_TWO_PI * x_norm) / `M_TWO_PI)
+                                - (0.35 * sin(2.0 * `M_TWO_PI * x_norm) / (2.0 * `M_TWO_PI)));
+
+        I(v_out, gnd) <+ (V(v_out, gnd) - v_q) / r_out;
+    end
+
+endmodule

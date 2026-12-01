@@ -1,0 +1,92 @@
+`include "constants.vams"
+`include "disciplines.vams"
+module aimc_splitdomain_hysa (x0, x1, x2, x3, y0, y1, y2, y3, gnd);
+inout x0, x1, x2, x3, y0, y1, y2, y3, gnd;
+electrical x0, x1, x2, x3, y0, y1, y2, y3, gnd;
+electrical lsb0, lsb1, lsb2, lsb3;
+
+    parameter real w00 =  0.75 from [-1:1]; parameter real w01 = -0.50 from [-1:1];
+    parameter real w02 =  0.25 from [-1:1]; parameter real w03 = -0.75 from [-1:1];
+    parameter real w10 = -0.25 from [-1:1]; parameter real w11 =  0.75 from [-1:1];
+    parameter real w12 = -0.50 from [-1:1]; parameter real w13 =  0.50 from [-1:1];
+    parameter real w20 =  0.50 from [-1:1]; parameter real w21 =  0.25 from [-1:1];
+    parameter real w22 =  0.75 from [-1:1]; parameter real w23 = -0.25 from [-1:1];
+    parameter real w30 = -0.50 from [-1:1]; parameter real w31 = -0.25 from [-1:1];
+    parameter real w32 =  0.50 from [-1:1]; parameter real w33 =  0.75 from [-1:1];
+
+    parameter real step_msb = 0.2519685 from (0:1];   // 32/127 -> exact 3-bit signed MSB grid
+    parameter real v_fs_lsb = 0.55      from (0:inf); // 8x compressed LSB full scale
+    parameter integer b_lsb = 5         from [3:7];   // 1-cycle 5-bit Flash-SAR ADC
+    parameter real c_lsb    = 10.0e-15  from (0:inf);
+    parameter real tau_lsb  = 70.0e-12  from (0:inf); // 0.35 ns 99% settling
+    parameter real r_via_3d = 12.0      from (0:inf); // 2.0 um copper hybrid-bond via R
+    parameter real r_out    = 500.0     from (0:inf);
+
+    real wm00,wm01,wm02,wm03, wm10,wm11,wm12,wm13, wm20,wm21,wm22,wm23, wm30,wm31,wm32,wm33;
+    real wl00,wl01,wl02,wl03, wl10,wl11,wl12,wl13, wl20,wl21,wl22,wl23, wl30,wl31,wl32,wl33;
+    real vx0, vx1, vx2, vx3, r_eq, lsb_q;
+    real y_dig0, y_dig1, y_dig2, y_dig3;
+    real y_al0,  y_al1,  y_al2,  y_al3;
+    real q0, q1, q2, q3, vql0, vql1, vql2, vql3;
+
+    analog begin
+        vx0 = V(x0, gnd); vx1 = V(x1, gnd);
+        vx2 = V(x2, gnd); vx3 = V(x3, gnd);
+
+        wm00 = floor(w00/step_msb + 0.5)*step_msb; wl00 = w00 - wm00;
+        wm01 = floor(w01/step_msb + 0.5)*step_msb; wl01 = w01 - wm01;
+        wm02 = floor(w02/step_msb + 0.5)*step_msb; wl02 = w02 - wm02;
+        wm03 = floor(w03/step_msb + 0.5)*step_msb; wl03 = w03 - wm03;
+
+        wm10 = floor(w10/step_msb + 0.5)*step_msb; wl10 = w10 - wm10;
+        wm11 = floor(w11/step_msb + 0.5)*step_msb; wl11 = w11 - wm11;
+        wm12 = floor(w12/step_msb + 0.5)*step_msb; wl12 = w12 - wm12;
+        wm13 = floor(w13/step_msb + 0.5)*step_msb; wl13 = w13 - wm13;
+
+        wm20 = floor(w20/step_msb + 0.5)*step_msb; wl20 = w20 - wm20;
+        wm21 = floor(w21/step_msb + 0.5)*step_msb; wl21 = w21 - wm21;
+        wm22 = floor(w22/step_msb + 0.5)*step_msb; wl22 = w22 - wm22;
+        wm23 = floor(w23/step_msb + 0.5)*step_msb; wl23 = w23 - wm23;
+
+        wm30 = floor(w30/step_msb + 0.5)*step_msb; wl30 = w30 - wm30;
+        wm31 = floor(w31/step_msb + 0.5)*step_msb; wl31 = w31 - wm31;
+        wm32 = floor(w32/step_msb + 0.5)*step_msb; wl32 = w32 - wm32;
+        wm33 = floor(w33/step_msb + 0.5)*step_msb; wl33 = w33 - wm33;
+
+        // 1. BOTTOM DIE (5nm): Exact Digital 6T-SRAM MSB Spine
+        y_dig0 = wm00*vx0 + wm10*vx1 + wm20*vx2 + wm30*vx3;
+        y_dig1 = wm01*vx0 + wm11*vx1 + wm21*vx2 + wm31*vx3;
+        y_dig2 = wm02*vx0 + wm12*vx1 + wm22*vx2 + wm32*vx3;
+        y_dig3 = wm03*vx0 + wm13*vx1 + wm23*vx2 + wm33*vx3;
+
+        // 2. TOP DIE (16nm): Compressed Analog Charge LSB Plane + 3D Via Parasitic
+        r_eq  = (tau_lsb / c_lsb) + r_via_3d;
+        y_al0 = wl00*vx0 + wl10*vx1 + wl20*vx2 + wl30*vx3;
+        y_al1 = wl01*vx0 + wl11*vx1 + wl21*vx2 + wl31*vx3;
+        y_al2 = wl02*vx0 + wl12*vx1 + wl22*vx2 + wl32*vx3;
+        y_al3 = wl03*vx0 + wl13*vx1 + wl23*vx2 + wl33*vx3;
+
+        I(lsb0, gnd) <+ (V(lsb0, gnd) - y_al0)/r_eq + ddt(c_lsb*V(lsb0, gnd));
+        I(lsb1, gnd) <+ (V(lsb1, gnd) - y_al1)/r_eq + ddt(c_lsb*V(lsb1, gnd));
+        I(lsb2, gnd) <+ (V(lsb2, gnd) - y_al2)/r_eq + ddt(c_lsb*V(lsb2, gnd));
+        I(lsb3, gnd) <+ (V(lsb3, gnd) - y_al3)/r_eq + ddt(c_lsb*V(lsb3, gnd));
+
+        // 3. 1-CYCLE 5-BIT FLASH-SAR LSB QUANTIZATION + DIGITAL RECOMBINATION
+        lsb_q = v_fs_lsb / (pow(2.0, b_lsb - 1) - 1.0);
+        q0 = (v_fs_lsb * tanh(V(lsb0, gnd) / v_fs_lsb)) / lsb_q;
+        q1 = (v_fs_lsb * tanh(V(lsb1, gnd) / v_fs_lsb)) / lsb_q;
+        q2 = (v_fs_lsb * tanh(V(lsb2, gnd) / v_fs_lsb)) / lsb_q;
+        q3 = (v_fs_lsb * tanh(V(lsb3, gnd) / v_fs_lsb)) / lsb_q;
+
+        vql0 = lsb_q * (q0 - sin(`M_TWO_PI * q0) / `M_TWO_PI);
+        vql1 = lsb_q * (q1 - sin(`M_TWO_PI * q1) / `M_TWO_PI);
+        vql2 = lsb_q * (q2 - sin(`M_TWO_PI * q2) / `M_TWO_PI);
+        vql3 = lsb_q * (q3 - sin(`M_TWO_PI * q3) / `M_TWO_PI);
+
+        I(y0, gnd) <+ (V(y0, gnd) - (y_dig0 + vql0)) / r_out;
+        I(y1, gnd) <+ (V(y1, gnd) - (y_dig1 + vql1)) / r_out;
+        I(y2, gnd) <+ (V(y2, gnd) - (y_dig2 + vql2)) / r_out;
+        I(y3, gnd) <+ (V(y3, gnd) - (y_dig3 + vql3)) / r_out;
+    end
+
+endmodule

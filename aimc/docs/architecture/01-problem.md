@@ -9,7 +9,7 @@
 
 Six bits were chosen because eight bits are better by only 0.025 to 0.031 nat in all six training seeds [model], and 4 and 5 bits cost 0.47 and 0.10.
 
-**What ranks.** The user's order: **TOPS in 100 mm2** of inclusive area first, TOPS at 256 x 256 second, TOPS/W third, each within a 10 % band. Reason: a small tile can be repeated to fill the same silicon, so a tile that is 3 times smaller and half as fast wins. Inclusive means converters, drivers, references, recombination, block adders, range control and calibration ([`study/AREA.md`](../../study/AREA.md)).
+**What ranks.** The user's order: **TOPS in 100 mm2** of inclusive area first, TOPS at 256 x 256 second, TOPS/W third, each within a 10 % band. Reason: a small tile can be repeated to fill the same silicon, so a tile that is 3 times smaller and half as fast wins. Inclusive means converters, drivers, references, recombination, block adders, range control and calibration ([`docs/method/AREA.md`](../method/AREA.md)).
 
 **What is easy to get wrong.**
 - **Pins fix the format.** A tile that needs two passes per word has half the throughput of the same tile in one pass: that factor of two decided the project.

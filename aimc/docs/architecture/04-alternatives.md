@@ -1,8 +1,10 @@
 # 4. Every other architecture, what it did, and what to borrow
 
+One page per architecture: [`arch/INDEX.md`](../../arch/INDEX.md).
+
 ![families](figures/families.svg)
 
-Read the last column as the design lesson. Numbers are TOPS in 100 mm2 at typical and at 256 x 256 (typical), sky130 unless said. Details and sources: the item of [`ASK.md`](../../ASK.md) in brackets.
+Read the last column as the design lesson. Numbers are TOPS in 100 mm2 at typical and at 256 x 256 (typical), sky130 unless said. Details and sources: the item of [`docs/log/ASK.md`](../log/ASK.md) in brackets.
 
 ![same area](figures/same_area_sky130.svg)
 
@@ -17,7 +19,7 @@ Read the last column as the design lesson. Numbers are TOPS in 100 mm2 at typica
 | **n08, n04** digital MSB, analog LSB [15] | pass | 18 / 60 and 11 / 8.7 | digital part is 53 to 67 % of the tile; YLSB hard-coded at 4 | keep the multiplier's high bits out of the analog noise: use when digital is free (a second die, or 7 nm) |
 | **n03** time domain, delay chain and TDC [20] | 3 of 6 sizings pass 8 corners | 18 / 22 | the issue interval waits for the slowest of many edges and grows as sqrt(rows) | gate-delay scaling: it improves most with the node |
 | **c03** log codes [9] | **not measured** (cannot compute the exact-codes reference) | none | no accuracy floor exists for log pins | multiply as an add of exponents |
-| **c04** resident base plus low-rank border | passes as a variant of c01; **same sampling noise** | 76 to 162 / 32 to 64 (c01's numbers) | the low-rank part was set to zero in the floor; border area | write the shared weights once, rewrite only the border |
+| **c04** resident base plus low-rank border | passes without sampling noise; **shares c01's converter, not run with it** | 76 to 162 / 32 to 64 (c01's numbers) | the low-rank part was set to zero in the floor; border area | write the shared weights once, rewrite only the border |
 | **a01, a02, a03, a06, n02, n05, n06** current domain, resistive | **not finished**: the family was stopped with no report, its author said to use nothing | a01 about 12 (own figure, unchecked) | no RRAM or PCM in sky130 | n06's checksum column; n02's one converter per tile |
 | **a04** subthreshold flash, **a07** MRAM, **a09** gain cell | not measured here | none | device or cell absent from the kit; a09's retention is microseconds at 125 C | a09: dynamic weights in a logic process (16 nm) |
 | **a05, n07** charge, metal capacitors | **withdrawn by their author** | 3.5, 15 | lines rise above the rail at full input; need 4 passes | why unit capacitance must fit the line's headroom |
@@ -27,7 +29,7 @@ Read the last column as the design lesson. Numbers are TOPS in 100 mm2 at typica
 | **Flash-SAR** | not simulated | about 1.07 x at best [26] | two extra comparators per converter, no cycle saved with redundancy | none |
 | **Digital, native 6 bit** [18] | exact | 42 / 66 (best for area), 40 / 98 (best for speed) | the bar; clock power 74 %, no layout; 294 W at the fast point | one pass per word; carry-save per stage |
 | **d01, a10** digital baselines | exact; a10's 2-pass rows need a bias constant that is not in its area | 34 / 48 (d01), 9 / 16 (a10) | slower than native | none |
-| **3D hybrid bond** | not part of the design | | user: an application, [docs/application_3d.md](../application_3d.md) | analog array above, converters and digital below |
+| **3D hybrid bond** | not part of the design | | user: an application, [docs/notes/application_3d.md](../notes/application_3d.md) | analog array above, converters and digital below |
 
 ## Reading guide by what you want to change
 - **Rows per converter too small?** n01 (16 to 32), c01 (64), R2 (128): the noise limit in units says how many rows you may merge (1.64, 1.93, 1.87).

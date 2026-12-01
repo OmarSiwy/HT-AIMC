@@ -164,7 +164,7 @@ for a in ORDER:
     d, r = A[a], ROWS[a]
     fl = flags(r)
     cards.append(f'''<article class="card" id="{a}">
-<div class="ch"><h3>{e(d['name'])}</h3><p class="fam">{e(d['family'])} · <code>arch/{a}.va</code></p></div>
+<div class="ch"><h3>{e(d['name'])}</h3><p class="fam">{e(d['family'])} · <code>arch/{a}/{a}.va</code></p></div>
 <div class="scroll dg">{diagram(a)}</div>
 <p>{e(d['summary'])}</p>
 <p class="eq"><code>{e(d['eq'])}</code></p>
@@ -263,7 +263,7 @@ def co_card(a):
     proj = {'c01_tall_seg': an['nominal'][2], 'c03_log_ramp': an['nominal'][3], 'c04_lora_border': an['nominal'][4],
             'd01_dig_tree': dg[0]}[a]
     return f'''<article class="card" id="{a}">
-<div class="ch"><h3>{e(d['name'])}</h3><p class="fam">{e(d['family'])} · <code>arch/{a}.va</code></p></div>
+<div class="ch"><h3>{e(d['name'])}</h3><p class="fam">{e(d['family'])} · <code>arch/{a}/{a}.va</code></p></div>
 <div class="scroll dg">{diagram(a, d)}</div>
 <p>{e(d['summary'])}</p>
 <p class="eq"><code>{e(d['eq'])}</code></p>
@@ -480,6 +480,6 @@ for k, v in dict(
     MCN=f"{min(M[a]['mc']['n'] for a in ORDER):,}",
 ).items():
     page = page.replace('@' + k + '@', v)
-os.makedirs(os.path.join(ROOT, 'report'), exist_ok=True)
-open(os.path.join(ROOT, 'report', 'index.html'), 'w').write(page)
-print('wrote report/index.html', len(page))
+os.makedirs(os.path.join(ROOT, 'docs', 'report'), exist_ok=True)
+open(os.path.join(ROOT, 'docs', 'report', 'index.html'), 'w').write(page)
+print('wrote docs/report/index.html', len(page))

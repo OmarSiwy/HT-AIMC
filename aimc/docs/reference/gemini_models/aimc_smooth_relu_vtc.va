@@ -1,0 +1,20 @@
+`include "constants.vams"
+`include "disciplines.vams"
+module aimc_smooth_relu_vtc (v_in, v_out, gnd);
+inout v_in, v_out, gnd;
+electrical v_in, v_out, gnd;
+
+    parameter real gain    = 1.0      from (0:inf);
+    parameter real k_sharp = 45.0     from (1:inf);
+    parameter real r_out   = 500.0    from (0:inf);
+    parameter real c_out   = 5.0e-15  from (0:inf);
+
+    real vin, v_relu;
+
+    analog begin
+        vin    = V(v_in, gnd);
+        v_relu = gain * 0.5 * vin * (1.0 + tanh(k_sharp * vin));
+        I(v_out, gnd) <+ (V(v_out, gnd) - v_relu) / r_out + ddt(c_out * V(v_out, gnd));
+    end
+
+endmodule

@@ -712,9 +712,9 @@ def judge(mod, rows, man, required, rawfile, bad, insensitive):
 # ---- the other verbs
 
 def status():
-    plan = ROOT / "PLAN.md"
+    plan = ROOT / "docs/log/PLAN.md"
     line = next((x for x in plan.read_text().splitlines() if x.startswith("Status:")), None) if plan.exists() else None
-    print("plan:", line or "no Status line in PLAN.md")
+    print("plan:", line or "no Status line in docs/log/PLAN.md")
     print("frozen:" + ("".join(f"\n  {v:8} {p}" for p, v in frozen_state().items()) or " none"))
     blocks = sorted((ROOT / "blocks").glob("*/spec.toml"))
     print("open gates (stage = the first):" + ("" if blocks else " no block has a spec.toml"))
