@@ -169,3 +169,13 @@ to report within 40 minutes. Consequence: the views it drops are ruled out on ar
 **Current domain stopped by the user (2026-12-01, about 10:20 local)**, not just cut. Its files stay in study/current_domain as it left them: no report, figures unverified, its own last message said to use nothing from there. Decision on it: excluded from the ranking for lack of a report.
 No process of it was found after the stop. Reopening it means resuming or relaunching.
 p2-pipe is running again: the A/B message sent earlier reached it after its recount report. It is searching its best design for A and for B, so charge_pipe files have moved since the orchestrator verified them (snapshot kept). The recount figures in item 13 are from the verified snapshot.
+
+## 14. charge_static reported (2026-12-01 ~10:33); c01 leads, not yet safe
+Values (author; orchestrator reproduced params.json byte-identical and the c01 A 4-draw verdict at sf/125/1.62; other verdicts not rerun): c01 A, 2 passes, 64 rows, 29.2 mm2 inclusive, range hardware not counted yet (amendment in progress):
+A 62.3 TOPS tt, 31.7 ss/-40; B 213 tt, 109 ss/-40 per 100 mm2. Digital B 41.6, 18.6. Ratio 5.1x and 5.9x; every inclusive change so far would have to cost c01 4x its area to bring it level. At 256 x 256 digital leads (102 tt, 44.8 ss).
+TOPS/W 6.5 tt is WITHOUT 7.5 W of reference-buffer power (author's figure). 128-row version B 170 (D at gate unresolved). a05 and n07: too slow.
+Orchestrator's own tests on c01 A (96 sequences, 2 draws): power-of-two scale passes (28.3 dB at sf/125, 29.6 tt), one fixed LSB of 4 passes (26.6, margin 0.5 dB), fixed 2 and 1.66 fail. Per-column offset of 0.2 mV fails the per-layer row at fs/125 (25.3 dB).
+**Open risk: line droop. Author's estimate 0.69 mV raw at fs/125/1.62 (not differential), LSB 0.27 mV, not charged. Asked to simulate the differential droop.** Also not simulated: comparator noise; 57 of 60 corners of accuracy not run.
+- The cell accounting (48 transistors at 0.8455 um2 each, 0.9 array utilisation, standard-cell-like density) was checked for consistency with n01, which uses latches of standard cells; the array's write access is in neither.
+- A family's messages are read only when it goes idle or between tool calls, so instructions sent during a run reach it late (p2-charge read five of mine after its report). Amendments in study/charge_static/amend/ keep reported files unchanged.
+- topo-fable redirected from n01 to c01 (the leader), per what the orchestrator had told the user it would do.
