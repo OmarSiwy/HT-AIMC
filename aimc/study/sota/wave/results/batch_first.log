@@ -1,0 +1,9 @@
+
+         response body:
+
+c01_hn40_a     sf/125/1.62  192x4 D +0.0360 (0.0019) worst layer 26.89 dB (27.1 27.0 27.0 26.9) clip 0.00003 rows True
+c01_hn40_a     fs/125/1.62  192x4 D +0.0356 (0.0018) worst layer 27.25 dB (27.5 27.4 27.3 27.3) clip 0.00003 rows True
+c01_hn40_s     sf/125/1.62  192x4 D +0.0592 (0.0023) worst layer 23.81 dB (23.9 23.9 23.8 23.8) clip 0.00003 rows False
+c01_hn40_s     fs/125/1.62  192x4 D +0.0582 (0.0028) worst layer 23.98 dB (24.1 24.1 24.0 24.0) clip 0.00003 rows False
+c01_hn40_s_ch200 sf/125/1.62  192x4 D +0.0530 (0.0034) worst layer 24.68 dB (24.8 24.8 24.7 24.7) clip 0.00003 rows False
+c01_hn40_s_ch200 fs/125/1.62  192x4 D +0.0508 (0.0029) worst layer 24.94 dB (25.1 25.1 25.0 24.9) clip 0.00003 rows False

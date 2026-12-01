@@ -1,0 +1,36 @@
+== smpt sf/125/1.62 tt/27/1.8
+Traceback (most recent call last):
+  File "/home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/sota/wave/stage.py", line 186, in <module>
+    json.dump(R, open(HERE / f"results/{what}.json", "w"), indent=1)
+              ^
+NameError: name 'R' is not defined
+== smp
+           ~~~~~~~~~~~~~~~~~^^
+  File "/nix/store/28sliy0307bgd3h5i8i86rqwg8c45ysi-python3-3.14.10-env/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/nix/store/28sliy0307bgd3h5i8i86rqwg8c45ysi-python3-3.14.10-env/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/nix/store/28sliy0307bgd3h5i8i86rqwg8c45ysi-python3-3.14.10-env/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/sota/wave/stage.py", line 80, in smp
+    out, _ = run(f"smp_{p}_{T}_{v}", p, "\n".join(b + [".control", "option reltol=1e-5 abstol=1e-14 vntol=1e-8 gmin=1e-15", f"tran 2p {t3 + 3.05e-9:.6g}", *m, ".endc", ".end"]))
+             ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/sota/wave/stage.py", line 53, in run
+    assert not bad and r.returncode == 0, (name, r.returncode, sorted(set(bad)))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('smp_tt_27_1.8', 1, ['simulation(s) aborted', 'too small'])
+== buf
+
+         response body:
+
+waiting for another Nix process to finish fetching input 'git+file:///home/omare/Documents/Projects/EDA-Tools/Simulator/VerA?ref=refs/tags/v0.23.0&rev=0bc0092b345e7b87977e7240660ce6767ea78367&shallow=1'...
+{"corner": "tt/27/1.8", "kind": "fast", "c_load_F": 1.529e-12, "gm1_S": 0.01136, "a0": 7.347, "noise_out_V": 8.106e-05, "ktc_line_V": 5.206e-05, "i_supply_A": 0.0032, "p_W": 0.00576, "t_settle_66uV_s": 8.175e-10, "overshoot_V": 0.0, "offset_sigma_V": 0.002912}
+{"corner": "ss/-40/1.62", "kind": "fast", "c_load_F": 1.529e-12, "gm1_S": 0.006209, "a0": 5.037, "noise_out_V": 6.386e-05, "ktc_line_V": 4.588e-05, "i_supply_A": 0.0032, "p_W": 0.005184, "t_settle_66uV_s": 7.495e-10, "overshoot_V": 0.0, "offset_sigma_V": 0.003838}
+{"corner": "ss/125/1.62", "kind": "fast", "c_load_F": 1.529e-12, "gm1_S": 0.009325, "a0": 9.1, "noise_out_V": 0.0001009, "ktc_line_V": 5.996e-05, "i_supply_A": 0.0032, "p_W": 0.005184, "t_settle_66uV_s": 1.026e-09, "overshoot_V": 0.0, "offset_sigma_V": 0.002878}
+{"corner": "fs/125/1.62", "kind": "fast", "c_load_F": 1.529e-12, "gm1_S": 0.01349, "a0": 14.03, "noise_out_V": 0.0001158, "ktc_line_V": 5.996e-05, "i_supply_A": 0.0032, "p_W": 0.005184, "t_settle_66uV_s": 8.055e-10, "overshoot_V": 0.0, "offset_sigma_V": 0.002724}
+{"corner": "sf/125/1.62", "kind": "fast", "c_load_F": 1.529e-12, "gm1_S": 0.00719, "a0": 3.165, "noise_out_V": 9.019e-05, "ktc_line_V": 5.996e-05, "i_supply_A": 0.0032, "p_W": 0.005184, "t_settle_66uV_s": 9.655e-10, "overshoot_V": 0.0, "offset_sigma_V": 0.003141}
+{"corner": "tt/27/1.8", "kind": "long", "c_load_F": 1.529e-12, "gm1_S": 0.00645, "a0": 19.43, "noise_out_V": 7.784e-05, "ktc_line_V": 5.206e-05, "i_supply_A": 0.0032, "p_W": 0.00576, "t_settle_66uV_s": 8.915e-10, "overshoot_V": 2.05e-06, "offset_sigma_V": 0.001496}
+{"corner": "ss/-40/1.62", "kind": "long", "c_load_F": 1.529e-12, "gm1_S": 0.004388, "a0": 13.15, "noise_out_V": 6.424e-05, "ktc_line_V": 4.588e-05, "i_supply_A": 0.0032, "p_W": 0.005184, "t_settle_66uV_s": 7.405e-10, "overshoot_V": 0.0, "offset_sigma_V": 0.002096}
+{"corner": "ss/125/1.62", "kind": "long", "c_load_F": 1.529e-12, "gm1_S": 0.00568, "a0": 17.06, "noise_out_V": 9.44e-05, "ktc_line_V": 5.996e-05, "i_supply_A": 0.0032, "p_W": 0.005184, "t_settle_66uV_s": 1.06e-09, "overshoot_V": 1.357e-05, "offset_sigma_V": 0.001439}
+{"corner": "fs/125/1.62", "kind": "long", "c_load_F": 1.529e-12, "gm1_S": 0.007655, "a0": 22.57, "noise_out_V": 0.0001012, "ktc_line_V": 5.996e-05, "i_supply_A": 0.0032, "p_W": 0.005184, "t_settle_66uV_s": 1.328e-09, "overshoot_V": 0.0001624, "offset_sigma_V": 0.001291}
+{"corner": "sf/125/1.62", "kind": "long", "c_load_F": 1.529e-12, "gm1_S": 0.004913, "a0": 14.39, "noise_out_V": 9.037e-05, "ktc_line_V": 5.996e-05, "i_supply_A": 0.0032, "p_W": 0.005184, "t_settle_66uV_s": 1.083e-09, "overshoot_V": 4.4e-07, "offset_sigma_V": 0.001574}

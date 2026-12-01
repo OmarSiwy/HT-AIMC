@@ -1,96 +1,128 @@
-# Literature check of the document against c01 on sky130A (evidence agent, 2026-12-01)
+# Literature check of the document, for sky130A and ASAP7 (evidence agent, 2026-12-01, second issue)
 
-Nothing here is simulated. Sources: `claims.md` (claim by claim), `sources.tsv` (URL, sha256). Arithmetic: `arith.py` -> `arith.txt` (card and `study/charge_static/params.json`, read-only).
+Architecture level only; no circuit topologies. Nothing here is simulated.
+Sources: `claims.md` (claim by claim), `sources.tsv` (URL, sha256). Arithmetic: `arith.py` -> `arith.txt` (sky130 card, c01 `params.json`), `arith7.py` -> `arith7.txt` (`study/asap7/card7.json`).
+ASAP7 documents read: `~/pdks/asap7_pdk_r1p7/docs/asap7_drm_201207a.pdf` (DRM) and `mej_paper_asap7.pdf` (the ASAP7 paper), both as text.
 
 ## Verdict
-**c01 stays. None of the document's three architectures survives on this kit, and none of its numbers has a source.**
-- All projections (53.3, 34.2, 102.3 TOPS/mm2 and everything behind them) are cited to Works cited [5], which is the string `unknown_url`.
-- Its three "novel" designs are ideas already derived on this kit and already lost on B: WaveCharge-SA is n01 (charge partial sums hopping through segments, one conversion at the end),
-  SplitDomain-HySA is n04/n08 plus a second die, Harmonic-TDC-Pipe is the time-domain family of n03.
-- Three of its mechanisms are already in c01: 64-row segments, a statistical output range, a signed line with no common mode.
-- One thing in its bibliography could help c01, and the document does not recommend it: a 5-bit row DAC in one pass (its citation [75], measured in 28 nm). This is the orchestrator's own one-pass finding; the paper is the silicon behind it.
+**No architecture in the document is supported, on either kit. On sky130 c01 stays. For ASAP7 the literature does not show that an analog tile beats digital, and the document adds nothing to settle it.**
+- Every projected number of the three designs is cited to Works cited [5], the string `unknown_url`.
+- WaveCharge-SA is n01's idea, the planar part of SplitDomain-HySA is n04/n08, Harmonic-TDC-Pipe is n03's family. Three of its mechanisms are already in c01 (64-row segments, statistical range, signed line).
+- One idea with silicon behind it helps on both kits and is not a recommendation of the document: multi-bit input in one pass (28 nm, and 22 nm FinFET).
+- The digital bar moves with the kit (section 4). Measured digital macros: 16.3 TOPS/mm2 at 22 nm, 41.6 at 12 nm, 221 at 5 nm (4b x 4b where stated). Measured charge-domain silicon at FinFET nodes: 4.0 TOPS/mm2 at 22 nm (8b x 8b), 3 TOPS for a 16-core chip at 16 nm.
+  I found no analog silicon at 16 nm or below with a higher TOPS/mm2 than a digital macro of its node. Published macros are not built for c01's 1 ns issue interval, so this is absence of evidence, not a result against c01 on ASAP7.
 
 ## 1. Claims and sources
-See `claims.md`. Summary: 46 pages fetched, 36 returned content. Supported by a source I read: the N^-1/2 swing law [63], the PANNA, AACIM, Charge-CIM, RAELLA and Verma-lab headline numbers, 1.39 Mb/mm2 for a 28 nm eDRAM macro [80].
-Contradicted by its own source: statistical clipping ([63] forbids analog clipping and says it adds noise); "below 1 % across PVT" (not in [75]); Flash-SAR in 1.5 to 2.5 ns (its Flash-SAR citation [131] is a 0.18 um simulation at 100 MS/s);
-the Vernier TDC at 1.8 fJ/step (the title of [132] says 25 fJ per step). Presented as silicon but simulated: Charge-CIM [67]. Could not open: [5], all ResearchGate entries (8 tried, 403), Scribd [77].
+See `claims.md`. 49 pages fetched, 39 returned content; 18 title lookups through OpenAlex. Contradicted by its own sources: statistical clipping ([63]), the Flash-SAR speed ([131]), the TDC energy ([132]: 24.8 fJ per step measured, the document says 1.8 to 3.5),
+the C-2C figures ([81]: 32.2 TOPS/W and 4.0 TOPS/mm2 at 8 bit), the 3 nm digital figure ([11]: 55.0 TOPS/mm2 at INT12 x INT12, not INT8). Presented as silicon but simulated: Charge-CIM [67]. Could not open: [5], six entries reachable only through ResearchGate ([42], [57], [105], [115], [133], [135]), Scribd [77].
 
-## 2. Shortlist: mechanisms with measured silicon, and what they do on the card
-**S1. Multi-level row DAC, one pass (could help).** Lee, Valavi, Tang, Verma, Symp. VLSI Circuits 2021, full text
-(http://www.princeton.edu/~nverma/VermaLabSite/Publications/2021/LeeValaviTangVerma_VLSI2021.pdf). 28 nm, 1152 x 256, 5-bit inputs, 1-bit weights, 8-bit SAR, 0.9/0.6 V, measured.
-Fig. 3: the DAC "employs CMOS transmission gates (TGs) to select and drive 16 explicit voltage levels". Fig. 5 and text: measured column transfer "INL < 1LSB", noise "0.98 LSBRMS" over 256 columns (a figure annotation reads +0.32/-0.98 LSB).
-Fig. 6 table: 6144 GOPS and 5796 TOPS/W normalised to 1 bit, 0.51 mm2. Rate: 6144e9 / (2 x 1152 x 256 x 5) = 2.1 MVM per microsecond (my derivation; 4.2 if one operation per MAC), so megahertz, not gigahertz.
-On sky130: c01 sends 6 bits as two 3-bit passes of 7 levels. One pass needs 31 levels. Half-LSB settling needs ln(62)/ln(14) = 1.56 times the time constants (ASSUMED exponential tail; p2-charge simulated the 7-level step, not this one). c01's row settling is 146 ps (tt), 254 ps (ss/-40/1.62), 169 ps (sf/125/1.62)
-and its t_dac is set by the line reset (263, 540, 489 ps), so 1.56 x t_row still fits: t_iss unchanged, **A x 2.0** at all three corners. Area: 24/7 more DAC switches = +15,891 um2 per instance, level buffers +1,427 to +14,996 um2 (ASSUMED range), on 114,008 um2:
-**B x 1.57 to 1.74**. The measured INL of 1 LSB in 256 is 0.39 % of full scale; the orchestrator's model needs 0.6 % (26.8 dB). Not shown by the paper: 31 levels, a 0.4 ns level bus, a 1.8 V kit, 64 rows.
+## 2. Shortlist: mechanisms with measured silicon, on both cards
+**S1. Multi-bit input in one pass (could help on both kits).**
+- Silicon, 22 nm FinFET: Wang et al., JSSC 2023, doi 10.1109/JSSC.2022.3232601, abstract. Intel 22FFL, C-2C charge domain: "2k multiply-accumulate (MAC) operations in one clock cycle ... 8-bit precision in both input activation and weight", error below 0.5 %, "less than 1% over PVT", 32.2 TOPS/W, 4.0 TOPS/mm2.
+- Silicon, 28 nm: Lee, Valavi, Tang, Verma, Symp. VLSI Circuits 2021, full text. 1152 x 256, 5-bit inputs through 16 explicit levels, measured column "INL < 1LSB" of 8 bits (0.39 % of full scale), megahertz rate (my derivation from its table).
+- sky130: c01 sends 6 bits as two passes of 7 levels. One pass needs 31. Row settling x 1.56 (ASSUMED exponential tail) stays below the line reset at three corners, so t_iss is unchanged: **A x 2.0, B x 1.57 to 1.74** (switches +15,891 um2, buffers +1,427 to +14,996 um2 ASSUMED range, on 114,008 um2).
+- ASAP7: the factor of 2 in passes does not depend on the node. 31 levels inside 0.7 V are 22.6 mV apart; 0.6 % of full scale is 4.2 mV (3.8 mV at 0.63 V). The kit has no resistor layer and no mismatch model, so level accuracy cannot be checked in it.
 
-**S2. Array capacitors reused as the SAR DAC (cannot help c01).** Yoshioka et al., arXiv 2302.06463 (VLSI 2023), full text: 65 nm, 1088 x 78, 10-bit ADC whose DAC is the compute array, 1.5 fF fringe capacitor, cell 2.3 um2, "All measurements@VDD=0.6V",
-title figures 818 TOPS/W, CSNR 31 dB, SQNR 45 dB, "2x larger signal swings". Also Xie et al., ISSCC 2021 16.2, full text: 65 nm 1T1C eDRAM, in-array SAR, "2b/cycle ... 3 VREF comparisons/cycle", throughput x 1.14.
-On sky130: c01 samples the line onto a 107 fF copy so that 8 converters interleave. Without the copy the line is busy for 8 bit cycles. c01's own table: n_il 1 gives 16.5 ns and 24,981 um2 bare, n_il 8 gives 2.06 ns and 63,285 um2 (ss/-40/1.62).
-**A x 0.125, B x 0.32 bare, about x 0.26 inclusive.** The gain would be the DAC (225 of 1,368 um2 per converter) and at most 7 % of swing (107 fF on a 1,529 fF line).
+**S2. Array capacitors reused as the converter's DAC (cannot help c01 on sky130; open on ASAP7).**
+- Silicon, 65 nm only: Yoshioka et al., arXiv 2302.06463, full text (1088 x 78, 10-bit, measured at 0.6 V, "2x larger signal swings"); PICO-RAM, JSSC 2024, doi 10.1109/JSSC.2024.3422826, abstract ("reuse one set of local capacitors inside the array", -40 to 105 C, 0.65 to 1.2 V). None found at 16 nm or below; Charge-CIM (28 nm) is simulated.
+- sky130: c01's own table gives 16.5 ns without the sampled copy against 2.06 ns with 8 interleaved converters: **A x 0.125, B x 0.26 to 0.32**.
+- ASAP7: by c01's bit-cycle recipe (decision 10.4 latch time constants, ASSUMED to carry over, plus 7 FO4) an 8-bit conversion takes 0.62 ns (TT/27/0.7), 1.08 ns (SS/-40/0.63), 0.53 ns (FF/125/0.77). Reuse costs nothing only if the tile issues no faster than that. The card has no wire or capacitor data, so the issue interval of a charge tile on ASAP7 is not known.
 
-**S3. Gain-cell weights (cannot on this kit, and below the band).** ESSERC 2026 paper 8153, abstract (https://epapers2.org/esserc2026/ESR/paper_details.php?paper_id=8153): 28 nm, 1.39 Mb/mm2, 77.1 TOPS/W, refresh hidden in the compute pipeline.
-Xie et al. above use an eDRAM process. OpenGCRAM (arXiv 2507.10849, full text) supports TSMC 40 nm only and reports microsecond retention for silicon gain cells (Fig. 8b; a compiler paper, HSPICE).
-On sky130: no DRAM capacitor. A 2T cell from kit FETs has a 0.83 fF node (0.64 read gate + 0.20 drain, W 0.42 um). Card leakage at 125 C, 1.62 V: nfet write device 0.09 nA (ff), 0.15 nA (sf); hvt pfet 0.73 nA (ff), 2.6 nA (fs).
-Time to lose 0.3 V (ASSUMED threshold; the leak is the card's upper bound at full V_DS): 1.7 to 2.7 us (nfet, sf and ff), 0.1 to 0.3 us (hvt pfet, fs and ff). Refresh would be needed every 60 to 1,700 issue intervals (t_iss 1.63 ns at sf/125/1.62), and c01 has no read path for it.
-Area: cells are 14 % of the instance; 48 -> 32 transistors per cell (ASSUMED 6T -> 2T per bit) saves 3.6 %: **B x 1.04**.
+**S3. Gain-cell weights (cannot on sky130; possible in ASAP7, benefit unknown).**
+- Silicon, 16 nm: ISSCC 2024 34.2, doi 10.1109/ISSCC49657.2024.10454447, abstract. A digital macro "with 4T GCs", 96 kb, two-port so that update and compute run together, 8b x 8b with 128 accumulations, 163.3 TOPS/W. Silicon, 28 nm: ESSERC 2026 paper 8153, abstract, 1.39 Mb/mm2, 77.1 TOPS/W.
+- sky130: retention 0.1 to 2.7 us at 125 C from card leakage, storage is 3.6 % of the instance: **B x 1.04**.
+- ASAP7: the kit has low-leakage devices for it (`nmos_sram`, `pmos_sram`; ASAP7 paper Table 3: 0.001 nA per fin at 25 C against 0.019 for RVT). Card leakage of the RVT n device at 125 C is 0.53 to 1.34 nA per fin. Time to lose 0.1 V per 0.1 fF of node (both ASSUMED): 7.5 to 19 ns with RVT, 0.14 to 0.36 us with the SRAM device (ASSUMED 19 times lower, the 25 C ratio).
+  The silicon uses 4 transistors per cell, not 2. What share of an ASAP7 tile is storage is not known, so no factor.
 
-**S4. Analog results passed on without a converter (not assessable here).** PANNA, IEEE SSC-L 2025, abstract only (Stuttgart INT news page): 22 nm FD-SOI, measured, analog I/O, 6-bit weights, 290 TOPS/W, 500M inferences/s, 1 ns/layer.
-Lee et al., ESSERC 2024, abstract only (Princeton page): 28 nm, 1152 x 256, "ADC sharing across either two or four binary-weighted columns", 8161 TOPS/W, 111.8 TOPS/mm2 (1-bit normalised).
-On sky130: a hold capacitor of 20 fF (the document's) has sqrt(kT/C) = 524 uV at 398 K, 1.97 LSB of c01 (266 uV); 100 fF 0.88 LSB; 1 pF 0.28 LSB and 492 um2 of MIM. A unity-gain stage driving 1 pF to 0.3 % in 1.05 ns needs gm 5.5 mS,
-0.55 mA at gm/ID 10, 2.0 mW differential; 1024 stages 2.0 W against 23 W for the tile. 200 uV of offset without trim needs 619 um2 per input device (A_VT 4.98 mV um). Per column of 256 rows the converters saved are 43,533 um2, the capacitors added 7,870 um2:
-**B x 1.46 at most, with the stages not sized.** The stages are what made n01 lose (best B 46.4 against c01 205, ASK 13 and 15), so this bound is not a result.
+**S4. Analog results passed on without a converter (not assessable).**
+- Silicon: PANNA, IEEE SSC-L 2025, abstract, 22 nm FD-SOI, analog I/O, 6-bit weights, 1 ns/layer, 290 TOPS/W. Lee et al., ESSERC 2024, abstract, 28 nm, "ADC sharing across either two or four binary-weighted columns". Nothing at 16 nm or below.
+- sky130: a 20 fF hold is 524 uV at 398 K, 1.97 LSB of c01; 1 pF is 0.28 LSB and 492 um2. Bound B x 1.46 with the stages not sized; the stages are what made n01 lose.
+- ASAP7: the same capacitors against a signal that shrinks with the supply. With c01's level fractions the LSB is 103 uV at 0.63 V, so 20 fF is 5.08 LSB and 1 pF is 0.72 LSB; the capacitance for equal noise grows 6.6 times. The kit has no MIM layer.
+  Converters shrink with the node (14 nm, measured: 8 bit, 10 GS/s, 2,850 um2, 37.2 dB SNDR, doi 10.1109/ISSCC42614.2022.9731625); hold capacitors do not. The trade that the idea rests on gets worse.
 
-## 3. Feasibility on sky130A (kit: /nix/store/53z0486rs3vp90aw7i6xf06xhjynaymv-sky130A/sky130A)
+**Time domain, for the record.** Silicon: ISSCC 2022 11.8, doi 10.1109/ISSCC42614.2022.9731681, abstract: 28 nm, 1 Mb, 8b x 8b with 64 accumulations, 6.6 ns, 1241.2 GOPS, 37.01 TOPS/W. The 14 nm converter above.
+On the ASAP7 card a 2-FO4 tick (ASSUMED 2) is 14 to 23 ps: 7 ticks 0.10 to 0.16 ns, 15 ticks 0.22 to 0.34 ns. FO4 is 8.2 times shorter than on sky130. The error that decides a delay chain is mismatch, and the kit has no statistical model.
+
+## 3. Feasibility
+**sky130A** (kit `/nix/store/53z0486rs3vp90aw7i6xf06xhjynaymv-sky130A/sky130A`)
 | Technology | In the kit? | File that shows it |
 |---|---|---|
-| Gain-cell eDRAM | no cell, no DRAM capacitor; a 2T/3T cell can be drawn from `nfet_01v8`, `pfet_01v8_hvt` | `libs.ref/` holds only `sky130_fd_pr` and `sky130_fd_sc_hd`; no match for dram or trench in 636 files of `libs.tech/{magic,klayout,netgen,ngspice}` |
-| 3D hybrid bonding, 5 nm die | no | only `libs.tech/magic/bump_bond_generator/micross.tech` (flip-chip bumps); no bond layer in `sky130A.tech`; one kit |
-| NOR flash (floating gate) | no. SONOS models and a layout type exist, but no cell library, no corner section, no program or erase data | `libs.tech/ngspice/sonos*/`, `sky130A.tech:44,175`; `sky130.lib.spice` has 0 lines with sonos; card `nvm.SONOS_flash` |
-| RRAM | no | card `nvm.RRAM`; the only match is a comment, `libs.tech/magic/sky130A-GDS.tech:358` |
-| MRAM | no | 0 matches for mtj or mram in the 636 files; card `nvm.MTJ` |
-| FeFET, FeCAP | no | 0 matches for fefet, ferro, hzo |
-| 10T SRAM bitcell | no foundry cell library; c01 uses logic-rule transistors | `libs.ref/` listing; `special_nfet_latch`, `special_nfet_pass`, `special_pfet_latch` models only |
-| MOM capacitors | yes | `sky130_fd_pr__cap_vpp_*` (12.5 and 13.1 fF in the card), drawn fringe 0.40 fF/um2 per layer (`sky130A.tech:5324`), MIM `cap_mim_m3_1` 2.03 to 2.64 fF/um2. c01 uses the MIM |
-| TDC | yes, standard cells | `sky130_fd_sc_hd`; card FO4 66 ps (tt/27/1.8), 122 ps (ss/-40/1.62) |
+| Gain-cell eDRAM | no cell, no DRAM capacitor; drawable from `nfet_01v8`, `pfet_01v8_hvt` | `libs.ref/` holds only `sky130_fd_pr`, `sky130_fd_sc_hd`; no dram or trench in 636 files of `libs.tech/{magic,klayout,netgen,ngspice}` |
+| NOR flash | no. SONOS models and a layout type, but no cell library, no corner section, no program or erase data | `libs.tech/ngspice/sonos*/`, `sky130A.tech:44,175`; `sky130.lib.spice` has 0 lines with sonos; card `nvm.SONOS_flash` |
+| RRAM, MRAM, FeFET | no | card `nvm.RRAM`, `nvm.MTJ`; 0 matches for mtj, mram, fefet, ferro, hzo; one comment in `sky130A-GDS.tech:358` |
+| SRAM bitcell | no foundry cell library | `libs.ref/` listing; `special_nfet_latch`, `special_nfet_pass`, `special_pfet_latch` models only |
+| MOM, MIM | yes | `sky130_fd_pr__cap_vpp_*` (12.5 and 13.1 fF in the card), fringe 0.40 fF/um2 per layer (`sky130A.tech:5324`), MIM 2.03 to 2.64 fF/um2 |
+| TDC | yes, standard cells | `sky130_fd_sc_hd`; FO4 66 ps (tt/27/1.8), 122 ps (ss/-40/1.62) |
 
-## 4. Verdict per idea
-| Idea | Evidence | On this kit | Verdict | Who would test |
+**ASAP7 r1p7** (kit `~/pdks/asap7_pdk_r1p7`). The DRM's layer tables are the whole kit: front end WELL, FIN, GATE, GCUT, ACTIVE, SDT, NSELECT, PSELECT, SLVT, LVT, SRAMVT (Table 2.1.1, p. 11);
+LIG, LISD, V0 (2.2.1, p. 12); M1 to M9, V1 to V9, Pad (2.3.1, p. 12); markers DUMMY, SRAMDRC, BOUNDARY (2.4.1, p. 13).
+| Technology | In the kit? | Document that shows it |
+|---|---|---|
+| SRAM bitcell | its own example 6T cells only (111, 112, 123), drawn under the SRAMDRC marker with SRAM-threshold devices; no cell library on disk | ASAP7 paper section 5.2: "A SRAM DRC layer enables the SRAM design rules and is assumed usable only in repeated memory cells"; models `nmos_sram`, `pmos_sram` in `models/hspice/7nm_TT.pm` |
+| Gain cell | drawable from kit FETs; no cell | same devices; paper Tables 3 and 4 |
+| NVM (flash, RRAM, MRAM, PCM, FeFET) | no | no such layer in DRM Tables 2.1.1 to 2.4.1; 0 matches for flash, RRAM, MTJ, MRAM, ferro, PCM, phase change in DRM and paper |
+| MIM capacitor, resistor | no | no layer; DRM has 0 matches for MIM, capacitor, resistor |
+| MOM capacitor | drawable in the metal stack; no capacitance or matching data in the card | paper: "The BEOL is comprised of nine layers"; `card7.json` note: "mismatch (no statistical models), MIM, resistors" not in the kit |
+| TDC | devices yes. Under this kit directory I found three example cells (`INVx1`, `DFFHQNx1`, `TAPCELL`) and no liberty file | `asap7ssc7p5t_05/`; `find` for `*.lib*` |
+| Corners | TT, SS, FF only; no SF or FS, no Monte Carlo | `models/hspice/7nm_{TT,SS,FF}.pm` |
+
+## 4. The digital bar at FinFET nodes: measured digital compute-in-memory and adder-tree silicon
+All through OpenAlex abstracts unless noted; ISSCC abstracts there are the first paragraph, so conditions missing below were not in what I could read.
+| Node | Source (doi) | What | Precision | Number | What it includes |
+|---|---|---|---|---|---|
+| 22 nm | ISSCC 2021 16.4 (10.1109/ISSCC42613.2021.9365766) | all-digital SRAM macro | 4b x 4b (label in the survey arXiv 2305.18335) | 89 TOPS/W, 16.3 TOPS/mm2 (title) | macro |
+| 16 nm | ESSCIRC 2023 (10.1109/ESSCIRC59616.2023.10268774) | digital, unmodified 6T cells, 128 kB | 8b MAC | 0.36 TOPS/mm2, 256 kB/mm2, 23.8 TOPS/W | macro built for memory density |
+| 16 nm | ISSCC 2024 34.2 (10.1109/ISSCC49657.2024.10454447) | digital, 4T gain cells, adder tree, 96 kb | 8b x 8b, 128 accumulations, 23b out | 73.3 to 163.3 TOPS/W | macro; no area figure in the abstract |
+| 12 nm | Symp. VLSI 2022 (10.1109/VLSITechnologyandCir46769.2022.9830438) | all-digital 64 x 64 SRAM macro | 4b/8b configurable | 121 TOPS/W, 41.6 TOPS/mm2 (title) | macro |
+| 7 nm | ISSCC 2020 15.3 (10.1109/ISSCC19947.2020.9062985) | **analog** SRAM macro (multiply and average, flash ADC) | 4b x 4b (survey label) | 351 TOPS/W, 372.4 GOPS (title) | macro; no area in the title |
+| 7 nm | JSSC 2021 (10.1109/JSSC.2021.3120113); area from the RaPiD abstract (IBM Research page) | 4-core digital accelerator chip, not in-memory | INT4 inference | 104.9 TOPS peak, 16.9 TOPS/W peak; chip 36 mm2, so 2.9 TOPS/mm2 (my division) | whole chip: cores, memory, ring |
+| 7 nm | ISSCC 2020 7.1 (10.1109/ISSCC19947.2020.9063111) | 2-core accelerator in a phone SoC | 8-bit asymmetric | 3.6 TOPS, 3.4 to 13.3 TOPS/W (title) | accelerator block; no area in the abstract |
+| 5 nm | ISSCC 2022 (10.1109/ISSCC42614.2022.9731754) | digital, 12T cell, 64 kb, MAC and write together | 4b x 4b (survey label) | 254 TOPS/W, 221 TOPS/mm2 (title) | macro; voltage of each figure not in the abstract |
+| 4 nm | ISSCC 2023 7.4 (10.1109/ISSCC42615.2023.10067555) | digital, two 8T cells + OAI, adder-tree pipeline | 8/12b weights, 8/12/16b inputs | 6163 TOPS/W/b, 4790 TOPS/mm2/b (title, per bit) | macro; works down to 0.32 V |
+| 3 nm | ISSCC 2024 34.4 (10.1109/ISSCC49657.2024.10454556) | digital on foundry 6T cells, parallel MAC | INT12 x INT12 | 32.5 TOPS/W (25 % input toggle, 50 % weights = 1), 55.0 TOPS/mm2, 3.78 Mb/mm2, 1.5 GHz at 0.9 V | macro with BIST on a test chip |
+| 2 nm | ISSCC 2027 15.1, 16 Feb 2027 | digital macro compiler | integer and floating point | 119 TOPS/W, 172 TOPS/mm2 (title) | title only, later than today |
+Analog silicon at the same nodes, for comparison: 22 nm FinFET C-2C 4.0 TOPS/mm2 and 32.2 TOPS/W at 8b x 8b (S1); 16 nm, Jia et al., JSSC 2021, doi 10.1109/JSSC.2021.3119018, abstract: 4 x 4 cores, capacitor-based, "peak ... throughput of 3 TOPS and ... 30 TOPS/W, both for 8-b operations".
+- No measured digital in-memory macro at 7 nm among what I found. ASAP7 sits between the 12 nm (41.6) and 5 nm (221) macros.
+- These are macro figures at peak: no activation memory, no control outside the macro. The papers define an operation differently (per-bit, 4b, 8b, 12b), so I did not convert them to 6b x 4b.
+- Against sky130: the digital tile there is 0.42 TOPS/mm2 (B 42.0, inclusive, 6b x 4b). The measured digital macros at 12 nm and 5 nm are about 100 and 500 times that (macro only, 4-bit class). c01's 5 times lead on sky130 says nothing about ASAP7.
+
+## 5. Verdict per idea
+| Idea | Best evidence | sky130A | ASAP7 | Who would test |
 |---|---|---|---|---|
-| WaveCharge-SA as written | none ([5]) | it is n01, which lost on B; its 20 fF hold is 1.97 LSB of noise per hop | cannot: contradicted by card arithmetic | nobody |
-| Sum of 2 or 4 c01 segments with 1 pF holds | no silicon for this scheme; orchestrator's model 28.6 to 28.8 dB | bound B x 1.46 before the stages; 2.0 mW per stage; trim needed | not assessable from literature | topo-fable for the stage (gain error under 3 %, offset, 1 ns settling), then `c01m.py` |
-| SplitDomain-HySA | none ([5]); [119] is not an MSB/LSB split | no second die, no bond; on one die it is n04/n08, which lost | cannot on this kit | nobody |
-| Harmonic-TDC-Pipe | none ([5]); PANNA abstract has no VTC | 7 ticks of 2 FO4 = 0.93 ns (tt), 1.70 ns (ss cold) before integration and TDC; c01's whole word takes 2.10 and 4.13 ns; n03 lost by 10x on B | not assessable; adds two rails with a 16:1 ratio that the document itself lists as a risk | nobody |
-| Embedded C-DAC (array as SAR DAC) | 65 nm silicon (S2); Charge-CIM is simulated | B x 0.26 to 0.32 | cannot help c01 | nobody |
-| 2-bit flash step in the SAR | no silicon; [131] simulated, 0.18 um, 10 ns | at best 1 of 8 bit cycles: converters are 51 % of area, so -6.4 %: B x 1.07 before 3 comparators and references (ASSUMED 2 bits per cycle) | could help, inside the 10 % band | not worth an agent |
-| VTC+ReLU bridges, no converter between layers | PANNA abstract | the floor checks codes and 26.1 dB at every layer | not assessable in the frozen bench | user decision first |
-| Gain-cell weights | 28 nm silicon (S3) | retention 0.1 to 2.7 us at 125 C; B x 1.04 | cannot on this kit | nobody |
-| RAELLA centring | slides, simulated | c01's line carries a signed sum with no common mode (`arch/c01_tall_seg.va` header) | already in c01 | nobody |
-| Statistical clipping, gain ranging | [63] argues against it; [78] 1.14x with a 3.79 % accuracy drop | c01 has a +-4 sigma range and the clip row | already in c01; contradicted by its own source | nobody |
-| N^-1/2 swing | [63] | the reason c01 has 64 rows | supported, already in c01 | nobody |
-| 5-bit row DAC, one pass (from [75]; not a recommendation of the document) | 28 nm silicon (S1) | A x 2.0, B x 1.57 to 1.74 if 31 levels hold to 0.6 % of full scale | **could help c01** | topo-fable: level generation, bus, switch INL and settling in a deck; `c01m.py` with the measured INL. Needs a one-pass pin format in `floor.py`, which is frozen: the user's decision |
+| WaveCharge-SA as written | none ([5]) | cannot: n01's idea, lost on B; 20 fF hold = 1.97 LSB | cannot: 5.08 LSB at 0.63 V | nobody |
+| Segment sum with large hold capacitors | none for the scheme | not assessable; bound B x 1.46, stages unsized | not assessable and less likely: capacitance x 6.6, no MIM, converters shrink and capacitors do not | the charge-domain agent, only after a tile exists |
+| SplitDomain-HySA as a planar digital-MSB + analog-LSB split | 28 nm, KAIST [120] (abstract): analog and digital in-memory computing mixed on one die, 1.96 mm2, 85.7 TOPS/W; the abstract does not say the split is by weight bit. Nothing at 16 nm or below | cannot: it is n04/n08, which lost | not assessable. The split works on one die. What needs a second die is the document's density figure | the digital agent's bar first |
+| Harmonic-TDC-Pipe | none for it; time domain at 28 nm and 14 nm (above) | not assessable; n03 lost by about 10x on B | not assessable: mismatch cannot be checked in the kit | the time-domain derivation, if one is made |
+| Array capacitors as the converter DAC | 65 nm silicon | cannot help c01 (B x 0.26 to 0.32) | open: pays only if the tile issues no faster than 0.5 to 1.1 ns | charge-domain agent |
+| 2-bit flash step in the SAR | no silicon | B x 1.07 at best, inside the band | same ratio argument, inside the band | nobody |
+| VTC+ReLU links, no converter between layers | PANNA, 22 nm FD-SOI (abstract) | not assessable in the frozen bench | same | user decision first |
+| Gain-cell weights | 16 nm (4T cells) and 28 nm silicon | cannot: B x 1.04, retention 0.1 to 2.7 us | possible in the kit; refresh within about 0.14 to 0.36 us at 125 C (ASSUMED node); benefit unknown | charge-domain agent, after a tile exists |
+| Centring, clipping, segments, N^-1/2 | [63], [119] | already in c01 | node-independent; full scale shrinks with the supply | nobody |
+| Multi-bit input in one pass | 22 nm FinFET and 28 nm silicon (S1) | **could help: A x 2.0, B x 1.57 to 1.74** if 31 levels hold to 0.6 % | **could help**: same factor of 2 in passes; 4.2 mV level accuracy not checkable in the kit | charge-domain agent and `c01m.py`; a one-pass pin format in `floor.py` is the user's decision |
+
+## Application (not used in any verdict)
+The document's second design stacks two dies. Facts with a source: the ISSCC 2027 advance program lists paper 15.5, a hybrid-bonded 3D NAND analog macro "offering 4.8M weights/mm2" (title only). Neither kit has a bonding layer (ASAP7 DRM layer tables; sky130A has only a bump-bond generator).
 
 ## What the document's versions would add to n01, n04/n08, n03
-- n01: a voltage hold on 20 fF between 64 x 64 blocks in place of charge packets, and a 2-bit flash step. The first fails on noise, the second is worth 7 % at most.
-- n04/n08: a 5 nm die for the digital part. Not available.
+- n01: a voltage hold on 20 fF between 64 x 64 blocks in place of charge packets, and a 2-bit flash step. The first fails on noise on both kits; the second is worth 7 % at most.
+- n04/n08: nothing on one die.
 - n03: two parallel pulse rails weighted 16:1 and a converter-free link between two layers. No silicon cited for either.
 
 ## Not checked
-- The digital baselines and company news. [79], [122], [116] were fetched and not read. [64], [65], [3], [1] were searched for specific numbers only (the 30 to 81 % ADC share was not found in [3] or [1]).
-- The orchestrator's `c01m.py` results (told not to simulate): 27.2 dB for one pass and 28.6 to 28.8 dB for summed segments are quoted, not reproduced.
-- Whether the level buffers scale with the number of levels (range given), and the 31-level reference generation.
-- A, B and TOPS/W at the five corners: none produced. The factors above are arithmetic on c01's own parameters.
+- A, B and TOPS/W at any corner: none produced. No tile exists on ASAP7, and its card has no capacitor, wire, mismatch or SF/FS data, so no ASAP7 factor is given except the node-independent ones.
+- Conditions of the 22 nm, 12 nm and 5 nm digital figures beyond title, first paragraph and one survey label. The digital bar on ASAP7 itself (no liberty file found under the kit directory).
+- The orchestrator's `c01m.py` results (quoted, not reproduced). The digital baselines and company news of the document. [79], [122], [116] fetched and not read.
 
 ## Choices made after seeing results
-- WaveCharge was first set down as a possible gain (x 1.46). After reading `arch/n01_ascpa.va` it is n01's idea, so the verdict became "cannot as written; the 1 pF variant is not assessable".
-- Majority voting in the SAR (in the CR-CIM paper) was left out: the figure text was garbled in extraction.
-- The 0.3 V retention threshold, the 2 FO4 tick and the 0.3 % settling target were fixed before the numbers; all three are ASSUMED.
+- WaveCharge was first set down as a possible gain (x 1.46); after reading `arch/n01_ascpa.va` it is n01's idea: "cannot as written".
+- First issue said "below 1 % across PVT" had no source. It has one, [81], a different chip from the one cited; corrected in `claims.md`.
+- First issue named only the 28 nm paper for S1. The 22 nm FinFET paper was found afterwards and put first because the target is now a FinFET kit.
+- The retention thresholds (0.3 V on sky130, 0.1 V per 0.1 fF on ASAP7), the 2-FO4 tick and the 10.4 ratio for the comparator were fixed before the numbers; all are ASSUMED.
 
 ## Least sure of
-1. S1's factor of 2. It rests on p2-charge's row settling time staying below the line reset after x 1.56, and on 31 levels reaching every row within 0.6 % of full scale. The silicon is at megahertz rate and 0.9 V.
-2. The rate I derived for [75] and where exactly the +0.32/-0.98 LSB annotation sits in its figures.
-3. Retention: the card's leakage is taken at full V_DS with the gate off, an upper bound; a real cell could be several times better and the verdict would not change (B x 1.04).
+1. Section 4 as a bar. The figures are peak macro numbers with different definitions of an operation; the conclusion I draw from them is only that sky130's ratio does not carry over.
+2. S1's factor of 2: on sky130 it rests on row settling staying under the line reset and on 31 levels reaching every row within 0.6 %; on ASAP7 nothing in the kit can check the levels.
+3. The ASAP7 conversion time: c01's comparator ratio carried to a 0.7 V FinFET latch is an assumption, and a noise-sized comparator may be slower.
 
 ## Commands
-`bash get.sh <name> <url>` for each line of `sources.tsv` (curl, then `pdftotext -layout` or `h2t.py`); `python3 study/sota/lit/arith.py > study/sota/lit/arith.txt`; kit searches with `grep -r -l -i` over `libs.tech/{magic,klayout,netgen,ngspice}`.
-Hashes: `SHA256SUMS`.
+`bash get.sh <name> <url>`; `python3 -I oa.py <name> "<title>"` (OpenAlex); `python3 study/sota/lit/arith.py`; `python3 study/sota/lit/arith7.py`; `pdftotext` on the two ASAP7 documents; `grep` over the kit directories. Hashes: `SHA256SUMS`.

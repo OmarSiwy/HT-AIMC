@@ -228,7 +228,7 @@ Not signed by this: the provisional freezes (kit card, G0a spec), G0b, G7. No wa
 
 ## 24. User, 2026-12-01 ~13:00: stop at architecture today; the selected architecture and its Verilog-A are made for ASAP7; no topologies
 - topo-fable stopped; three Fable agents (sota-lit, sota-wave, sota-digit, BRIEF3) are judging the Gemini document at architecture level only, retargeted to ASAP7.
-- ASAP7 r1p7 is on this machine (`~/pdks/asap7_pdk_r1p7`: TT, SS, FF models at 0.7 V, DRM, std cells with liberty) and ngspice + BSIM-CMG runs it. `study/asap7/card7.py` -> card7.json: FO4, R_on, leakage, latch tau at 27 corners.
+- ASAP7 r1p7 is on this machine (`~/pdks/asap7_pdk_r1p7`: TT, SS, FF models at 0.7 V, DRM; liberty NOT there but in `~/.sc/cache/lambdapdk-v0.2.12-*/lambdapdk/asap7/libs`) and ngspice + BSIM-CMG runs it. `study/asap7/card7.py` -> card7.json: FO4, R_on, leakage, latch tau at 27 corners.
 - **Not in the kit, so the architecture cannot be checked for it on ASAP7 without assumptions:** SF/FS corners, mismatch (no Monte Carlo), MIM capacitors, noise data. Any mismatch or capacitor number on ASAP7 is an assumption from the literature and will be marked.
 - sky130 stays as built; its results stand as a second-kit comparison. The frozen spec and floor do not change; the spec's corner set (sky130 sections, 1.62 to 1.98 V) does not apply to ASAP7, and a new corner set is needed when the tile is written.
 
@@ -236,4 +236,8 @@ Not signed by this: the provisional freezes (kit card, G0a spec), G0b, G7. No wa
 Saved in `docs/application_3d.md` with the picture. No design decision, area or TOPS figure may use a second die. The agents were told.
 
 ## 26. Literature check of the Gemini document (sota-lit, reported ~13:30)
-Verdict: no architecture in the document survives; c01 stays (the sky130 reading; ASAP7 section still to come, the redirect was sent after its reading started). The one idea with silicon behind it (28 nm, Lee VLSI 2021, abstract and table read): a one-pass 5-bit row DAC; A x 2.0, B x 1.57 to 1.74 if 31 levels hold to 0.6 % of full scale; the same as the orchestrator's one-pass model and needs a one-pass pin format in floor.py (frozen).
+Verdict: no architecture in the document survives; c01 stays (the sky130 reading; ASAP7 section still to come, the redirect was sent after its reading started). The one idea with silicon behind it (28 nm, Lee VLSI 2021, full text read by the agent): a one-pass 5-bit row DAC; A x 2.0, B x 1.57 to 1.74 if 31 levels hold to 0.6 % of full scale; the same as the orchestrator's one-pass model and needs a one-pass pin format in floor.py (frozen).
+
+## 27. Literature reading for ASAP7 (sota-lit, ~14:00)
+Measured digital in-memory macros: 16.3 TOPS/mm2 (22 nm, 4b x 4b), 41.6 (12 nm, 4b/8b), 221 (5 nm, 4b x 4b), 55.0 (3 nm, INT12 x INT12). None at 7 nm found. No analog silicon at 16 nm or below found above a digital macro of its node. Operation counts differ; only the direction is usable.
+c01's lead on sky130 (5x on B) is against a 0.42 TOPS/mm2 digital tile and says nothing about ASAP7. Capacitance needed at 0.7 V is about 6.6 times (agent's arithmetic, not checked). One pass per word survives the kit change (levels 22.6 mV apart, 4.2 mV accuracy).

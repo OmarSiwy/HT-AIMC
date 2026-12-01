@@ -45,3 +45,24 @@ r81	https://www.researchgate.net/publication/366937647_A_Charge_Domain_SRAM_Comp
 r135	https://www.researchgate.net/publication/395633126_High_Energy-efficiency_and_Low_latency_In-Memory_Computing_using_Analog_Accumulator_and_In-Memory_ADC_with_shared_References	21291	359	79f4019b7043dd996f16d46c871183d0b2c6c1bf22c80223e583838fadf79307
 r42	https://www.researchgate.net/publication/373339645_An_analog-AI_chip_for_energy-efficient_speech_recognition_and_transcription	21291	359	5b0244cd1f15ff35a33e748044e4cc77d3f6078b457ebc37fb7993a459060f90
 r133	https://www.researchgate.net/publication/260739698_A_9_bit_112_ps_Resolution_25_bStage_Pipelined_Time-to-Digital_Converter_in_65_nm_CMOS_Using_Time-Register	21291	359	abc863561b280f1f3e58da9f6f9da2783808772a493e14262ec5d203a36f1d05
+y_rapid	https://research.ibm.com/publications/rapid-ai-accelerator-for-ultra-low-precision-training-and-inference	81530	6327	89a4e5df9405ce26d79c027e9b2623de0326def53b401116e5a9d423effe564b
+y_bench	https://arxiv.org/pdf/2305.18335	934944	72649	5bcb36c070217d60fc81f9c36571782557fe45f9293003cb3282421358a6dede
+y_review	https://arxiv.org/pdf/2411.06079	7474269	55293	501792305baa074bc200eb3439e0674efac6f47509a0b752f60dc3abfb0240b8
+oa_acim7	https://api.openalex.org/works?search=<title> (see oa.py)	22669	-	af5869809e9307a7bafb4d5eee39005c09be6299dd0bb9d1a6441d3e9c3bc2dd
+oa_c2c22	https://api.openalex.org/works?search=<title> (see oa.py)	21300	-	c5785749a43a44f8b36d9704d04da9470e33e04adf9e16458ca8a7891698f015
+oa_dcim12	https://api.openalex.org/works?search=<title> (see oa.py)	21231	-	95e37e62fdcede1b0421dfe9dec9b7cddfa763ffdd5e5e3a64449ffa58e15a0d
+oa_dcim2025	https://api.openalex.org/works?search=<title> (see oa.py)	107573	-	48a33bf22f84cac896364dd6147d1bac9ea35295d6ac33d78fdac72853897081
+oa_dcim22	https://api.openalex.org/works?search=<title> (see oa.py)	31575	-	9e17d8e7bea921d742c2f74bb0b6cbf9292d9ef59842ef13854adbb96c5e6646
+oa_dcim3	https://api.openalex.org/works?search=<title> (see oa.py)	29607	-	fa3e41996f036e8641db4b57e3c0f15b59557b3d519eaa836fa9bea860cb16b8
+oa_dcim4b	https://api.openalex.org/works?search=<title> (see oa.py)	49724	-	6f38a034fc47fe2f4b0af02f3c6ad9785bec75869d5841d522824d38a3e7cf6f
+oa_dcim4c	https://api.openalex.org/works?search=<title> (see oa.py)	55052	-	5ba4dd0ad23b39e82eda4078073e890a7513d320580d79fb319147c5dabf54fd
+oa_dcim4	https://api.openalex.org/works?search=<title> (see oa.py)	26685	-	4953858d1741cb750b39fe981fd97cb7cc12dd8ada96ec5e427582ed73104301
+oa_dcim5j	https://api.openalex.org/works?search=<title> (see oa.py)	73794	-	414bf60c9275706f524592a55bab65a6edf3ec0c7cb3b38f70b2381a322edc8a
+oa_dcim5	https://api.openalex.org/works?search=<title> (see oa.py)	28816	-	7f24c3cb0d4315785b6a1f037f3c3b5908a8db6ee14527682ab9536c2feedb48
+oa_gc16	https://api.openalex.org/works?search=<title> (see oa.py)	30223	-	1c7f47504ae0bfe415ef6320d88d2e5f1b905420e0706d4a30a03ff8afb12bfa
+oa_ibm7j	https://api.openalex.org/works?search=<title> (see oa.py)	100309	-	9ba27f60f157d0a05de5c2e0eacea04701f6f501e7ad8c0cce6d37bc9027d9f9
+oa_ibm7	https://api.openalex.org/works?search=<title> (see oa.py)	59814	-	da9f2d384100b26ac3c621bb464b2179decbf5b7179a15c92ca8b9aa47371201
+oa_mtk7	https://api.openalex.org/works?search=<title> (see oa.py)	27858	-	b5a869a3bbe8949d97e73620a1c0a5f7c824f48c8aa9659f7fa7b492d3db2862
+oa_td28	https://api.openalex.org/works?search=<title> (see oa.py)	31673	-	f7010fb98cd82f531e47efc30c8b4be146666c88f8cc5a1ed25130d9e15d03b9
+oa_tdadc14	https://api.openalex.org/works?search=<title> (see oa.py)	17142	-	6887e9bf1a77082819bf0935236b2d26e9d3c1d03501308b206f5f886eb29ba3
+oa_verma16	https://api.openalex.org/works?search=<title> (see oa.py)	40768	-	4a58d384ccd073dc8562c29a5eaab8f909c8ef85133ed237372b1a1df7469f9e

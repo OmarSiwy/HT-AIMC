@@ -1,0 +1,4 @@
+check sf/125/1.62 192x4 numpy    D +0.0360 worst layer 26.89 dB clip 0.00003
+check sf/125/1.62 192x4 compiled D +0.0321 worst layer 26.97 dB clip 0.00003
+check fs/125/1.62 192x4 numpy    D +0.0356 worst layer 27.25 dB clip 0.00003
+check fs/125/1.62 192x4 compiled D +0.0324 worst layer 27.36 dB clip 0.00003

@@ -1,0 +1,15 @@
+== smp
+{"corner": "tt/27/1.8", "t_sh": 6.471e-10, "rest_V": 1.62, "reset_pedestal_V": 0.06795, "h0_minus_rest_V": 0.09584, "g1": 0.982, "g2_per_V": -0.01105, "g3_per_V2": -0.02792, "inl_max_V": 0.0001919, "highest_line_V": 1.835, "vdd": 1.8}
+{"corner": "ss/-40/1.62", "t_sh": 1.264e-09, "rest_V": 1.458, "reset_pedestal_V": 0.05054, "h0_minus_rest_V": 0.07083, "g1": 0.9832, "g2_per_V": 0.004401, "g3_per_V2": -0.1222, "inl_max_V": 0.0002458, "highest_line_V": 1.656, "vdd": 1.62}
+{"corner": "ss/125/1.62", "t_sh": 1.269e-09, "rest_V": 1.458, "reset_pedestal_V": 0.06913, "h0_minus_rest_V": 0.09741, "g1": 0.9762, "g2_per_V": -0.02241, "g3_per_V2": -0.03112, "inl_max_V": 0.0003695, "highest_line_V": 1.672, "vdd": 1.62}
+{"corner": "fs/125/1.62", "t_sh": 1.027e-09, "rest_V": 1.458, "reset_pedestal_V": 0.06118, "h0_minus_rest_V": 0.08608, "g1": 0.9778, "g2_per_V": -0.02912, "g3_per_V2": -0.03271, "inl_max_V": 0.0004764, "highest_line_V": 1.667, "vdd": 1.62}
+{"corner": "sf/125/1.62", "t_sh": 9.518e-10, "rest_V": 1.458, "reset_pedestal_V": 0.0699, "h0_minus_rest_V": 0.09854, "g1": 0.9757, "g2_per_V": -0.01337, "g3_per_V2": -0.0704, "inl_max_V": 0.0002685, "highest_line_V": 1.673, "vdd": 1.62}
+== smpt
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/sota/wave/stage.py", line 124, in smpt
+    out, d = run(f"smpt_{p}_{T}_{v}", p, "\n".join(b + [f".ic v(l)={0.9 * v} v(h)={0.9 * v}", ".control", f"tran {dt} {tend} 0 {dt} uic", "wrdata h.txt v(h) v(l)", ".endc", ".end"]))
+             ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/sota/wave/stage.py", line 53, in run
+    assert not bad and r.returncode == 0, (name, r.returncode, sorted(set(bad)))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('smpt_tt_27_1.8', 1, ['simulation(s) aborted', 'too small'])
