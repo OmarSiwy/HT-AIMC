@@ -207,4 +207,4 @@ It now has the c01 redirect (message item in ASK 14).
 
 ## 20. time domain: closed by the orchestrator from its files (2026-12-01 ~11:15), no report
 n03_tdac search (its own rule, 6 sizings, 8 corners, 48 sequences, 2 seeds, split): the only sizing passing every corner is wa3_l1: 121.8 mm2, B 18.0 tt, 11.5 ss/-40, 18.4 to 23.2 ff; digital B 42.0 tt, 19.2 ss-40. 2.3x below; no 192-sequence run done.
-Others in that file pass tt only (wa3_l0.75 B 24.8 at tt, fails ss/-40, sf/-40, fs/-40). a08 and c03 have no record: a08's shipped typed value was 3.9 TOPS; c03 unranked. Files unverified; the agent was idle without knowing its jobs had finished. Nothing decided on it beyond exclusion. search_table.json is in results/.
+The other five sizings fail at one or more corners (wa3_l0.75: B 24.8 at tt, passes five corners, fails ss/-40, sf/-40/1.62 and fs/-40; not all rows read by the orchestrator). a08 and c03 have no record: a08's shipped typed value was 3.9 TOPS; c03 unranked. Files unverified; the agent was idle without knowing its jobs had finished. Nothing decided on it beyond exclusion. search_table.json is in results/.
