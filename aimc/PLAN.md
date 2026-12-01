@@ -45,11 +45,14 @@ Kit: sky130A. Every number is derived from a kit card through gm/ID, so another 
 
 - Throughput = TOPS on one reference MVM shape, so it is 2·K·N / t_iss and area-free.
   Default shape 256 × 256 (what `sim/scale.py` uses).
+- Issue interval for ranking is the tile's own `t_iss`, derived from the card, never the value the bench
+  measures on its 50 ps grid: that quantisation is up to 11 %, as large as the band (models agent, phase 0).
 - Order is lexicographic with a band: A beats B on throughput if more than 10 % ahead; inside the
   band compare TOPS/mm²; inside that band compare TOPS/W.
 - Accuracy floor: SNR ≥ 26 dB, clipping ≤ 2 % (the `tb/tb_ml_layer.va` criterion), at every corner.
   The bench drives format-Q views only, so phase 1 must make one floor that every surviving view is
-  measured by before it ranks anything. A view that cannot be measured by it is not ranked.
+  measured by before it ranks anything. Today a01..n08 are checked only on synthetic 4-bit format-A data,
+  and only c01 and d01 share the 26 dB layer floor, so a ranking across both groups does not exist yet. A view that cannot be measured by it is not ranked.
 - Bar to clear: the digital baseline (d01, a10) on the same kit, format and floor.
 - Corners: every process section in the kit's own `sky130.lib.spice` (`sprack.PDK.entries()` lists tt
   only) × {−40, 27, 125} °C × VDD ± 10 %.
