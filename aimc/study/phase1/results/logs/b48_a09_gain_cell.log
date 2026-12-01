@@ -1,0 +1,2 @@
+a09_gain_cell    b=4 fail enc split passes 2 d_loss +0.1259 SNR pool  23.5 min  20.4 clip 2.03 %  t_vec   32.40 ns      4.05 TOPS   281.43 fJ/MAC
+a09_gain_cell    b=8 fail enc split passes 4 d_loss +0.1577 SNR pool  24.1 min  19.3 clip 2.03 %  t_vec   64.80 ns      2.02 TOPS   563.65 fJ/MAC

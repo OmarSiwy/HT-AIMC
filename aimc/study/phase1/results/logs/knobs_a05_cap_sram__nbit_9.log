@@ -1,0 +1,1 @@
+a05_cap_sram     b=6 fail enc off   passes 2 d_loss +0.3430 SNR pool  20.1 min  14.8 clip 0.00 %  t_vec   22.00 ns      5.96 TOPS   381.43 fJ/MAC

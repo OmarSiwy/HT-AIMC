@@ -1,0 +1,7 @@
+verdicts on the same 21 results (results/final) under three multipliers of the standard error; written after all results were seen
+0.05 t 2.0 {'PASS': (13, 'd01 a10 a07 n04 n08 n01 n07 a08 a03 a01 n03 n05 c01'), 'UNRES': (3, 'n02 c04 n06'), 'FAIL': (5, 'a05 a02 a06 a09 a04')}
+0.05 t 2.353 {'PASS': (12, 'd01 a10 a07 n04 n08 n01 n07 a08 a03 a01 n03 c01'), 'UNRES': (4, 'n05 n02 c04 n06'), 'FAIL': (5, 'a05 a02 a06 a09 a04')}
+0.05 t 3.182 {'PASS': (9, 'd01 a10 a07 n04 n08 n01 n07 a08 a03'), 'UNRES': (7, 'a01 n03 n05 n02 c01 c04 n06'), 'FAIL': (5, 'a05 a02 a06 a09 a04')}
+0.04 t 2.0 {'PASS': (7, 'd01 a10 a07 n04 n08 n01 n07'), 'UNRES': (7, 'a08 a03 a01 n03 n05 n02 c01'), 'FAIL': (7, 'c04 n06 a05 a02 a06 a09 a04')}
+0.04 t 2.353 {'PASS': (7, 'd01 a10 a07 n04 n08 n01 n07'), 'UNRES': (7, 'a08 a03 a01 n03 n05 n02 c01'), 'FAIL': (7, 'c04 n06 a05 a02 a06 a09 a04')}
+0.04 t 3.182 {'PASS': (7, 'd01 a10 a07 n04 n08 n01 n07'), 'UNRES': (8, 'a08 a03 a01 n03 n05 n02 c01 c04'), 'FAIL': (6, 'n06 a05 a02 a06 a09 a04')}

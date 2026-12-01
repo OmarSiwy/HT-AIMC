@@ -1,0 +1,1 @@
+a06_vmode_rram   b=6 fail enc split passes 4 d_loss +0.0795 SNR pool  25.8 min  22.0 clip 1.39 %  t_vec  130.60 ns      1.00 TOPS   210.78 fJ/MAC

@@ -1,0 +1,1 @@
+c01_tall_seg     b=6 PASS enc None  passes 2 d_loss -0.0047 SNR pool  40.4 min  37.8 clip 0.02 %  t_vec    2.00 ns     65.54 TOPS    21.88 fJ/MAC

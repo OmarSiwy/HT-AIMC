@@ -1,0 +1,15 @@
+{
+ "case": "a08",
+ "view": "a08_pwm_time",
+ "rc": 0,
+ "seconds": 487.3484354019165,
+ "n": 36,
+ "n_vectors": 9,
+ "mismatches": [],
+ "ylsb": 2.2665458123394715,
+ "over": {
+  "sigma_os": 0.35295999562182256,
+  "sigma_tdc": 0.5294399934327337
+ },
+ "log": "/home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/phase1/results/vera/a08.log"
+}

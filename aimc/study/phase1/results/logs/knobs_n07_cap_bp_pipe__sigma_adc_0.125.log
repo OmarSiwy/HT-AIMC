@@ -1,0 +1,1 @@
+n07_cap_bp_pipe  b=6 fail enc off   passes 2 d_loss +0.0618 SNR pool  27.2 min  22.3 clip 0.00 %  t_vec    4.00 ns     32.77 TOPS    78.45 fJ/MAC

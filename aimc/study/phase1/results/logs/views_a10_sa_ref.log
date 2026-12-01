@@ -1,0 +1,1 @@
+a10_sa_ref       b=6 PASS enc off   passes 2 d_loss +0.0102 SNR pool  34.1 min  29.6 clip 0.00 %  t_vec    2.00 ns     65.54 TOPS    56.86 fJ/MAC

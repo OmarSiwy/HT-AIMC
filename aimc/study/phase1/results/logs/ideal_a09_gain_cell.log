@@ -1,0 +1,1 @@
+a09_gain_cell    b=6 PASS enc off   passes 2 d_loss +0.0111 SNR pool  34.1 min  29.6 clip 0.00 %  t_vec   32.40 ns      4.05 TOPS   284.95 fJ/MAC

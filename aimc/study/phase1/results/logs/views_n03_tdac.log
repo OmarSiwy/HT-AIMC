@@ -1,0 +1,1 @@
+n03_tdac         b=6 fail enc off   passes 2 d_loss +0.9397 SNR pool  15.4 min   9.8 clip 0.00 %  t_vec    2.53 ns     51.75 TOPS    11.33 fJ/MAC

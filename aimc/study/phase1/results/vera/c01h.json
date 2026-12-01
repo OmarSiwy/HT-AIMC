@@ -1,0 +1,12 @@
+{
+ "case": "c01h",
+ "view": "c01_tall_seg",
+ "rc": 0,
+ "seconds": 437.1474003791809,
+ "n": 36,
+ "n_vectors": 9,
+ "mismatches": [],
+ "ylsb": 2.3679737761823927,
+ "over": {},
+ "log": "/home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/phase1/results/vera/c01h.log"
+}

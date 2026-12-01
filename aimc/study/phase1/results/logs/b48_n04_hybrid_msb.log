@@ -1,0 +1,2 @@
+n04_hybrid_msb   b=4 PASS enc split passes 2 d_loss +0.0302 SNR pool  30.3 min  27.8 clip 0.00 %  t_vec    3.50 ns     37.45 TOPS    57.80 fJ/MAC
+n04_hybrid_msb   b=8 PASS enc split passes 4 d_loss +0.0240 SNR pool  31.0 min  26.5 clip 0.00 %  t_vec    7.00 ns     18.72 TOPS   116.25 fJ/MAC

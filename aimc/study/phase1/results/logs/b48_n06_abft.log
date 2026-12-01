@@ -1,0 +1,2 @@
+n06_abft         b=4 fail enc split passes 2 d_loss +0.0780 SNR pool  26.2 min  22.9 clip 0.11 %  t_vec   11.20 ns     11.70 TOPS   130.93 fJ/MAC
+n06_abft         b=8 fail enc split passes 4 d_loss +0.0772 SNR pool  26.6 min  21.7 clip 0.10 %  t_vec   22.40 ns      5.85 TOPS   265.48 fJ/MAC

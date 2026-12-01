@@ -1,0 +1,342 @@
+{
+ "view": "n07_cap_bp_pipe",
+ "metric": "floor",
+ "enc": "split",
+ "seeds": 6,
+ "base": {
+  "snr": 33.53665018251519,
+  "clip": 0.000750125982822516,
+  "t_iss": 2e-09,
+  "e_vec": 9.369469005053387e-09,
+  "t_vec": 8e-09
+ },
+ "snr_seed_sd": 0.008903296582245852,
+ "params": {
+  "c_u": {
+   "-1": {
+    "value": 8.000000000000001e-16,
+    "dsnr_db": -0.22102773828904057,
+    "dsnr_se": 0.00494781133916703,
+    "noise": false,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": -0.0008136674714368519,
+    "dclip": 2.151880508814122e-06
+   },
+   "+1": {
+    "value": 1.2e-15,
+    "dsnr_db": 0.14115662432501352,
+    "dsnr_se": 0.0015079801789267234,
+    "noise": false,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0008136674714369629,
+    "dclip": -1.5650040064103593e-06
+   },
+   "typ": 1e-15,
+   "effect": false,
+   "integer": false
+  },
+  "sigma_cu": {
+   "-1": {
+    "value": 0.0024000000000000002,
+    "dsnr_db": 0.004063392079527735,
+    "dsnr_se": 0.000698813409085557,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 4.705766887269647e-10,
+    "dclip": 0.0
+   },
+   "+1": {
+    "value": 0.0036,
+    "dsnr_db": -0.0037598689409049277,
+    "dsnr_se": 0.0004204919457602979,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": -4.705765777046622e-10,
+    "dclip": -9.781275040062713e-08
+   },
+   "typ": 0.003,
+   "effect": true,
+   "integer": false
+  },
+  "c_par": {
+   "-1": {
+    "value": 8.000000000000002e-15,
+    "dsnr_db": 0.05142108051999609,
+    "dsnr_se": 0.0025999836530215467,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": -3.912510016025085e-07
+   },
+   "+1": {
+    "value": 1.2000000000000001e-14,
+    "dsnr_db": -0.05975762847762193,
+    "dsnr_se": 0.0034430356816549735,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": -9.781275040062713e-08
+   },
+   "typ": 1.0000000000000002e-14,
+   "effect": false,
+   "integer": false
+  },
+  "sigma_cp": {
+   "-1": {
+    "value": 0.04000000000000001,
+    "dsnr_db": 0.04430491081868718,
+    "dsnr_se": 0.002767695246854372,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": 9.781275040062713e-08
+   },
+   "+1": {
+    "value": 0.06,
+    "dsnr_db": -0.05542001635163748,
+    "dsnr_se": 0.0041560578557704765,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": -1.9562550080114583e-07
+   },
+   "typ": 0.05,
+   "effect": true,
+   "integer": false
+  },
+  "dac_inl": {
+   "-1": {
+    "value": 0.0016,
+    "dsnr_db": 3.797789793698788e-05,
+    "dsnr_se": 0.001351822252466278,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": -1.6394164054078786e-06,
+    "dclip": -3.912510016026169e-07
+   },
+   "+1": {
+    "value": 0.0024,
+    "dsnr_db": -0.0037125205446137954,
+    "dsnr_se": 0.0010062079314354622,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 1.6394164057409455e-06,
+    "dclip": 1.9562550080136267e-07
+   },
+   "typ": 0.002,
+   "effect": true,
+   "integer": false
+  },
+  "ktc_on": {
+   "-1": {
+    "value": 0.8,
+    "dsnr_db": 0.21660316231542018,
+    "dsnr_se": 0.004072432418338224,
+    "noise": false,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": -2.2496932592146407e-06
+   },
+   "+1": {
+    "value": 1.2,
+    "dsnr_db": -0.25515154561881204,
+    "dsnr_se": 0.0035070148239114475,
+    "noise": false,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": 4.010322766426363e-06
+   },
+   "typ": 1.0,
+   "effect": true,
+   "integer": false
+  },
+  "t_cmp": {
+   "-1": {
+    "value": 2.4e-10,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": 0.0
+   },
+   "+1": {
+    "value": 3.6e-10,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": 0.0
+   },
+   "typ": 3e-10,
+   "effect": false,
+   "integer": false
+  },
+  "t_sh": {
+   "-1": {
+    "value": 1.6000000000000002e-10,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": 0.0
+   },
+   "+1": {
+    "value": 2.4e-10,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": 0.0
+   },
+   "typ": 2e-10,
+   "effect": false,
+   "integer": false
+  },
+  "nbit": {
+   "-1": {
+    "value": 7,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": -0.125,
+    "dt_vec": -0.125,
+    "de": -0.1669221675931254,
+    "dclip": 0.0
+   },
+   "+1": {
+    "value": 9,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": 0.125,
+    "dt_vec": 0.125,
+    "de": 0.33194627149119627,
+    "dclip": 0.0
+   },
+   "typ": 8,
+   "effect": false,
+   "integer": true
+  },
+  "t_bit": {
+   "-1": {
+    "value": 2.0000000000000003e-10,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": -0.19999999999999984,
+    "dt_vec": -0.19999999999999984,
+    "de": 0.0,
+    "dclip": 0.0
+   },
+   "+1": {
+    "value": 3e-10,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": 0.19999999999999996,
+    "dt_vec": 0.19999999999999996,
+    "de": 0.0,
+    "dclip": 0.0
+   },
+   "typ": 2.5e-10,
+   "effect": false,
+   "integer": false
+  },
+  "sigma_os": {
+   "-1": {
+    "value": 0.16000000000000003,
+    "dsnr_db": -0.0012881908934213964,
+    "dsnr_se": 0.004561984828147206,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": -3.3256335136216475e-06
+   },
+   "+1": {
+    "value": 0.24,
+    "dsnr_db": -0.0034801689289475726,
+    "dsnr_se": 0.003920182378068708,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": 5.673139523237349e-06
+   },
+   "typ": 0.2,
+   "effect": true,
+   "integer": false
+  },
+  "sigma_adc": {
+   "-1": {
+    "value": 0.2,
+    "dsnr_db": 0.6466459034972102,
+    "dsnr_se": 0.0034517702513745365,
+    "noise": false,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": -2.1518805088140136e-06
+   },
+   "+1": {
+    "value": 0.3,
+    "dsnr_db": -0.6855636092586886,
+    "dsnr_se": 0.005187076436988334,
+    "noise": false,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0,
+    "dclip": 1.2617844801682634e-05
+   },
+   "typ": 0.25,
+   "effect": true,
+   "integer": false
+  },
+  "e_dac": {
+   "-1": {
+    "value": 1.2000000000000003e-14,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": -0.0037335750153768554,
+    "dclip": 0.0
+   },
+   "+1": {
+    "value": 1.8000000000000002e-14,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.0037335750153770775,
+    "dclip": 0.0
+   },
+   "typ": 1.5000000000000002e-14,
+   "effect": false,
+   "integer": false
+  }
+ },
+ "runtime_s": 68.04598426818848
+}

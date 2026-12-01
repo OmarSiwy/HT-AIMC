@@ -1,0 +1,6 @@
+python3 sens.py c01_tall_seg > results/logs/sens2_c01_tall_seg.log 2>&1
+python3 sens.py c04_lora_border > results/logs/sens2_c04_lora_border.log 2>&1
+python3 sens.py n01_ascpa > results/logs/sens2_n01_ascpa.log 2>&1
+python3 sens.py n08_casp > results/logs/sens2_n08_casp.log 2>&1
+python3 sens.py a03_xbar_cco > results/logs/sens2_a03_xbar_cco.log 2>&1
+python3 sens.py a08_pwm_time > results/logs/sens2_a08_pwm_time.log 2>&1

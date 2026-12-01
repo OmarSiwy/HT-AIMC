@@ -1,0 +1,51 @@
+# Tile spec. Frozen PROVISIONAL (delegated) at G0a, 2026-12-01; not signed by a human. Explanations, sources and CHOICE marks: spec.md.
+# Written in the grammar flow/flow.py reads. `measure` keys are what the tile bench's measure() must return.
+# Corner set: every section the kit library comparison lists (flow/compared.json) x temp x vdd. The plan asks for
+# {tt ff ss sf fs} x {-40, 27, 125} C x VDD +-10 %; mismatch sections (_mm) carry the seeds.
+# vdd: 1.62, 1.8 and +10 % split in two, because the kit's models are valid to 1.95 V (kit card supply.model_valid_to):
+#      1.95 V = the +10 % row inside the model's range, 1.98 V = the row as the plan writes it, extrapolated by 0.03 V. Both must pass.
+process = ["tt", "ff", "ss", "sf", "fs", "tt_mm", "ss_mm", "ff_mm"]
+temp = [-40, 27, 125]
+vdd = [1.62, 1.8, 1.95, 1.98]
+seeds = [1, 2, 3, 4, 5, 6]
+# sf here is FAST nmos, SLOW pmos (measured, phase 0 kit; brief). Not changed in this file.
+
+# -- accuracy floor (phase 1 definition: floor.md). gates = G1 (schematic) and G5 (extracted): the bench runs floor.py on the tile with that corner's parameters
+[[row]]
+name = "d_loss_6b"
+condition = "6-bit activations, floor.py, network seed 1, 192 validation sequences, mean over 4 (token draw, tile seed) pairs; D = loss(tile) - loss(exact arithmetic); slack uses the mean, report its standard error"
+target = 0.05
+sense = "max"
+margin = "20%"
+unit = "nat"
+measure = "d_loss_6b"
+
+[[row]]
+name = "clip_6b"
+condition = "same runs, fraction of output codes at the converter limits"
+target = 0.02
+sense = "max"
+margin = "20%"
+unit = "fraction"
+measure = "clip_6b"
+
+# 26 dB is PLAN's floor (tb_ml_layer.va snr_min, "6 dB above the 20 dB an INT4 format keeps", so the margin is inside it).
+# Strict reading (orchestrator, G0a, delegated): every layer of the network, not the pooled value. ASK item 9.
+[[row]]
+name = "snr_layer_min_6b"
+condition = "same runs, the lowest of the 13 layer SNRs"
+target = 26
+sense = "min"
+margin = "0%"
+unit = "dB"
+measure = "snr_min_6b"
+
+# -- throughput floor relative to the digital baseline, area-free
+[[row]]
+name = "tops_vs_digital"
+condition = "256x256 MVM, 2KN/(passes * t_iss), both tiles at their own t_iss from the kit card, same floor; digital = the fastest of d01, a10 and a native 6-bit-word digital tile (phase 2 digital family), not the 2-pass d01 only"
+target = 1.0
+sense = "min"
+margin = "10%"
+unit = "ratio"
+measure = "tops_vs_digital"

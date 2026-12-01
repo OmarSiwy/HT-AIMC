@@ -91,3 +91,17 @@ use the same kit models, so they check the arithmetic, not the silicon. Pair mis
   scratchpad removed: `old` (23:32, 00:05), `kt2` 01:05, `A`, `B`, `second` 01:11, `A`, `B` 02:08. Overwritten 22:07 to 02:57, none checked first:
   env.sh, nix.env, run.sh, run2.sh, g.log, lm.log, full*.sh/log, patch*.py, cmp*.py, t_*.py, go_*.sh/log, script.sha, pids, web/, t1..t5, kt, tmp.
   `kill 636808` at 01:05 without checking the process. Three statements in its first report were withdrawn by it: "frozen-ready", "byte-identical on rebuild", "200 samples" measured.
+
+## 9. G0a, tile spec and floor (phase 1). PROVISIONAL (delegated), not signed
+Frozen: study/phase1/{spec.toml,floor.md,floor.py,engine.py,net.py}. Evidence: 21/21 verdicts byte-identical from a clean rebuild, controls pass,
+independent d01 program agrees on all four draws, engine equals vamini on 22/22. Not rechecked by the orchestrator: VerA confirmation (5 cases, read not rerun), sens.py, the 4- and 8-bit table.
+- **6 bit stands.** 8 bit is better by 0.025 to 0.031 nat in all 6 training seeds (about a tenth of the 6-bit loss over float). Corpus and noise model limits in floor.md.
+- **D <= 0.05 nat, gate at 0.04** (PLAN's 20 % margin). Reverses if you want a different bar. 7 views clear 0.04 at shipped values at one-sided 95 %; c01 does not.
+- **Per-layer SNR >= 26 dB kept as a row, read as every layer.** tb_ml_layer tests one layer; D <= 0.05 alone would have dropped the row. c01, c04 and n06 fail it at
+  shipped values (24.2 to 24.3 dB). Your call: every layer (frozen), pooled (28 dB is what D = 0.05 implies), or drop it.
+- **Digit mapping v2 accepted.** It was changed after v1 results. It scales each pass's digit to fill the pins, which any implementer would do, and a control matches
+  prediction (5.78 vs 5.82 dB). Under v1 only d01, a10 and a07 pass.
+- **Digital bar is 6-bit native, not 2-pass d01**: phase 2's digital family must design it. The shipped-values ranking (d01 131 TOPS, best analog 65) is against an easy bar.
+- **+10 % VDD**: 1.95 V and 1.98 V both kept; 1.98 V is extrapolated and labelled so.
+- **Timing parameters that no accuracy charge bounds** (t_bit, t_hop, tau_bl, n_il, t_dac; n06 nbit): each phase 2 derive.py must bound them from the card. Verifier rejects a typed one.
+- n04 and n08 hard-code YLSB = 4; other ranges need that fixed first. `corpus/` (VerA docs text) and `work/` (349 MB of builds) are not committed.

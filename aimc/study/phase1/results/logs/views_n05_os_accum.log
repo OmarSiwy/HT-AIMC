@@ -1,0 +1,1 @@
+n05_os_accum     b=6 fail enc off   passes 2 d_loss +0.7203 SNR pool  15.8 min  10.4 clip 0.00 %  t_vec   10.80 ns     12.14 TOPS    93.65 fJ/MAC

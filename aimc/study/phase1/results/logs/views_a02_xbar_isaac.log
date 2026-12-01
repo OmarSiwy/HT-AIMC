@@ -1,0 +1,1 @@
+a02_xbar_isaac   b=6 fail enc split passes 4 d_loss +2.8514 SNR pool   7.4 min   2.5 clip 2.70 %  t_vec   55.52 ns      2.36 TOPS   580.91 fJ/MAC

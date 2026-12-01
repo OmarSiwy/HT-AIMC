@@ -1,0 +1,1 @@
+a05_cap_sram     b=6 fail enc split passes 4 d_loss +0.0672 SNR pool  27.6 min  23.1 clip 1.99 %  t_vec   40.00 ns      3.28 TOPS   563.30 fJ/MAC

@@ -1,0 +1,1 @@
+n01_ascpa        b=6 fail enc off   passes 2 d_loss +0.9792 SNR pool  14.5 min   8.4 clip 0.00 %  t_vec    2.00 ns     65.54 TOPS    87.88 fJ/MAC

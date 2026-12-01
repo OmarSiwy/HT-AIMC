@@ -1,0 +1,1 @@
+a08_pwm_time     b=6 fail enc off   passes 2 d_loss +0.9167 SNR pool  15.0 min   9.2 clip 0.00 %  t_vec   16.64 ns      7.88 TOPS    46.05 fJ/MAC

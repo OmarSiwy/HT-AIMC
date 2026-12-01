@@ -1,0 +1,1 @@
+n08_casp         b=6 fail enc off   passes 2 d_loss +1.4405 SNR pool  12.9 min   7.4 clip 0.01 %  t_vec    1.17 ns    112.35 TOPS    86.21 fJ/MAC

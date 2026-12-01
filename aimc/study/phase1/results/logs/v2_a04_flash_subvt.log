@@ -1,0 +1,1 @@
+a04_flash_subvt  b=6 fail enc split passes 4 d_loss +0.1184 SNR pool  23.8 min  20.6 clip 2.04 %  t_vec  241.60 ns      0.54 TOPS   561.24 fJ/MAC

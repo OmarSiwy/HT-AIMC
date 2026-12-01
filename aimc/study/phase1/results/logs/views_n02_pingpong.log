@@ -1,0 +1,1 @@
+n02_pingpong     b=6 fail enc off   passes 2 d_loss +0.8329 SNR pool  15.4 min   9.6 clip 0.00 %  t_vec    8.00 ns     16.38 TOPS   118.94 fJ/MAC

@@ -1,0 +1,1 @@
+a02_xbar_isaac   b=6 PASS enc off   passes 2 d_loss +0.0111 SNR pool  34.1 min  29.6 clip 0.00 %  t_vec   27.76 ns      4.72 TOPS   291.54 fJ/MAC

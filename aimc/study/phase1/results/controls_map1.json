@@ -1,0 +1,92 @@
+[
+ {
+  "label": "ideal, b=4",
+  "ok": true,
+  "text": "SNR 40.0 dB, d_loss +0.0392"
+ },
+ {
+  "label": "ideal, b=6",
+  "ok": true,
+  "text": "SNR 40.5 dB, d_loss -0.0044"
+ },
+ {
+  "label": "gain 0.01",
+  "ok": true,
+  "text": "SNR 36.93 predicted 36.97, d_loss +0.0172"
+ },
+ {
+  "label": "gain 0.03",
+  "ok": true,
+  "text": "SNR 30.00 predicted 30.00, d_loss +0.0842"
+ },
+ {
+  "label": "gain 0.1",
+  "ok": true,
+  "text": "SNR 19.97 predicted 19.96, d_loss +0.2899"
+ },
+ {
+  "label": "gain 0.3",
+  "ok": true,
+  "text": "SNR 10.52 predicted 10.45, d_loss +1.1622"
+ },
+ {
+  "label": "noise 0.01",
+  "ok": true,
+  "text": "SNR 36.98 predicted 36.96, d_loss +0.0147"
+ },
+ {
+  "label": "noise 0.03",
+  "ok": true,
+  "text": "SNR 30.00 predicted 29.99, d_loss +0.0771"
+ },
+ {
+  "label": "noise 0.1",
+  "ok": true,
+  "text": "SNR 19.96 predicted 19.96, d_loss +0.2843"
+ },
+ {
+  "label": "noise 0.3",
+  "ok": true,
+  "text": "SNR 10.43 predicted 10.45, d_loss +1.5707"
+ },
+ {
+  "label": "offset 0.03",
+  "ok": true,
+  "text": "SNR 28.58 predicted 30.01, d_loss +0.0339"
+ },
+ {
+  "label": "offset 0.1",
+  "ok": true,
+  "text": "SNR 18.39 predicted 19.96, d_loss +0.2913"
+ },
+ {
+  "label": "offset 0.3",
+  "ok": true,
+  "text": "SNR 8.83 predicted 10.45, d_loss +1.3949"
+ },
+ {
+  "label": "clip +-40",
+  "ok": true,
+  "text": "SNR 10.38 predicted 10.39, reported clip 0.0000, d_loss +0.7948"
+ },
+ {
+  "label": "clip +-20",
+  "ok": true,
+  "text": "SNR 4.78 predicted 4.78, reported clip 0.0000, d_loss +1.3387"
+ },
+ {
+  "label": "clip +-10",
+  "ok": true,
+  "text": "SNR 2.27 predicted 2.27, reported clip 0.0000, d_loss +2.0444"
+ },
+ {
+  "label": "dead column",
+  "ok": true,
+  "text": "SNR 6.23 predicted 6.20, d_loss +2.0547"
+ },
+ {
+  "label": "LSB digit dropped, b=6",
+  "ok": true,
+  "text": "SNR 10.18, d_loss +1.5296"
+ }
+]

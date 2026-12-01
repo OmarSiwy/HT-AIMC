@@ -1,0 +1,2 @@
+n07_cap_bp_pipe  b=4 PASS enc split passes 2 d_loss +0.0467 SNR pool  31.2 min  27.7 clip 0.05 %  t_vec    4.00 ns     32.77 TOPS    72.77 fJ/MAC
+n07_cap_bp_pipe  b=8 PASS enc split passes 4 d_loss +0.0339 SNR pool  31.6 min  26.2 clip 0.05 %  t_vec    8.00 ns     16.38 TOPS   145.65 fJ/MAC

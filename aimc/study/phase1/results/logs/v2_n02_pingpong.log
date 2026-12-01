@@ -1,0 +1,1 @@
+n02_pingpong     b=6 PASS enc split passes 4 d_loss +0.0347 SNR pool  29.8 min  27.0 clip 0.09 %  t_vec   16.00 ns      8.19 TOPS   237.79 fJ/MAC

@@ -1,0 +1,2 @@
+n05_os_accum     b=4 PASS enc split passes 2 d_loss +0.0284 SNR pool  29.2 min  26.7 clip 0.05 %  t_vec   10.80 ns     12.14 TOPS    93.61 fJ/MAC
+n05_os_accum     b=8 PASS enc split passes 4 d_loss +0.0484 SNR pool  29.4 min  25.7 clip 0.05 %  t_vec   21.60 ns      6.07 TOPS   187.26 fJ/MAC

@@ -1,0 +1,1 @@
+n04_hybrid_msb   b=6 fail enc off   passes 2 d_loss +0.6375 SNR pool  17.2 min  11.4 clip 0.01 %  t_vec    3.50 ns     37.45 TOPS    70.01 fJ/MAC

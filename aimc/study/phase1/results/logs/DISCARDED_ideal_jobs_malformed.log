@@ -1,0 +1,126 @@
+warning: Git tree '/home/omare/Documents/Projects/Research/HT-AIMC' is dirty
+warning: unable to download 'https://uwasic-eda.cachix.org/nix-cache-info': HTTP error 401
+
+         response body:
+
+         Binary cache uwasic-eda doesn't exist or you're not authorized to access it. Check the name for typos and/or provide an auth token. Contact support on https://cachix.org if you're stuck.
+sh: line 1: a02_xbar_isaac: command not found
+sh: line 1: a03_xbar_cco: command not found
+FAILED: a02_xbar_isaac
+FAILED: a03_xbar_cco
+sh: line 1: a04_flash_subvt: command not found
+FAILED: a04_flash_subvt
+sh: line 1: a05_cap_sram: command not found
+FAILED: a05_cap_sram
+sh: line 1: a06_vmode_rram: command not found
+FAILED: a06_vmode_rram
+sh: line 1: a07_mram_rsum: command not found
+sh: line 1: a09_gain_cell: command not found
+FAILED: a09_gain_cell
+FAILED: a07_mram_rsum
+sh: line 1: a08_pwm_time: command not found
+sh: line 1: c01_tall_seg: command not found
+FAILED: a08_pwm_time
+FAILED: c01_tall_seg
+sh: line 1: a10_sa_ref: command not found
+FAILED: a10_sa_ref
+sh: line 1: c04_lora_border: command not found
+FAILED: c04_lora_border
+sh: line 1: n02_pingpong: command not found
+FAILED: n02_pingpong
+sh: line 1: n01_ascpa: command not found
+FAILED: n01_ascpa
+sh: line 1: n03_tdac: command not found
+sh: line 1: d01_dig_tree: command not found
+FAILED: d01_dig_tree
+FAILED: n03_tdac
+sh: line 1: n04_hybrid_msb: command not found
+FAILED: n04_hybrid_msb
+sh: line 1: n06_abft: command not found
+sh: line 1: n05_os_accum: command not found
+FAILED: n05_os_accum
+sh: line 1: n07_cap_bp_pipe: command not found
+FAILED: n07_cap_bp_pipe
+sh: line 1: n08_casp: command not found
+FAILED: n08_casp --ideal --bits 6 --seeds 1 --nseq 32 --json results/ideal/a01_xbar_tia
+FAILED: n06_abft
+sh: line 1: a03_xbar_cco: command not found
+FAILED: a03_xbar_cco
+sh: line 1: a02_xbar_isaac: command not found
+FAILED: a02_xbar_isaac
+sh: line 1: a05_cap_sram: command not found
+FAILED: a05_cap_sram
+sh: line 1: a04_flash_subvt: command not found
+FAILED: a04_flash_subvt
+sh: line 1: a06_vmode_rram: command not found
+FAILED: a06_vmode_rram
+sh: line 1: a07_mram_rsum: command not found
+FAILED: a07_mram_rsum
+sh: line 1: a08_pwm_time: command not found
+sh: line 1: a09_gain_cell: command not found
+FAILED: a09_gain_cell
+FAILED: a08_pwm_time
+sh: line 1: a10_sa_ref: command not found
+sh: line 1: c01_tall_seg: command not found
+FAILED: c01_tall_seg
+FAILED: a10_sa_ref
+sh: line 1: d01_dig_tree: command not found
+FAILED: d01_dig_tree
+sh: line 1: c04_lora_border: command not found
+FAILED: c04_lora_border
+sh: line 1: n02_pingpong: command not found
+FAILED: n02_pingpong
+sh: line 1: n01_ascpa: command not found
+FAILED: n01_ascpa
+sh: line 1: n03_tdac: command not found
+FAILED: n03_tdac
+sh: line 1: n04_hybrid_msb: command not found
+sh: line 1: n05_os_accum: command not found
+FAILED: n05_os_accum
+FAILED: n04_hybrid_msb
+sh: line 1: n07_cap_bp_pipe: command not found
+FAILED: n07_cap_bp_pipe
+sh: line 1: n08_casp.json: command not found
+FAILED: n08_casp.json > results/logs/ideal_a01_xbar_tia
+sh: line 1: n06_abft: command not found
+FAILED: n06_abft
+sh: line 1: a02_xbar_isaac: command not found
+sh: line 1: a03_xbar_cco: command not found
+FAILED: a02_xbar_isaac
+FAILED: a03_xbar_cco
+sh: line 1: a04_flash_subvt: command not found
+FAILED: a04_flash_subvt
+sh: line 1: a05_cap_sram: command not found
+FAILED: a05_cap_sram
+sh: line 1: a06_vmode_rram: command not found
+FAILED: a06_vmode_rram
+sh: line 1: a08_pwm_time: command not found
+sh: line 1: a07_mram_rsum: command not found
+FAILED: a08_pwm_time
+FAILED: a07_mram_rsum
+sh: line 1: a09_gain_cell: command not found
+sh: line 1: a10_sa_ref: command not found
+FAILED: a09_gain_cell
+FAILED: a10_sa_ref
+sh: line 1: c01_tall_seg: command not found
+FAILED: c01_tall_seg
+sh: line 1: d01_dig_tree: command not found
+sh: line 1: c04_lora_border: command not found
+FAILED: c04_lora_border
+FAILED: d01_dig_tree
+sh: line 1: n03_tdac: command not found
+sh: line 1: n01_ascpa: command not found
+FAILED: n03_tdac
+FAILED: n01_ascpa
+sh: line 1: n02_pingpong: command not found
+FAILED: n02_pingpong
+sh: line 1: n05_os_accum: command not found
+sh: line 1: n04_hybrid_msb: command not found
+FAILED: n05_os_accum
+FAILED: n04_hybrid_msb
+sh: line 1: n07_cap_bp_pipe: command not found
+sh: line 1: n06_abft: command not found
+FAILED: n07_cap_bp_pipe
+FAILED: n06_abft
+sh: line 1: n08_casp.log: command not found
+FAILED: n08_casp.log 2>&1

@@ -1,0 +1,1 @@
+results/sens_discarded_invalid_steps: sens.py runs of c01, c04, n01, n08 made before engine.Tile.check existed (2026-12-01 ~04:25). Their integer -1 steps used parameter values outside the from range (n_avg 0) or not dividing NR (n_st 3). Superseded by the rerun in results/sens; kept as evidence.

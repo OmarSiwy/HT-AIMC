@@ -1,0 +1,140 @@
+mvm vseed=1 vec=0 col=0 got=55 want=55.5133 ok=1
+mvm vseed=1 vec=0 col=1 got=29 want=29.5669 ok=1
+mvm vseed=1 vec=0 col=2 got=30 want=29.5669 ok=1
+mvm vseed=1 vec=0 col=3 got=2 want=1.81022 ok=1
+mvm vseed=1 vec=1 col=0 got=16 want=15.0851 ok=1
+mvm vseed=1 vec=1 col=1 got=15 want=15.0851 ok=1
+mvm vseed=1 vec=1 col=2 got=12 want=11.4647 ok=1
+mvm vseed=1 vec=1 col=3 got=5 want=5.43065 ok=1
+mvm vseed=1 vec=2 col=0 got=19 want=19.309 ok=1
+mvm vseed=1 vec=2 col=1 got=33 want=33.1873 ok=1
+mvm vseed=1 vec=2 col=2 got=26 want=26.5498 ok=1
+mvm vseed=1 vec=2 col=3 got=14 want=13.2749 ok=1
+results returned got=3 want=3 ok=1
+bias pin voltage got=0.599799 want=0.6 ok=1
+rms error, LSB got=0.506891 want<=1 ok=1
+metric arch=c01_tall_seg vseed=1 ok=12/12 lat_ns=2.81667 iss_ns=1.06667 e_vec_pJ=2.49024 tops=0.12 tops_per_w=51.4007 rms_lsb=0.506891 max_lsb=0.914867
+mvm vseed=2 vec=0 col=0 got=56 want=56.7201 ok=1
+mvm vseed=2 vec=0 col=1 got=18 want=18.7056 ok=1
+mvm vseed=2 vec=0 col=2 got=77 want=77.2359 ok=1
+mvm vseed=2 vec=0 col=3 got=18 want=17.4988 ok=1
+mvm vseed=2 vec=1 col=0 got=61 want=59.7371 ok=1
+mvm vseed=2 vec=1 col=1 got=23 want=22.9294 ok=1
+mvm vseed=2 vec=1 col=2 got=27 want=26.5498 ok=1
+mvm vseed=2 vec=1 col=3 got=2 want=2.41362 ok=1
+mvm vseed=2 vec=2 col=0 got=2 want=1.81022 ok=1
+mvm vseed=2 vec=2 col=1 got=34 want=34.3941 ok=1
+mvm vseed=2 vec=2 col=2 got=63 want=62.7542 ok=1
+mvm vseed=2 vec=2 col=3 got=28 want=27.7566 ok=1
+results returned got=3 want=3 ok=1
+bias pin voltage got=0.599799 want=0.6 ok=1
+rms error, LSB got=0.548317 want<=1 ok=1
+metric arch=c01_tall_seg vseed=2 ok=12/12 lat_ns=2.81667 iss_ns=1.06667 e_vec_pJ=2.50537 tops=0.12 tops_per_w=51.0903 rms_lsb=0.548317 max_lsb=1.26287
+mvm vseed=3 vec=0 col=0 got=16 want=16.8953 ok=1
+mvm vseed=3 vec=0 col=1 got=2 want=2.41362 ok=1
+mvm vseed=3 vec=0 col=2 got=-4 want=-3.62043 ok=1
+mvm vseed=3 vec=0 col=3 got=-11 want=-12.0681 ok=1
+mvm vseed=3 vec=1 col=0 got=8 want=7.24086 ok=1
+mvm vseed=3 vec=1 col=1 got=5 want=5.43065 ok=1
+mvm vseed=3 vec=1 col=2 got=26 want=25.343 ok=1
+mvm vseed=3 vec=1 col=3 got=18 want=18.1022 ok=1
+mvm vseed=3 vec=2 col=0 got=18 want=18.1022 ok=1
+mvm vseed=3 vec=2 col=1 got=7 want=7.24086 ok=1
+mvm vseed=3 vec=2 col=2 got=35 want=34.9975 ok=1
+mvm vseed=3 vec=2 col=3 got=12 want=12.0681 ok=1
+results returned got=3 want=3 ok=1
+bias pin voltage got=0.599799 want=0.6 ok=1
+rms error, LSB got=0.542721 want<=1 ok=1
+metric arch=c01_tall_seg vseed=3 ok=12/12 lat_ns=2.81667 iss_ns=1.06667 e_vec_pJ=2.48466 tops=0.12 tops_per_w=51.516 rms_lsb=0.542721 max_lsb=1.06811
+warning[W0650]: unit is not provably finite, so it compiles in strict float mode: unit 4 — I(vss,x[0]) — compiles with @setFloatMode(.strict)
+  --> /home/omare/Documents/Projects/Research/HT-AIMC/aimc/lib/aimc_socket_pre.vh:33:7
+   |
+33 |       I(x[g], vss) <+ cin * ddt(V(x[g], vss));
+   |       ^
+   |
+  ::: /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/phase1/work/vera/c01/tb.va:84:7
+   |
+84 |       I(x[g], vss) <+ (V(x[g], vss) - V(vdd, vss) * transition(xq[g] / (1.0 * `XMAX), 0, tr)) / rdrv;
+   |       - an expression of parameter `rdrv` is not provably finite
+   |
+   = note: LRM 4.3
+   = help: constrain the operands with a range or a guard the prover can see
+   = note: `.strict` is correct and spec-legal — this warning is about speed, not correctness
+   = help: run `vera --explain W0650` for a detailed explanation
+
+warning[W0750]: event fires on the testbench's fixed time grid, not at its own time: the testbench inserts no timepoint at it
+  --> /home/omare/Documents/Projects/Research/HT-AIMC/aimc/arch/c01_tall_seg.va:85:5
+   |
+85 |     @(cross(V(start, vss) - vth, +1)) begin
+   |     ^
+   |
+   = note: LRM 5.10.3
+   = help: run `vera --explain W0750` for a detailed explanation
+
+warning[W0650]: unit is not provably finite, so it compiles in strict float mode: unit 20 — I(vss,y[0]) — compiles with @setFloatMode(.strict)
+  --> /home/omare/Documents/Projects/Research/HT-AIMC/aimc/lib/aimc_socket_post.vh:26:7
+   |
+26 |       I(y[g], vss) <+ (V(y[g], vss) - V(vdd, vss) * (0.5 + transition(yq[g] / 256.0, 0, tr))) / rout;
+   |       ^
+   |       - an expression of parameter `dut.rout` is not provably finite
+   |
+   = note: LRM 4.3
+   = help: constrain the operands with a range or a guard the prover can see
+   = note: `.strict` is correct and spec-legal — this warning is about speed, not correctness
+
+warning[W0650]: unit is not provably finite, so it compiles in strict float mode: unit 24 — I(vss,done) — compiles with @setFloatMode(.strict)
+  --> /home/omare/Documents/Projects/Research/HT-AIMC/aimc/lib/aimc_socket_post.vh:27:5
+   |
+27 |     I(done, vss) <+ (V(done, vss) - V(vdd, vss) * transition(qd, tdo, tr)) / rout;
+   |     ^
+   |     - an expression of parameter `dut.rout` is not provably finite
+   |
+   = note: LRM 4.3
+   = help: constrain the operands with a range or a guard the prover can see
+   = note: `.strict` is correct and spec-legal — this warning is about speed, not correctness
+
+warning[W0650]: unit is not provably finite, so it compiles in strict float mode: unit 25 — I(vss,rdy) — compiles with @setFloatMode(.strict)
+  --> /home/omare/Documents/Projects/Research/HT-AIMC/aimc/lib/aimc_socket_post.vh:28:5
+   |
+28 |     I(rdy, vss)  <+ (V(rdy, vss) - act * V(vdd, vss) * transition(qr, 0, tr)) / rout;
+   |     ^
+   |     - an expression of parameter `dut.rout` is not provably finite
+   |
+   = note: LRM 4.3
+   = help: constrain the operands with a range or a guard the prover can see
+   = note: `.strict` is correct and spec-legal — this warning is about speed, not correctness
+
+warning[W0650]: unit is not provably finite, so it compiles in strict float mode: unit 26 — I(vss,vddi) — compiles with @setFloatMode(.strict)
+  --> /home/omare/Documents/Projects/Research/HT-AIMC/aimc/lib/aimc_socket_post.vh:31:5
+   |
+31 |     I(vdd, vss) <+ act * (iq + transition(i_dyn, 0, tr));
+   |     ^
+   |     - an expression of parameter `dut.tr` is not provably finite
+   |
+   = note: LRM 4.3
+   = help: constrain the operands with a range or a guard the prover can see
+   = note: `.strict` is correct and spec-legal — this warning is about speed, not correctness
+
+warning[W0650]: unit is not provably finite, so it compiles in strict float mode: unit 30 — V(vss,en) — compiles with @setFloatMode(.strict)
+  --> /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/phase1/work/vera/c01/tb.va:82:5
+   |
+82 |     V(en, vss) <+ V(vdd, vss) * transition(qen, 0, 100p);
+   |     ^
+   |     - an expression of parameter `t_en` is not provably finite
+   |
+   = note: LRM 4.3
+   = help: constrain the operands with a range or a guard the prover can see
+   = note: `.strict` is correct and spec-legal — this warning is about speed, not correctness
+
+warning[W0650]: unit is not provably finite, so it compiles in strict float mode: unit 31 — I(vss,start) — compiles with @setFloatMode(.strict)
+  --> /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/phase1/work/vera/c01/tb.va:85:5
+   |
+85 |     I(start, vss) <+ (V(start, vss) - V(vdd, vss) * transition(qs, 0, tr)) / rdrv;
+   |     ^
+   |     - an expression of parameter `rdrv` is not provably finite
+   |
+   = note: LRM 4.3
+   = help: constrain the operands with a range or a guard the prover can see
+   = note: `.strict` is correct and spec-legal — this warning is about speed, not correctness
+
+warning: 8 warning(s) emitted

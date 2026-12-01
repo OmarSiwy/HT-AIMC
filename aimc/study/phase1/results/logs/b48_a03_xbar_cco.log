@@ -1,0 +1,2 @@
+a03_xbar_cco     b=4 fail enc split passes 2 d_loss +0.0624 SNR pool  28.9 min  26.0 clip 0.05 %  t_vec  154.60 ns      0.85 TOPS   483.71 fJ/MAC
+a03_xbar_cco     b=8 PASS enc split passes 4 d_loss +0.0407 SNR pool  29.2 min  25.0 clip 0.05 %  t_vec  309.20 ns      0.42 TOPS   968.71 fJ/MAC

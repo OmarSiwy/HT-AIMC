@@ -1,0 +1,15 @@
+python3 finalcheck.py c01_tall_seg > results/logs/final_c01_tall_seg.log 2>&1
+python3 finalcheck.py c04_lora_border > results/logs/final_c04_lora_border.log 2>&1
+python3 finalcheck.py d01_dig_tree > results/logs/final_d01_dig_tree.log 2>&1
+python3 finalcheck.py a10_sa_ref > results/logs/final_a10_sa_ref.log 2>&1
+python3 finalcheck.py a07_mram_rsum > results/logs/final_a07_mram_rsum.log 2>&1
+python3 finalcheck.py n01_ascpa > results/logs/final_n01_ascpa.log 2>&1
+python3 finalcheck.py n02_pingpong > results/logs/final_n02_pingpong.log 2>&1
+python3 finalcheck.py n03_tdac > results/logs/final_n03_tdac.log 2>&1
+python3 finalcheck.py n04_hybrid_msb > results/logs/final_n04_hybrid_msb.log 2>&1
+python3 finalcheck.py n05_os_accum > results/logs/final_n05_os_accum.log 2>&1
+python3 finalcheck.py n06_abft > results/logs/final_n06_abft.log 2>&1
+python3 finalcheck.py n07_cap_bp_pipe > results/logs/final_n07_cap_bp_pipe.log 2>&1
+python3 finalcheck.py n08_casp > results/logs/final_n08_casp.log 2>&1
+python3 finalcheck.py a01_xbar_tia > results/logs/final_a01_xbar_tia.log 2>&1
+python3 finalcheck.py a05_cap_sram > results/logs/final_a05_cap_sram.log 2>&1

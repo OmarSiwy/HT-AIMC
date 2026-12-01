@@ -1,0 +1,1 @@
+c04_lora_border  b=6 fail enc None  passes 2 d_loss +0.1420 SNR pool  24.0 min  18.7 clip 0.02 %  t_vec    2.00 ns     65.54 TOPS    30.70 fJ/MAC

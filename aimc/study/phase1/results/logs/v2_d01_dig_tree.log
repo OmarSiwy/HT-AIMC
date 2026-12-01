@@ -1,0 +1,1 @@
+d01_dig_tree     b=6 PASS enc None  passes 2 d_loss +0.0056 SNR pool  40.3 min  37.7 clip 0.02 %  t_vec    1.00 ns    131.07 TOPS    26.77 fJ/MAC

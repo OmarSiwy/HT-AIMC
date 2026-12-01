@@ -1,0 +1,7 @@
+python3 finalcheck.py a05_cap_sram > results/logs/final_a05_cap_sram.log 2>&1
+python3 finalcheck.py a07_mram_rsum > results/logs/final_a07_mram_rsum.log 2>&1
+python3 finalcheck.py n03_tdac > results/logs/final_n03_tdac.log 2>&1
+python3 finalcheck.py n05_os_accum > results/logs/final_n05_os_accum.log 2>&1
+python3 finalcheck.py n08_casp > results/logs/final_n08_casp.log 2>&1
+python3 finalcheck.py a02_xbar_isaac > results/logs/final_a02_xbar_isaac.log 2>&1
+python3 finalcheck.py a09_gain_cell > results/logs/final_a09_gain_cell.log 2>&1

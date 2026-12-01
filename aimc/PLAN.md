@@ -1,6 +1,6 @@
 # AIMC analog flow: Verilog-A to GDS on sky130
 
-Status: phase 0 closed (provisional, delegated), phase 1 running. G0 unsigned.
+Status: phases 0 and 1 closed, G0a provisional (delegated). Phase 2 running. G0 unsigned by a human.
 Flow: `skills/analog-design-flow/SKILL.md`. Read it before any phase.
 
 ## Goal

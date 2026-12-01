@@ -1,0 +1,15 @@
+{
+ "case": "n07",
+ "view": "n07_cap_bp_pipe",
+ "rc": 0,
+ "seconds": 529.3664755821228,
+ "n": 36,
+ "n_vectors": 9,
+ "mismatches": [],
+ "ylsb": 2.2665458123394715,
+ "over": {
+  "sigma_os": 0.35295999562182256,
+  "sigma_adc": 0.44119999452727815
+ },
+ "log": "/home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/phase1/results/vera/n07.log"
+}

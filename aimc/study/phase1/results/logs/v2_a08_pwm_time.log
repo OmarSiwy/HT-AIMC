@@ -1,0 +1,1 @@
+a08_pwm_time     b=6 PASS enc split passes 4 d_loss +0.0349 SNR pool  29.8 min  26.8 clip 0.09 %  t_vec   33.28 ns      3.94 TOPS    89.62 fJ/MAC

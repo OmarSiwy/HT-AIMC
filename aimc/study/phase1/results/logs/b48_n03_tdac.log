@@ -1,0 +1,2 @@
+n03_tdac         b=4 PASS enc split passes 2 d_loss +0.0477 SNR pool  28.6 min  25.3 clip 0.05 %  t_vec    2.21 ns     59.36 TOPS    11.02 fJ/MAC
+n03_tdac         b=8 PASS enc split passes 4 d_loss +0.0445 SNR pool  29.0 min  24.1 clip 0.05 %  t_vec    4.42 ns     29.68 TOPS    22.15 fJ/MAC

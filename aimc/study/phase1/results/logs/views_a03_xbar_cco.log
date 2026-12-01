@@ -1,0 +1,1 @@
+a03_xbar_cco     b=6 fail enc off   passes 2 d_loss +0.8462 SNR pool  15.0 min   9.7 clip 0.00 %  t_vec  154.60 ns      0.85 TOPS   489.32 fJ/MAC

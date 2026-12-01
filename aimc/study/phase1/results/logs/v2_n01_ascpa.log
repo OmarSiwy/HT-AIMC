@@ -1,0 +1,1 @@
+n01_ascpa        b=6 PASS enc split passes 4 d_loss +0.0178 SNR pool  32.6 min  28.6 clip 0.09 %  t_vec    4.00 ns     32.77 TOPS   163.88 fJ/MAC

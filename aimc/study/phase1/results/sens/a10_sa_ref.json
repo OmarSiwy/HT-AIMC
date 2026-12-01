@@ -1,0 +1,92 @@
+{
+ "view": "a10_sa_ref",
+ "metric": "floor",
+ "enc": "off",
+ "seeds": 6,
+ "base": {
+  "snr": 34.34337980869493,
+  "clip": 8.216271033653846e-06,
+  "t_iss": 1e-09,
+  "e_vec": 3.726080000000003e-09,
+  "t_vec": 2e-09
+ },
+ "snr_seed_sd": 7.78360568894479e-15,
+ "params": {
+  "t_clk": {
+   "-1": {
+    "value": 8.000000000000001e-10,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": -0.19999999999999984,
+    "dt_vec": -0.19999999999999984,
+    "de": 0.0,
+    "dclip": 0.0
+   },
+   "+1": {
+    "value": 1.2e-09,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": 0.19999999999999996,
+    "dt_vec": 0.19999999999999996,
+    "de": 0.0,
+    "dclip": 0.0
+   },
+   "typ": 1e-09,
+   "effect": false,
+   "integer": false
+  },
+  "e_mac": {
+   "-1": {
+    "value": 2.0000000000000003e-14,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": -0.17588457574717287,
+    "dclip": 0.0
+   },
+   "+1": {
+    "value": 3e-14,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.1758845757471592,
+    "dclip": 0.0
+   },
+   "typ": 2.5e-14,
+   "effect": false,
+   "integer": false
+  },
+  "e_io": {
+   "-1": {
+    "value": 8.000000000000002e-15,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": -0.021985571968395456,
+    "dclip": 0.0
+   },
+   "+1": {
+    "value": 1.2000000000000001e-14,
+    "dsnr_db": 0.0,
+    "dsnr_se": 0.0,
+    "noise": true,
+    "dt_iss": 0.0,
+    "dt_vec": 0.0,
+    "de": 0.021985571968393902,
+    "dclip": 0.0
+   },
+   "typ": 1.0000000000000002e-14,
+   "effect": false,
+   "integer": false
+  }
+ },
+ "runtime_s": 3.9511704444885254
+}

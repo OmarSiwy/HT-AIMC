@@ -1,0 +1,2 @@
+a07_mram_rsum    b=4 PASS enc off   passes 1 d_loss +0.0101 SNR pool  32.4 min  28.7 clip 0.00 %  t_vec   12.69 ns     10.33 TOPS    71.99 fJ/MAC
+a07_mram_rsum    b=8 PASS enc off   passes 2 d_loss +0.0239 SNR pool  32.6 min  27.5 clip 0.00 %  t_vec   25.38 ns      5.16 TOPS   144.01 fJ/MAC

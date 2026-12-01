@@ -1,0 +1,6 @@
+warning: Git tree '/home/omare/Documents/Projects/Research/HT-AIMC' is dirty
+warning: unable to download 'https://uwasic-eda.cachix.org/nix-cache-info': HTTP error 401
+
+         response body:
+
+         Binary cache uwasic-eda doesn't exist or you're not authorized to access it. Check the name for typos and/or provide an auth token. Contact support on https://cachix.org if you're stuck.
