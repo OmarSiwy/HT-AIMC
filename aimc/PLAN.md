@@ -170,7 +170,7 @@ decision is made (phases 2, 4, 7 and G7). Evidence and gates are unchanged: fewe
 
 Split the chosen tile into fundamental blocks. Per block: `spec.toml` with rows flowed down from the
 tile's parameters with margin, plus a pitch row from the cell spike; `model.va` with one parameter per
-effect; `bench.py`. One integration agent composes the block models into the tile and shows it matches
+effect; `bench.py`. The same agent composes the block models into the tile and shows it matches
 the tile model on the tile bench before any transistor exists. Human signs; hashes freeze.
 
 ### 4. Block topology. Stage 2 at block level. RUN, then DECIDE. 1 agent, only the blocks `study/topology` left open, + 1 verifier
@@ -194,7 +194,7 @@ corner. The replicated cell signs off at the sigma its count needs, Y_block = Y_
 
 ### 7. Layout. Stage 5. LOOP to clean, then DECIDE. G3, G4
 
-One `klayout.db` generator per cell. Secular's sky130 examples are reference only. At most three at
+One `klayout.db` generator per cell. Secular's sky130 examples are reference only. At most two at
 once. Magic DRC and the kit's KLayout deck, Netgen LVS with an open-net report, GDS re-read, check scripts on the extracted
 netlist. Order: cell, array, periphery matched to the array pitch, tile.
 The human sees the first layout at full scale with the list "passes DRC and LVS, could still fail".
