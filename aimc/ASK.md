@@ -93,6 +93,7 @@ use the same kit models, so they check the arithmetic, not the silicon. Pair mis
   `kill 636808` at 01:05 without checking the process. Three statements in its first report were withdrawn by it: "frozen-ready", "byte-identical on rebuild", "200 samples" measured.
 
 ## 9. G0a, tile spec and floor (phase 1). PROVISIONAL (delegated), not signed
+Correction: the freeze in 42a099b had an invalid margin ("0%", must be > 0) in snr_layer_min_6b: committed without reading the validator. Now 0.1 dB (slightly stricter). Nothing had used it.
 Frozen: study/phase1/{spec.toml,floor.md,floor.py,engine.py,net.py}. Evidence: 21/21 verdicts byte-identical from a clean rebuild, controls pass,
 independent d01 program agrees on all four draws, engine equals vamini on 22/22. Not rechecked by the orchestrator: VerA confirmation (5 cases, read not rerun), sens.py, the 4- and 8-bit table.
 - **6 bit stands.** 8 bit is better by 0.025 to 0.031 nat in all 6 training seeds (about a tenth of the 6-bit loss over float). Corpus and noise model limits in floor.md.
