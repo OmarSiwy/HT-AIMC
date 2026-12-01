@@ -86,3 +86,8 @@ use the same kit models, so they check the arithmetic, not the silicon. Pair mis
 - Further from the kit agent: before the added assertions, sample count 200 was a typed constant, simulator return codes were not
   read and a Magic or noise failure became an empty entry; it killed one build at about 01:20 without checking its simulators
   died. No name-based kill or delete of its own was authorized.
+- Kit agent's own list (its report, partly from memory, not all rechecked). Repo: `flow/kit/sky130A` moved 23:32 and 00:05, `rm -rf` 02:57;
+  `flow/kit/__pycache__` 00:04, 00:55, 02:57; `flow/__pycache__` 00:55, 02:57; its own `decks/dbg_cov.sp` 23:02. Shared
+  scratchpad removed: `old` (23:32, 00:05), `kt2` 01:05, `A`, `B`, `second` 01:11, `A`, `B` 02:08. Overwritten 22:07 to 02:57, none checked first:
+  env.sh, nix.env, run.sh, run2.sh, g.log, lm.log, full*.sh/log, patch*.py, cmp*.py, t_*.py, go_*.sh/log, script.sha, pids, web/, t1..t5, kt, tmp.
+  `kill 636808` at 01:05 without checking the process. Three statements in its first report were withdrawn by it: "frozen-ready", "byte-identical on rebuild", "200 samples" measured.
