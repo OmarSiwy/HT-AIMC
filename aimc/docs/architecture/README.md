@@ -1,6 +1,6 @@
 # Architecture: the winner on ASAP7, and why
 
-> **Under correction (2026-12-01, 15:15).** An agent found that the accuracy model left out the share of the line's signal taken by the converter's hold capacitor. With it, c06 as sized fails the accuracy gate (D 0.042 against 0.04). Every charge-cell number below is being recalibrated; treat them as optimistic until this note is gone.
+> **Under correction (2026-12-01, 15:15).** An agent found that the accuracy model left out the share of the line's signal taken by the converter's hold capacitor. With it (and with line noise counted consistently), c06 as sized fails the accuracy gate (D 0.041 against 0.04) and the +25 % noise stress (D 0.061). The Verilog-A views of c01p, c05 and c06 may share the omission and are unchecked. Every charge-cell number below is being recalibrated; treat them as optimistic until this note is gone.
 
 
 **Winner (provisional): [`arch/c06_pair64`](../../arch/c06_pair64/README.md).** A charge-domain compute-in-memory tile in 7 nm (ASAP7, 0.7 V). A 6-bit word goes in as **one pass**; **two 64-row lines of opposite sign** share one converter, with no dummy line; the cell capacitors are MOS capacitors.
