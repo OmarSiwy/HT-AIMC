@@ -220,3 +220,8 @@ Orchestrator declined to have it rerun (the Fable agent has the job); p2-charge 
 Closed: item 11's question (B, same area, ranks and gates first; A reported, decides inside B's 10 % band, then TOPS/W). Adopted reading: "both" means both are shown and used in that order; A is not a gate of its own (c01 fails one at every corner, digital would be the only tile left). Say if you meant both as gates.
 Closed as the user confirmed the table in the message: every corner (as frozen); 0.05 nat with 20 % margin; 26 dB in every layer; c01 with 64 rows; no power limit; 1.95 and 1.98 V both must pass, 1.98 labelled extrapolated.
 Not signed by this: the provisional freezes (kit card, G0a spec), G0b, G7. No waiver given.
+
+## 23. charge_static, remaining risks its author named after stopping (2026-12-01 ~11:36), for the verifier and the cell layout
+1. met2 row wires couple into the column line plate above them (not modelled). 2. Line and row-wire lengths were not recomputed for the 9.5 um column pitch with met3 islands. 3. Line behaviour above the converter range untested: a sum beyond about +-0.12 V reaches 0.16 V of headroom
+(0.12 V is about 750 product units at 0.16 mV each, the orchestrator's arithmetic, 14 times the rms at the shipped YLSB of 1.66; tiles with a larger YLSB use more of it). 4. Comparator noise is a formula fed by its decks, checked by nobody (the Fable agent's noise method, item 19, has not been compared with it yet).
+5. amend/droop.py must not be reused. 6. The 48-transistor cell and its 43 um2 rest on the kit's minimum transistor footprint and 0.9 utilisation; no layout.
