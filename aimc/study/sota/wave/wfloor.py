@@ -9,7 +9,9 @@ gsys (gain of segment s relative to the last, systematic: list), sg (sigma of a 
 sn (V rms added per segment by its summing stage), kcmp (comparator noise multiplier: sqrt 2 for two input pairs), att (every segment scaled: 0.5 = two 128-row lines),
 ssmp (V rms, the kT/C that the opening samplers leave on the converter nodes: NOT in the view; from results/smpn.json),
 rep (1: a layer with fewer rows than the block is written again into the idle segments, with its own mismatch, so its copies add: a mapping choice, 11 of the 13 layers have 64 rows),
-gate (1: H = 4 two-pair converter runs on one core and two samplers when two segments are idle).
+gate (1: H = 4 two-pair converter runs on one core and two samplers when two segments are idle),
+ktoff (1: no line kT/C), nl (1/V: capacitor voltage coefficient on each line's excursion).
+Command line, kit-free sweeps: n=N (all white noise of one conversion, N product units = N x v_unit of a 64-row line; sets ktoff), osu=N (offset per conversion in the same units).
 Command-line only: cmp=hn40|huge (c01's comparator and its simulated noise, c01_ref.json), nodes=N (sampled converter nodes: ssmp = sqrt(N) x the simulated value of one, scaled to the capacitor ch),
 ch=F (CDAC per side instead of c01's 50 fF: its kT/C, and its load on the line through c_tp).
 H = 1 with no extra key is c01; `check` compares it with the compiled view (the floor's own tile) on the same draws.
@@ -31,7 +33,7 @@ class Tile:
     def __init__(self, nr):
         self.NR, self.NC, self.stat = nr, 4, np.zeros(4)
     def reset(self, seed, temp=300.15, ylsb=1.0, vdd=1.8, w=None, params=None):
-        p = self.p = dict(sigma_cp=0.05, sigma_cd=0.002, dac_inl=0.002, nbit=8, H=1, mode="sum", dummy=1, gsys=None, sg=0.0, soff=0.0, sn=0.0, kcmp=1.0, att=1.0, ssmp=0.0, rep=0, gate=0)   # the view's typed defaults, then mine
+        p = self.p = dict(sigma_cp=0.05, sigma_cd=0.002, dac_inl=0.002, nbit=8, H=1, mode="sum", dummy=1, gsys=None, sg=0.0, soff=0.0, sn=0.0, kcmp=1.0, att=1.0, ssmp=0.0, rep=0, gate=0, ktoff=0, nl=0.0)   # the view's typed defaults, then mine
         p.update(params or {})
         r = np.random.default_rng(seed)
         H = self.H = int(p["H"]); assert self.NR == 64 * H
@@ -53,7 +55,7 @@ class Tile:
         gs = np.ones(H) if p["gsys"] is None else np.asarray(p["gsys"], float)
         self.g = gs[:, None, None] * (1 + p["sg"] * r.standard_normal((H, 1, self.NC)))
         self.so = p["soff"] * r.standard_normal((H, 1, self.NC))
-        self.kt = math.sqrt(K * temp / cl)
+        self.kt = 0.0 if p["ktoff"] else math.sqrt(K * temp / cl)
         self.vu = p["v_ref"] * p["c_u"] / (8 * cl) * (1.0 / H if p["mode"] == "avg" else p["att"]) * self.R
         self.yl, self.amax, self.stat = ylsb, 2 ** (int(p["nbit"]) - 1) - 1, np.zeros(4)
     def reseed(self, sd):
@@ -73,6 +75,8 @@ class Tile:
                 ap, an = xm * (xs > 0), xm * (xs < 0)
                 q = ap @ self.P[sl] - (ap * self.cd[sl].T) @ self.Nn[sl] - (an * self.cd[sl].T) @ self.P[sl] + an @ self.Nn[sl]
             vs = self.gl[s] * q + self.kt * r.standard_normal(q.shape)
+            if p["nl"]:                                                        # capacitor voltage coefficient on the line's own excursion; a line that carries the negated sum bends the other way
+                vs = vs * (1 + (-1 if (s % 2 and not p["dummy"]) else 1) * p["nl"] * vs)
             if p["mode"] == "avg":
                 v += vs / H
             else:
@@ -122,6 +126,9 @@ if __name__ == "__main__":
             r = run(p, corner, nseq, draws, compiled=c)
             print(f"check {corner} {nseq}x{draws} {name:8s} D {r['mean']:+.4f} worst layer {r['snr_min']:.2f} dB clip {r['clip']:.5f}", flush=True)
         sys.exit()
+    if "n" in kv:                                                             # kit-free form: ALL white noise of one conversion as n product units (volts / v_unit of a 64-row line), no line kT/C, offset osu units
+        vu0 = base["v_ref"] * base["c_u"] / (8 * 64 * (7 * base["c_u"] + base["c_tp"]))
+        base.update(sigma_cmp=float(kv.pop("n")) * vu0, sigma_osv=float(kv.pop("osu", 0)) * vu0, ktoff=1)
     nodes, ch = float(kv.pop("nodes", 0)), float(kv.pop("ch", 50e-15))
     if "nbit" in kv:
         BITS[0] = int(kv["nbit"])
