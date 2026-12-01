@@ -19,6 +19,9 @@ equal on behavioral tiles, non-ideal included.
 p0-models ran `pkill -x xargs` at 22:16:23 and `pkill -f "log/try_"` at 22:14:14 (its own transcript). Any `xargs` of
 this user alive then may have lost items. Both open Schemify sessions were notified.
 
+Closed for this session's agents (orchestrator, from their transcripts): the commands harness, cosim and kit had running at
+22:16:23 contain no `xargs` in their text, and every other mention found is a search for the word or a message about it. Scripts those commands
+call were not all reread. Effect on other processes of this user: still unknown.
 More from the kit agent's own transcript (found by the orchestrator, 2026-12-01; not in its report): `pkill -f full2.sh` and
 `pkill -P 636808` at 01:05 local, aimed at its own jobs. `rm -rf flow/kit/sky130A` at about 02:57 without checking for others'
 files, `rm -rf flow/__pycache__`, and `rm -rf` and overwrites of generic names (old, A, B, t1..t5, run.sh) in the shared
