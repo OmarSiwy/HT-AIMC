@@ -1,0 +1,28 @@
+# Accuracy and throughput requirements a tile must meet (ASAP7, architecture stage). Not frozen: the gated flow was removed with the earlier kit.
+# Every row is checked by network simulation (accuracy_floor/floor.py or charge_cell/pair.py); the throughput rows come from asap7/compare7.py.
+process = ["TT", "SS", "FF"]
+temp = [-40, 27, 125]
+vdd = [0.63, 0.70, 0.77]
+
+[[row]]
+name = "d_loss_6b"
+condition = "6-bit activations, network seed 1, 192 sequences, mean over 4 draws; D = loss(tile) - loss(exact arithmetic)"
+target = 0.05
+margin = "20%"
+
+[[row]]
+name = "clip_6b"
+condition = "fraction of output codes at the converter limits"
+target = 0.02
+margin = "20%"
+
+[[row]]
+name = "snr_layer_min_6b"
+condition = "lowest of the 13 layer signal-to-error ratios, every layer"
+target = 26
+margin = 0.1
+
+[[row]]
+name = "tops_in_100mm2_vs_digital"
+condition = "TOPS in 100 mm2 (inclusive area), same corner, against the strongest digital tile at that corner; 10 % margin. Ranked first; TOPS at 256 x 256, then TOPS/W decide inside 10 %."
+target = 1.1

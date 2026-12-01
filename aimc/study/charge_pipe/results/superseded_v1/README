@@ -1,3 +1,0 @@
-Not results. floor_* : run with v1 parameters (ideal-source hop deck, row driver that did not exist in the cell, log-law metastability, no CDAC reset). raw.json: same decks.
-raw_invalid_op_failed.json: every operating point failed (singular matrix) and ngspice went on from 0 V with exit 0; it looked complete (60 of 60). decks_uic.py: 8 of 60 'Timestep too small'.
-exp1: NMOS against PMOS input comparator at 3 corners. ex_*: first look at which mapping could pass with almost no converter noise (shipped values otherwise), before the derivation.

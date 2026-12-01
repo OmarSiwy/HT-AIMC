@@ -1,4 +1,4 @@
-"""Builds asap7/arch/c05_pair32.va from c01p_onepass.va (study/sota/digit/onepass.patch) by declared edits; every edit must hit exactly once. usage: make_c05.py C01P_VA OUT"""
+"""Builds arch/c05_pair32/c05_pair32.va from arch/c01p_onepass/c01p_onepass.va by declared edits; every edit must hit exactly once. usage: make_c05.py C01P_VA OUT"""
 import re, sys
 s = open(sys.argv[1]).read()
 def par(name, default, rng, text, kind='real', extra=''):

@@ -1,0 +1,6 @@
+{
+ "dff_hold_fJ": 1.2099324999999999,
+ "dff_toggle_fJ": 2.3384608333333334,
+ "fa_per_change_fJ": 0.8652593939393939,
+ "note": "TT 0.7 V 27 C, extracted netlists, 1 fF loads"
+}

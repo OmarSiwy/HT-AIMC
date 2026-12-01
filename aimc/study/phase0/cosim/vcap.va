@@ -1,5 +1,0 @@
-`include "disciplines.vams"
-module vcap(p,n);
-  inout p,n; electrical p,n; parameter real c = 5f;
-  analog I(p,n) <+ c*ddt(V(p,n));
-endmodule

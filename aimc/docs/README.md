@@ -1,12 +1,7 @@
-# Documentation, all of it
+# Documentation
 
-| Directory | Contents |
-|---|---|
-| [`architecture/`](architecture/README.md) | the winner, why it wins, every alternative, how to build something in between, what we got wrong, ASAP7, the outside survey. Figures are generated (`figures/make_figures.py`, `make_arch_pages.py`) |
-| [`../arch/INDEX.md`](../arch/INDEX.md) | one page and block diagram per architecture, next to its Verilog-A |
-| [`method/`](method) | how area is counted ([AREA.md](method/AREA.md)) and the briefs given to the agents |
-| [`log/`](log) | [PLAN.md](log/PLAN.md), the plan; [ASK.md](log/ASK.md), every decision, retraction and open question by number |
-| [`notes/`](notes) | earlier work: [density.md](notes/density.md), [llm_1to1.md](notes/llm_1to1.md), [application_3d.md](notes/application_3d.md) (3D bonding, an application, not part of the design) |
-| [`reference/`](reference) | the outside survey and its Verilog-A, verbatim, untrusted |
-| [`report/`](report) | the HTML report of the first two rounds (typed constants; superseded by `architecture/`) |
-| [`../study/README.md`](../study/README.md) | the evidence: what each directory measured, and how to re-run it |
+- [`architecture/`](architecture/README.md): the winner on ASAP7, why it wins, every alternative, how to combine, what went wrong, prior art. Figures: `figures/make_figures.py`, `figures/make_arch_pages.py`.
+- [`../arch/INDEX.md`](../arch/INDEX.md): one page and block diagram per architecture, next to its Verilog-A.
+- [`notes.md`](notes.md): 3D bonding, earlier projections.
+- [`../experiments/README.md`](../experiments/README.md): the evidence and how to rerun it.
+- `report/`: the generated report of the first rounds (typed constants, superseded).

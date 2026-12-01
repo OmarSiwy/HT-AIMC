@@ -1,2 +1,0 @@
-sf/125/1.62 cmp 198 uV | one pass, 31-level DAC, one set of capacitors             : C_line 1.53 pF, 40.0 uV per LSB of x times weight unit, D +0.0336 (0.0038) worst layer 27.27 dB
-sf/125/1.62 cmp 198 uV | one pass, coarse + fine rails on two sets of capacitors   : C_line 2.71 pF, 29.1 uV per LSB of x times weight unit, D +0.0647 (0.0065) worst layer 24.45 dB

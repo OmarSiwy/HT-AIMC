@@ -35,6 +35,9 @@
 `elsif ARCH_C01_TALL_SEG
 `define ARCH_NAME "c01_tall_seg"
 `include "c01_tall_seg/c01_tall_seg.va"
+`elsif ARCH_C06_PAIR64
+`define ARCH_NAME "c06_pair64"
+`include "c06_pair64/c06_pair64.va"
 `elsif ARCH_C05_PAIR32
 `define ARCH_NAME "c05_pair32"
 `include "c05_pair32/c05_pair32.va"

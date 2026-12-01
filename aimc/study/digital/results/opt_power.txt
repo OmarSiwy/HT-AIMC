@@ -1,8 +1,0 @@
-native [5, 'csa', 'cs2', 2, True, 900] 1 0 checked [405, 405] tog 0.233 fJ/MAC/pass tt 3591 hold slack ns {'tt_25': 0.251, 'tt_100': 0.252, 'ss_m40': 0.524, 'ss_100': 0.537, 'ff_m40': 0.156, 'ff_100': 0.161}
-native [5, 'csa', 'heap', 1, None, 4000] 1 1.15 checked [405, 405] tog 0.343 fJ/MAC/pass tt 5696 hold slack ns {'tt_25': 0.245, 'tt_100': 0.247, 'ss_m40': 0.508, 'ss_100': 0.525, 'ff_m40': 0.152, 'ff_100': 0.157}
-native [5, 'csa', 'cpa', 2, True, 900] 1 1.15 checked [405, 405] tog 0.239 fJ/MAC/pass tt 2975 hold slack ns {'tt_25': 0.264, 'tt_100': 0.265, 'ss_m40': 0.549, 'ss_100': 0.561, 'ff_m40': 0.166, 'ff_100': 0.17}
-native [5, 'csa', 'cs2', 1, True, 900] 1 0 checked [405, 405] tog 0.237 fJ/MAC/pass tt 4482 hold slack ns {'tt_25': 0.246, 'tt_100': 0.248, 'ss_m40': 0.511, 'ss_100': 0.527, 'ff_m40': 0.153, 'ff_100': 0.158}
-native [5, 'csa', 'cs2', 2, True, 900] 1 1.35 checked [405, 405] tog 0.233 fJ/MAC/pass tt 3544 hold slack ns {'tt_25': 0.252, 'tt_100': 0.253, 'ss_m40': 0.527, 'ss_100': 0.538, 'ff_m40': 0.157, 'ff_100': 0.161}
-d01 [3, 'csa', 'cs2', 1, True, 900] 1 1.15 checked [405, 405] tog 0.199 fJ/MAC/pass tt 3122 hold slack ns {'tt_25': 0.253, 'tt_100': 0.255, 'ss_m40': 0.528, 'ss_100': 0.54, 'ff_m40': 0.158, 'ff_100': 0.163}
-d01 [3, 'csa', 'cs2', 1, None, 900] 1 0 checked [405, 405] tog 0.224 fJ/MAC/pass tt 3309 hold slack ns {'tt_25': 0.25, 'tt_100': 0.252, 'ss_m40': 0.522, 'ss_100': 0.535, 'ff_m40': 0.156, 'ff_100': 0.161}
-d01 [3, 'csa', 'cpa', 2, True, 900] 1 1.35 checked [405, 405] tog 0.212 fJ/MAC/pass tt 2051 hold slack ns {'tt_25': 0.271, 'tt_100': 0.272, 'ss_m40': 0.566, 'ss_100': 0.572, 'ff_m40': 0.17, 'ff_100': 0.175}

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 624" width="1180" height="624" font-family="Helvetica, Arial, sans-serif"><defs><marker id="a" markerWidth="9" markerHeight="9" refX="7.5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555555"/></marker></defs><rect width="1180" height="624" fill="#ffffff"/><text x="24" y="34.0" font-size="20" fill="#191919" text-anchor="start" font-weight="600">The design space: c05 is one path through eight independent choices</text>
-<text x="24" y="60.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">Outlined = c05 as modelled on sky130 (on ASAP7 the cell capacitor is MOS). Grey choices are tried, ruled out or untried: see 05-combine.md for which.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 594" width="1180" height="594" font-family="Helvetica, Arial, sans-serif"><defs><marker id="a" markerWidth="9" markerHeight="9" refX="7.5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555555"/></marker></defs><rect width="1180" height="594" fill="#ffffff"/><text x="24" y="34.0" font-size="20" fill="#191919" text-anchor="start" font-weight="600">The design space: c06 is one path through eight independent choices</text>
+<text x="24" y="60.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">Outlined: c06. Everything else is a neighbour you can size with experiments/asap7/compare7.py.</text>
 <text x="24" y="112.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Input word</text>
 <rect x="240" y="90" width="98.0" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
 <text x="289.0" y="113.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">bit-serial</text>
@@ -12,14 +12,14 @@
 <text x="24" y="170.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Multiply element</text>
 <rect x="240" y="148" width="157.20000000000002" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
 <text x="318.6" y="171.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">resistor / current</text>
-<rect x="407.20000000000005" y="148" width="135.0" height="38" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="2.6"/>
-<text x="474.70000000000005" y="171.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">capacitor (MIM)</text>
-<rect x="552.2" y="148" width="135.0" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
-<text x="619.7" y="171.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">capacitor (MOS)</text>
-<rect x="697.2" y="148" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
-<text x="745.2" y="171.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">delay</text>
-<rect x="803.2" y="148" width="127.60000000000001" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
-<text x="867.0" y="171.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">gate (digital)</text>
+<rect x="407.20000000000005" y="148" width="135.0" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="474.70000000000005" y="171.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">metal capacitor</text>
+<rect x="552.2" y="148" width="120.2" height="38" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="2.6"/>
+<text x="612.3000000000001" y="171.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">MOS capacitor</text>
+<rect x="682.4000000000001" y="148" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="730.4000000000001" y="171.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">delay</text>
+<rect x="788.4000000000001" y="148" width="127.60000000000001" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="852.2" y="171.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">gate (digital)</text>
 <text x="24" y="228.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Where partial sums meet</text>
 <rect x="240" y="206" width="142.4" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
 <text x="311.2" y="229.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">on one tall line</text>
@@ -32,41 +32,41 @@
 <text x="24" y="286.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Rows per line</text>
 <rect x="240" y="264" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
 <text x="288.0" y="287.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">16</text>
-<rect x="346" y="264" width="96" height="38" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="2.6"/>
+<rect x="346" y="264" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
 <text x="394.0" y="287.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">32</text>
-<rect x="452" y="264" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
+<rect x="452" y="264" width="96" height="38" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="2.6"/>
 <text x="500.0" y="287.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">64</text>
 <rect x="558" y="264" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
 <text x="606.0" y="287.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">128</text>
-<text x="24" y="344.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Rows per conversion</text>
+<text x="24" y="344.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Lines per conversion</text>
 <rect x="240" y="322" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
-<text x="288.0" y="345.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">16</text>
-<rect x="346" y="322" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
-<text x="394.0" y="345.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">32</text>
-<rect x="452" y="322" width="96" height="38" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="2.6"/>
-<text x="500.0" y="345.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">64</text>
-<rect x="558" y="322" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
-<text x="606.0" y="345.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">128</text>
-<rect x="664" y="322" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
-<text x="712.0" y="345.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">256</text>
-<text x="24" y="402.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Converter reference</text>
-<rect x="240" y="380" width="98.0" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
-<text x="289.0" y="403.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">dummy line</text>
-<rect x="348.0" y="380" width="157.20000000000002" height="38" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="2.6"/>
-<text x="426.6" y="403.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">second signal line</text>
-<rect x="515.2" y="380" width="135.0" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
-<text x="582.7" y="403.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">fixed reference</text>
-<rect x="660.2" y="380" width="164.6" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
-<text x="742.5" y="403.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">digital level shift</text>
-<text x="24" y="460.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Converters per line</text>
+<text x="288.0" y="345.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">1 (dummy)</text>
+<rect x="346" y="322" width="96" height="38" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="2.6"/>
+<text x="394.0" y="345.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">2</text>
+<rect x="452" y="322" width="120.2" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="512.1" y="345.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">4 (two cores)</text>
+<rect x="582.2" y="322" width="127.60000000000001" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="646.0" y="345.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">8 (four cores)</text>
+<text x="24" y="402.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Converters per line</text>
+<rect x="240" y="380" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="288.0" y="403.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">1</text>
+<rect x="346" y="380" width="120.2" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="406.1" y="403.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">2 interleaved</text>
+<rect x="476.2" y="380" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="524.2" y="403.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">4</text>
+<rect x="582.2" y="380" width="96" height="38" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="2.6"/>
+<text x="630.2" y="403.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">8</text>
+<text x="24" y="460.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Hold ratio C_h / C_line</text>
 <rect x="240" y="438" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
-<text x="288.0" y="461.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">1</text>
-<rect x="346" y="438" width="120.2" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
-<text x="406.1" y="461.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">2 interleaved</text>
-<rect x="476.2" y="438" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
-<text x="524.2" y="461.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">4</text>
-<rect x="582.2" y="438" width="96" height="38" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="2.6"/>
-<text x="630.2" y="461.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">8</text>
+<text x="288.0" y="461.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">0.05</text>
+<rect x="346" y="438" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="394.0" y="461.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">0.1</text>
+<rect x="452" y="438" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="500.0" y="461.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">0.15</text>
+<rect x="558" y="438" width="96" height="38" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="2.6"/>
+<text x="606.0" y="461.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">0.2</text>
+<rect x="664" y="438" width="96" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="712.0" y="461.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">0.3</text>
 <text x="24" y="518.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Output range</text>
 <rect x="240" y="496" width="172.0" height="38" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
 <text x="326.0" y="519.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">real-valued per tile</text>

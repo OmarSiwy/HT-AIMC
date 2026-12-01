@@ -1,2 +1,0 @@
-Floor runs made with a params.json whose cell capacitance left out the channel capacitance of legs that are on. t_iss, TOPS and tau_bl in these files are too
-optimistic; not used in any table. Kept because they were seen before the correction (a01 tt/ss/ff, a02 ss/ff, a04 ss, and what was finished when the batch was stopped).

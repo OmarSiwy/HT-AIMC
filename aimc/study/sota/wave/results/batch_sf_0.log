@@ -1,4 +1,0 @@
-waiting for another Nix process to finish fetching input 'git+file:///home/omare/Documents/Projects/Research/HT-AIMC'...
-avg4_hn40_a    sf/125/1.62  192x4 D +0.1698 (0.0082) worst layer 20.69 dB (20.9 20.9 20.7 20.7) clip 0.00002 rows False
-p2_hn40_s_ch200 sf/125/1.62  192x4 D +0.0449 (0.0019) worst layer 26.94 dB (27.2 26.9 27.1 27.2) clip 0.00002 rows False
-p4_hn40_s_ch500 sf/125/1.62  192x4 D +0.0852 (0.0056) worst layer 23.88 dB (24.0 24.0 23.9 23.9) clip 0.00002 rows False

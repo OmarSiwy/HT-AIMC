@@ -1,2 +1,0 @@
-29 floor runs and 15 192-sequence verdicts made with derive.py before my own audit: a04 and a09 were charged the one-unit mismatch and/or noise at every weight (too
-pessimistic), the crossbar rn was 18 % too small, typed literals were left in formulas, CDAC plates at 0.84 um. All were seen before the correction. Not used in record.md.

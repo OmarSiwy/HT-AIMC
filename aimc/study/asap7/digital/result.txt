@@ -1,2 +1,0 @@
-ABC: WireLoad = "none"  Gates =   7612 ( 18.2 %)   Cap =  1.2 ff ( 16.5 %)   Area =      663.39 ( 45.3 %)   Delay =   278.13 ps  ( 31.5 %)               
-   Chip area for module '\col': 1263.721500

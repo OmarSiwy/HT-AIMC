@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 592" width="1180" height="592" font-family="Helvetica, Arial, sans-serif"><defs><marker id="a" markerWidth="9" markerHeight="9" refX="7.5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555555"/></marker></defs><rect width="1180" height="592" fill="#ffffff"/><text x="24" y="34.0" font-size="18" fill="#191919" text-anchor="start" font-weight="600">TOPS in 100 mm2 on ASAP7, one sizing rule, same accuracy margin for every tile (typical corner)</text>
+<text x="24" y="58.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400">Blue: charge-cell tiles. Grey: digital. Number in brackets: TOPS at 256 x 256.</text>
+<text x="288" y="105.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">pair 64x2</text>
+<rect x="300" y="91" width="565" height="20" rx="4" fill="#257de0"/>
+<text x="873.4103059831549" y="106.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">38,551  (822)</text>
+<text x="288" y="141.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">quad 32x4</text>
+<rect x="300" y="127" width="530" height="20" rx="4" fill="#257de0"/>
+<text x="838.0591885820236" y="142.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">36,140  (822)</text>
+<text x="288" y="177.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">c05 32x2</text>
+<rect x="300" y="163" width="440" height="20" rx="4" fill="#257de0"/>
+<text x="747.8099035654603" y="178.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">29,987  (822)</text>
+<text x="288" y="213.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">pair 128x2</text>
+<rect x="300" y="199" width="399" height="20" rx="4" fill="#257de0"/>
+<text x="707.3172980277848" y="214.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">27,226  (822)</text>
+<text x="288" y="249.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">oct 16x8</text>
+<rect x="300" y="235" width="332" height="20" rx="4" fill="#257de0"/>
+<text x="639.8778637288151" y="250.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">22,628  (822)</text>
+<text x="288" y="285.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">quad 16x4</text>
+<rect x="300" y="271" width="310" height="20" rx="4" fill="#257de0"/>
+<text x="618.1719006777101" y="286.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">21,148  (822)</text>
+<text x="288" y="321.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">pair 32x2, 2 passes</text>
+<rect x="300" y="307" width="271" height="20" rx="4" fill="#257de0"/>
+<text x="579.1528454120803" y="322.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">18,488  (411)</text>
+<text x="288" y="357.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">pair 16x2</text>
+<rect x="300" y="343" width="245" height="20" rx="4" fill="#257de0"/>
+<text x="552.6397510248299" y="358.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">16,680  (822)</text>
+<text x="288" y="393.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">quad 8x4</text>
+<rect x="300" y="379" width="206" height="20" rx="4" fill="#257de0"/>
+<text x="513.8120258443186" y="394.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">14,033  (822)</text>
+<text x="288" y="429.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Digital, plain ripple adders</text>
+<rect x="300" y="415" width="281" height="20" rx="4" fill="#8a8a8a"/>
+<text x="589.3158804129964" y="430.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">19,181  (386)</text>
+<text x="288" y="465.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Digital, carry-save, fastest</text>
+<rect x="300" y="451" width="374" height="20" rx="4" fill="#8a8a8a"/>
+<text x="682.1234974595486" y="466.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">25,508  (880)</text>
+<text x="288" y="501.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">Digital, carry-save, densest</text>
+<rect x="300" y="487" width="361" height="20" rx="4" fill="#8a8a8a"/>
+<text x="668.5438239055222" y="502.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">24,583  (709)</text>
+<line x1="674.1234974595486" y1="84" x2="674.1234974595486" y2="520" stroke="#191919" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="680.1234974595486" y="80.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">digital bar</text></svg>

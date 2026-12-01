@@ -1,9 +1,0 @@
-baseline                               {'n01_ascpa': 1324, 'n04_hybrid_msb': 6431, 'n08_casp': 1085} {'n01_ascpa': 64905, 'n04_hybrid_msb': 50980, 'n08_casp': 218318} sadc 0.188
-card FO4 x2 (must move)                {'n01_ascpa': 1954, 'n04_hybrid_msb': 9690, 'n08_casp': 1716} {'n01_ascpa': 60826, 'n04_hybrid_msb': 50980, 'n08_casp': 170101} sadc 0.188
-card gamma x4 (must move)              {'n01_ascpa': 1324, 'n04_hybrid_msb': 6431, 'n08_casp': 1085} {'n01_ascpa': 64905, 'n04_hybrid_msb': 50980, 'n08_casp': 218318} sadc 0.369
-card MIM x2 (decks stale: refuse)      REFUSED AssertionError: decks were run with another card.json: rerun decks.py
-td0 = td1 (refuse)                     REFUSED AssertionError
-hop levels x1.2 at one corner (refuse) REFUSED AssertionError: ('n04_hybrid_msb', ('sf', 27, 1.8), 0.0025507580840397033, 0.0021761453726361593)
-a corner missing (refuse)              REFUSED AssertionError
-hd stage delay of ss lib x1.3 (refuse) REFUSED AssertionError: ('ss_n40C_1v60', 2.5411455969367123, 2.016781087796212)
-M one short (refuse)                   REFUSED AssertionError

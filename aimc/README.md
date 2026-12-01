@@ -1,33 +1,27 @@
-# Analog in-memory compute tiles: which architecture wins, and why
+# Analog in-memory compute tiles on ASAP7: which architecture wins, and why
 
-**Current winner (provisional): [`arch/c05_pair32`](arch/c05_pair32/README.md)**, a charge-domain tile with a 6-bit word in one pass and two 32-row lines per converter.
-On sky130 it leads the best digital tile about **7 times on TOPS in 100 mm2** and 1.1 to 1.3 times on TOPS at 256 x 256 (estimates combined from separate results). On ASAP7 no tile is the winner yet. Nothing is laid out or silicon.
+**Winner (provisional): [`arch/c06_pair64`](arch/c06_pair64/README.md)**: a charge-domain tile, one 6-bit word per pass, two 64-row MOS-capacitor lines of opposite sign per converter.
+On ASAP7 it gives **38,600 TOPS in 100 mm2**, 51 % above the strongest digital tile we can build (25,500), and 822 TOPS at 256 x 256 (digital 880). At the slow corner the lead is 20 %, and it disappears if the capacitor density is half what we assume. A design budget, not a layout or silicon.
 
-![c05](docs/architecture/figures/c05_block.svg)
+![c06](docs/architecture/figures/c06_block.svg)
 
 | | |
 |---|---|
 | **Why it wins, with diagrams and evidence** | [docs/architecture/README.md](docs/architecture/README.md) |
 | **Every architecture, one page each** | [arch/INDEX.md](arch/INDEX.md) |
 | **Design something in between** | [docs/architecture/05-combine.md](docs/architecture/05-combine.md) |
-| **What we got wrong** | [docs/architecture/06-corrections.md](docs/architecture/06-corrections.md) |
-| **All documentation** | [docs/README.md](docs/README.md) |
-| **Decisions, retractions, open questions** | [docs/log/ASK.md](docs/log/ASK.md), plan in [docs/log/PLAN.md](docs/log/PLAN.md) |
-| **Evidence** | [study/README.md](study/README.md) |
+| **What we got wrong** | [docs/architecture/06-lessons.md](docs/architecture/06-lessons.md) |
+| **The evidence** | [experiments/README.md](experiments/README.md) |
 
 ## Layout
-    arch/<name>/   one directory per architecture: the Verilog-A view, its block diagram, its page
-    lib/  tb/      shared headers and the testbenches every architecture uses (tb/views.vh picks the view)
-    sim/           models and tools used by the first rounds (vamini, scale, budget, report)
-    flow/          the gated flow and the kit card (flow/kit/sky130A)
-    study/         the evidence, by question
-    docs/          everything written: architecture, method, log, notes, reference, report
+    arch/<name>/    one directory per architecture: the Verilog-A view, its block diagram, its page
+    lib/  tb/       shared headers and the testbench every architecture uses (tb/views.vh picks the view)
+    sim/            tools of the first rounds (interpreter, budget, scaling, report)
+    experiments/    the evidence: accuracy floor, ASAP7 sizing, MOS capacitors, charge cell
+    docs/           architecture chapters, figures, notes, the generated report
 
 ## Run it
-    vera --run -I lib -I arch -I tb -D ARCH_C05_PAIR32 tb/tb_aimc_tile.va              # one view (5 to 11 minutes)
-    ./run_all.sh C05_PAIR32                                                            # or several
-    python3 study/sota/pair.py study/phase1 try 32 2 1 198 66 vref=0.6689             # c05's accuracy, one minute
-    cd study/phase1 && python3 floor.py eval c01_tall_seg --bits 6                     # the frozen accuracy floor
-    python3 flow/flow.py status                                                        # frozen files and gates
-
-The notes on the first three rounds (a GPU comparison, LLM-scale energy, resident weights) are in [docs/notes/readme_rounds_1_to_3.md](docs/notes/readme_rounds_1_to_3.md) and [docs/notes](docs/notes); their absolute numbers rest on typed constants that were measured later. Start with `docs/architecture` instead.
+    vera --run -I lib -I arch -I tb -D ARCH_C06_PAIR64 tb/tb_aimc_tile.va          # one view (5 to 11 minutes)
+    ./run_all.sh C06_PAIR64                                                        # or several
+    FAST=1 python3 experiments/asap7/compare7.py                                   # the comparison
+    python3 experiments/charge_cell/pair.py experiments/accuracy_floor try 64 2 1 51 14 ch=1.81e-12 cu=1.84e-14 cw=4e-15 cfix=5.4e-13 vref=0.188

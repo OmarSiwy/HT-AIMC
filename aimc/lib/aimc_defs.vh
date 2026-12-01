@@ -22,6 +22,16 @@
 `define FMT_Q
 `define FMT_Q5
 `endif
+`ifdef ARCH_C06_PAIR64
+`define FMT_Q
+`define FMT_Q5
+`ifndef NR
+`define NR 128
+`endif
+`ifndef BLK
+`define BLK 128
+`endif
+`endif
 `ifdef ARCH_C01P_ONEPASS
 `define FMT_Q
 `define FMT_Q5

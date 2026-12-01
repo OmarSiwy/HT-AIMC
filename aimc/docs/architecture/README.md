@@ -1,33 +1,30 @@
-# Architecture: the winner, and why
+# Architecture: the winner on ASAP7, and why
 
-**Winner (provisional, not signed): `c05_pair32`.** A charge-domain compute-in-memory tile. One 6-bit word goes in as one pass, each 64-row block is two 32-row lines of opposite sign on the two inputs of one converter,
-and there is no dummy line. View: [`arch/c05_pair32/c05_pair32.va`](../../arch/c05_pair32/c05_pair32.va).
+**Winner (provisional): [`arch/c06_pair64`](../../arch/c06_pair64/README.md).** A charge-domain compute-in-memory tile in 7 nm (ASAP7, 0.7 V). A 6-bit word goes in as **one pass**; **two 64-row lines of opposite sign** share one converter, with no dummy line; the cell capacitors are MOS capacitors.
 
-![c05](figures/c05_block.svg)
+![c06](figures/c06_block.svg)
 
-| sky130, 256 x 256, 6-bit inputs, 4-bit weights | TOPS | TOPS/mm2 | TOPS in 100 mm2 | TOPS/W | Accuracy, worst layer (needs 26.1 dB) |
+| ASAP7, 256 x 256, 6-bit inputs, 4-bit weights | TOPS at 256 x 256 | TOPS/mm2 | **TOPS in 100 mm2** | TOPS/W | Accuracy (needs D <= 0.04, 26.1 dB worst layer) |
 |---|---|---|---|---|---|
-| **c05, stronger row drivers** (typ / slow -40 C) | 124.6 / 50.1 | 2.94 / 1.18 | **294 / 118** | 1.65 / 0.79 | **27.4 dB, D 0.028** |
-| **c05, cheaper row drivers** | 109 / 50.1 | 2.80 / 1.28 | **280 / 128** | 2.4 / 1.4 | same |
-| Digital, native 6 bit, best for area | 66.0 / 28.1 | 0.42 / 0.18 | 42 / 18 | 0.53 / 0.70 | exact |
-| Digital, fastest | 98.3 / 45.2 | 0.40 / 0.18 | 40 / 18 | 0.33 / 0.43 | exact |
-| n01, best other analog (32 rows) | 38.6 / 19.4 | 0.46 / 0.23 | 46 / 23 | 1.1 / 1.3 | 27.3 dB (noise calculated) |
+| **c06_pair64**, typical / slow / fast corner | 822 / 529 / 898 | 386 / 248 / 423 | **38,600 / 24,800 / 42,300** | about 63 (see [02](02-winner.md)) | D 0.031, 28.4 dB [model] |
+| Digital native 6 bit, strongest (carry-save, scaled) | 880 / 714 / 983 | 255 / 207 / 285 | 25,500 / 20,700 / 28,500 | 12 to 18 [derived] | exact |
+| Digital, this repository's plain adders | 386 | 192 | 19,200 | - | exact |
+| `c05_pair32` (two 32-row lines) | 822 | 300 | 30,000 | 49 | calibrated to the same margin |
+| `quad 32x4` (four lines, two comparator cores) | 822 | 361 | 36,100 | 63 | inside the 10 % band, more complex |
+| `c01p` (one pass, one line) | 822 | 122 | 12,200 | 27 | passes, sized for it |
+| `c01` (two passes, one line) | 411 | 76 | 7,600 | 17 | passes, sized for it |
 
-The two c05 rows are a **combination by arithmetic** of two separate results (one pass, with its simulated level bus; paired lines at about c01's area). No one has simulated them together. See [What is not known](02-winner-c05.md#what-is-not-known).
-On ASAP7 (7 nm) the winner is **not established**: [07-asap7.md](07-asap7.md).
+**The lead over digital:** 51 % typical, 20 % slow, 49 % fast in TOPS in 100 mm2, with digital 7 % ahead on TOPS at 256 x 256. In the sweep it holds at the slow, fast, gamma-2 and wide-window points, ties digital when the capacitor's flat window is 0.20 V, and loses when capacitor density is halved and when all three worst assumptions meet ([corners](figures/corners.svg)). **It is a design budget, not a layout or silicon.**
 
 ## Read in this order
 | File | For |
 |---|---|
-| [01-problem.md](01-problem.md) | what is measured, what "passes" means, why TOPS in 100 mm2 ranks first |
-| [02-winner-c05.md](02-winner-c05.md) | block diagrams, data path, timing, budget, numbers and their sources |
-| [03-why-it-wins.md](03-why-it-wins.md) | the seven ideas behind it, each with the intuition, the measurement and where it stops working |
-| [04-alternatives.md](04-alternatives.md) | every other architecture, its block diagram, its result, and what is worth borrowing from it |
-| [05-combine.md](05-combine.md) | the design space as knobs and equations; how to build and test something in between; untried combinations |
-| [06-corrections.md](06-corrections.md) | results and claims that turned out wrong, and how each was found. Read it before quoting any older number |
-| [07-asap7.md](07-asap7.md) | the 7 nm target: what is known, what is assumed |
-| [08-survey.md](08-survey.md) | the outside survey (Gemini document) merged in: each idea with our verdict |
+| [01-problem.md](01-problem.md) | what a tile must do, what ranks, how area is counted |
+| [02-winner.md](02-winner.md) | c06 block by block, sizes, numbers with their sources, what is not known |
+| [03-why-it-wins.md](03-why-it-wins.md) | the six ideas, each with intuition, evidence, and where it stops working |
+| [04-alternatives.md](04-alternatives.md) | every other architecture, its state, what to borrow |
+| [05-combine.md](05-combine.md) | the design space as knobs and equations; untried combinations; how to size and test one in an afternoon |
+| [06-lessons.md](06-lessons.md) | results that were wrong, and how each was found |
+| [07-prior-art.md](07-prior-art.md) | published and proposed ideas, what survived, and what the literature says about the digital bar |
 
-## How sure is each number
-Each number in these files is marked: **[sim]** transistor-level or network simulation in this repository, **[model]** behavioural model with the network in the loop, **[derived]** arithmetic from the kit card,
-**[assumed]** typed, with no measurement behind it, **[2nd]** reproduced by a second, independently written program. Everything is pre-layout. Nothing is silicon. The log of every decision and every retraction is [`docs/log/ASK.md`](../log/ASK.md).
+One page per architecture: [`arch/INDEX.md`](../../arch/INDEX.md). Marks: **[sim]** transistor or network simulation here, **[model]** behavioural model with the network in the loop, **[derived]** arithmetic, **[assumed]** typed. Everything is pre-layout.

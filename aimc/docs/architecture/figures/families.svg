@@ -7,45 +7,43 @@
 <text x="315" y="62.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">converter</text>
 <rect x="396" y="51" width="16" height="13" rx="3" fill="#dcf6f0" stroke="#00a583"/>
 <text x="418" y="62.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">digital</text>
-<text x="24" y="126.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Charge, hop chain</text>
-<text x="24" y="143.2" font-size="13" fill="#191919" text-anchor="start" font-weight="600">(n01)</text>
+<text x="24" y="126.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Charge, tall line</text>
+<text x="24" y="143.2" font-size="13" fill="#191919" text-anchor="start" font-weight="600">(c01, c05, c06)</text>
 <rect x="220" y="96" width="120" height="64" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
 <text x="280.0" y="132.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">x</text>
 <line x1="340" y1="128" x2="356" y2="128" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="356" y="96" width="120" height="64" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="1.4"/>
-<text x="416.0" y="124.2" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">16-32 rows,</text>
-<text x="416.0" y="140.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">charge</text>
+<text x="416.0" y="132.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">row DAC</text>
 <line x1="476" y1="128" x2="492" y2="128" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="492" y="96" width="120" height="64" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="2.6"/>
-<text x="552.0" y="124.2" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">hop: line to</text>
-<text x="552.0" y="140.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">converter</text>
+<rect x="492" y="96" width="120" height="64" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="1.4"/>
+<text x="552.0" y="124.2" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">64-128 rows</text>
+<text x="552.0" y="140.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">on lines</text>
 <line x1="612" y1="128" x2="628" y2="128" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="628" y="96" width="120" height="64" rx="6" fill="#fdeadf" stroke="#f47230" stroke-width="1.4"/>
+<rect x="628" y="96" width="120" height="64" rx="6" fill="#fdeadf" stroke="#f47230" stroke-width="2.6"/>
 <text x="688.0" y="132.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">SAR</text>
 <line x1="748" y1="128" x2="764" y2="128" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="764" y="96" width="120" height="64" rx="6" fill="#dcf6f0" stroke="#00a583" stroke-width="1.4"/>
-<text x="824.0" y="132.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">add</text>
-<text x="900" y="122.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">hop, gaps and reset set the interval;</text>
-<text x="900" y="137.8" font-size="12" fill="#666666" text-anchor="start" font-weight="400">few rows per converter cost area: 46</text>
-<text x="24" y="218.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Charge, tall line</text>
-<text x="24" y="235.2" font-size="13" fill="#191919" text-anchor="start" font-weight="600">(c01, c05)</text>
+<text x="824.0" y="132.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">shift + add</text>
+<text x="900" y="130.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">converter and sampling noise set the size of the capacitors</text>
+<text x="24" y="218.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Charge, hop chain</text>
+<text x="24" y="235.2" font-size="13" fill="#191919" text-anchor="start" font-weight="600">(n01)</text>
 <rect x="220" y="188" width="120" height="64" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
 <text x="280.0" y="224.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">x</text>
 <line x1="340" y1="220" x2="356" y2="220" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="356" y="188" width="120" height="64" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="1.4"/>
-<text x="416.0" y="224.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">row DAC</text>
+<text x="416.0" y="216.2" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">16-32 rows,</text>
+<text x="416.0" y="232.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">charge</text>
 <line x1="476" y1="220" x2="492" y2="220" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="492" y="188" width="120" height="64" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="1.4"/>
-<text x="552.0" y="216.2" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">32-64 rows,</text>
-<text x="552.0" y="232.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">one line</text>
+<rect x="492" y="188" width="120" height="64" rx="6" fill="#e3effc" stroke="#257de0" stroke-width="2.6"/>
+<text x="552.0" y="216.2" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">hop: line to</text>
+<text x="552.0" y="232.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">converter</text>
 <line x1="612" y1="220" x2="628" y2="220" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="628" y="188" width="120" height="64" rx="6" fill="#fdeadf" stroke="#f47230" stroke-width="2.6"/>
+<rect x="628" y="188" width="120" height="64" rx="6" fill="#fdeadf" stroke="#f47230" stroke-width="1.4"/>
 <text x="688.0" y="224.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">SAR</text>
 <line x1="748" y1="220" x2="764" y2="220" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="764" y="188" width="120" height="64" rx="6" fill="#dcf6f0" stroke="#00a583" stroke-width="1.4"/>
-<text x="824.0" y="224.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">shift + add</text>
-<text x="900" y="214.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">sampling noise at the converter;</text>
-<text x="900" y="229.8" font-size="12" fill="#666666" text-anchor="start" font-weight="400">solved by two short lines (c05)</text>
+<text x="824.0" y="224.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">add</text>
+<text x="900" y="222.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">few rows per converter cost area; not sized on ASAP7</text>
 <text x="24" y="310.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Digital MSB + analog LSB</text>
 <text x="24" y="327.2" font-size="13" fill="#191919" text-anchor="start" font-weight="600">(n04, n08)</text>
 <rect x="220" y="280" width="120" height="64" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
@@ -62,10 +60,9 @@
 <line x1="748" y1="312" x2="764" y2="312" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="764" y="280" width="120" height="64" rx="6" fill="#dcf6f0" stroke="#00a583" stroke-width="1.4"/>
 <text x="824.0" y="316.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">add</text>
-<text x="900" y="306.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">the digital part is 53-67 % of the tile:</text>
-<text x="900" y="321.8" font-size="12" fill="#666666" text-anchor="start" font-weight="400">11-18 TOPS in 100 mm2</text>
+<text x="900" y="314.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">untried on ASAP7, where the digital half is cheap</text>
 <text x="24" y="402.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Time domain</text>
-<text x="24" y="419.2" font-size="13" fill="#191919" text-anchor="start" font-weight="600">(n03)</text>
+<text x="24" y="419.2" font-size="13" fill="#191919" text-anchor="start" font-weight="600">(n03, a08)</text>
 <rect x="220" y="372" width="120" height="64" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
 <text x="280.0" y="408.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">x</text>
 <line x1="340" y1="404" x2="356" y2="404" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
@@ -81,8 +78,7 @@
 <line x1="748" y1="404" x2="764" y2="404" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="764" y="372" width="120" height="64" rx="6" fill="#dcf6f0" stroke="#00a583" stroke-width="1.4"/>
 <text x="824.0" y="408.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">add</text>
-<text x="900" y="398.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">range grows as sqrt(rows): long interval;</text>
-<text x="900" y="413.8" font-size="12" fill="#666666" text-anchor="start" font-weight="400">18 TOPS in 100 mm2</text>
+<text x="900" y="406.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">the next vector waits for the slowest edge; not sized</text>
 <text x="24" y="494.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Current crossbar</text>
 <text x="24" y="511.2" font-size="13" fill="#191919" text-anchor="start" font-weight="600">(a01..)</text>
 <rect x="220" y="464" width="120" height="64" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
@@ -100,10 +96,8 @@
 <line x1="748" y1="496" x2="764" y2="496" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="764" y="464" width="120" height="64" rx="6" fill="#dcf6f0" stroke="#00a583" stroke-width="1.4"/>
 <text x="824.0" y="500.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">add</text>
-<text x="900" y="490.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">no verified number: family stopped;</text>
-<text x="900" y="505.8" font-size="12" fill="#666666" text-anchor="start" font-weight="400">no RRAM or PCM in sky130</text>
+<text x="900" y="498.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">no resistive device in ASAP7; not sized</text>
 <text x="24" y="586.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Active analog sum chain</text>
-<text x="24" y="603.2" font-size="13" fill="#191919" text-anchor="start" font-weight="600">(document)</text>
 <rect x="220" y="556" width="120" height="64" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
 <text x="280.0" y="592.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">x</text>
 <line x1="340" y1="588" x2="356" y2="588" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
@@ -118,8 +112,7 @@
 <line x1="748" y1="588" x2="764" y2="588" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="764" y="556" width="120" height="64" rx="6" fill="#dcf6f0" stroke="#00a583" stroke-width="1.4"/>
 <text x="824.0" y="592.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">add</text>
-<text x="900" y="582.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">stage follows only 0.54-0.82 V;</text>
-<text x="900" y="597.8" font-size="12" fill="#666666" text-anchor="start" font-weight="400">cannot be built at this line level</text>
+<text x="900" y="590.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">every hold copies noise; the pair does it with no stage</text>
 <text x="24" y="678.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Digital, native 6 bit</text>
 <rect x="220" y="648" width="120" height="64" rx="6" fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1.4"/>
 <text x="280.0" y="684.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">x</text>
@@ -135,5 +128,4 @@
 <line x1="748" y1="680" x2="764" y2="680" stroke="#555555" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="764" y="648" width="120" height="64" rx="6" fill="#dcf6f0" stroke="#00a583" stroke-width="1.4"/>
 <text x="824.0" y="684.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">output</text>
-<text x="900" y="674.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">one full adder plus register per stage;</text>
-<text x="900" y="689.8" font-size="12" fill="#666666" text-anchor="start" font-weight="400">clock power and area; 42 TOPS in 100 mm2</text></svg>
+<text x="900" y="682.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">the bar: 25,500 TOPS in 100 mm2 at most</text></svg>
