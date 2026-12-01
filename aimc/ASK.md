@@ -62,8 +62,9 @@ Decided without asking: rank on each tile's own `t_iss` (PLAN.md), not the bench
 **Correction to commit 4e46ba4.** Its message and the checks below were made on the card produced by script 01894aad. The kit
 agent edited `build.py` at 03:01, after it had reported, and the orchestrator committed the edited script (73f84ad2) beside the
 old card without re-hashing it. So in that commit the card is not the output of the script. The edits were read and kept: they add sample counts,
-turn silent skips into errors, and read resistor samples from raw data. A rebuild from `git archive` of that commit is running;
-phase 0 closes only on that rebuild's card. The values checked below are unaffected by the edits as read (agent's comparison: resistor mismatch moves by about 3e-6).
+turn silent skips into errors, and read resistor samples from raw data. Resolved: the orchestrator rebuilt from `git archive`
+of the committed files (same script, exit 0): 75 tables byte-identical, 91 of 91 counts as expected, 10 of 20,637 card
+values differ from the old card, all resistor mismatch, at most 9.1e-6. That card is the one committed and frozen (provisional). The values checked below are unaffected by the edits as read (agent's comparison: resistor mismatch moves by about 3e-6).
 Checked by the orchestrator with its own decks: R_on within 0.4 % (6 points), MIM exact, gm/ID widths (5 corners),
 latch tau within 2.2 % once drain junctions are included (12 points; 365.0 vs 365.0 ps at svt ss/-40/1.62). MIM and tau
 use the same kit models, so they check the arithmetic, not the silicon. Pair mismatch, 3 cases of 200 pairs at one current:
