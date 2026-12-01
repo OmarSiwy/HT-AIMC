@@ -180,3 +180,9 @@ Orchestrator's own tests on c01 A (96 sequences, 2 draws): power-of-two scale pa
 - A family's messages are read only when it goes idle or between tool calls, so instructions sent during a run reach it late (p2-charge read five of mine after its report). Amendments in study/charge_static/amend/ keep reported files unchanged.
 - topo-fable redirected from n01 to c01 (the leader), per what the orchestrator had told the user it would do.
 - p2-pipe stopped by the orchestrator (c01 dominates n01 in A and B; saving usage). Its last, unreported work is in study/charge_pipe as left; the verified figures are those of item 13 (snapshot p2chk/pipe2.sha).
+
+## 15. charge_pipe final (2026-12-01, reported 10:34, read later). Supersedes item 13's "best" and the sentence in item 14 about dominance
+Best A: n01 NR 16 sizes x2 53.5 tt / 32.5 ss-40 (B 35.9/21.9); n08 x2 60.7 tt / 37.4 ss-40 (B 17.7/10.9). Best B: n01 NR 32 46.4 / 23.3. n04 8.7. All 36 rows pass accuracy by its account (not rerun by the orchestrator except 2 earlier).
+TOPS/W it gave earlier (n01 1.33, n08 1.04, n04 0.81) are withdrawn by its author (energy code missed flop clock pins and some vector nets); now n01 B 1.09, n01 A 0.63, n08 0.29, all still called upper bounds.
+- "c01 dominates n01 in A and B" (items 14 and the orchestrator's message to the user) is false for A: at ss/-40/1.62 n08 x2 (37.4) and n01 x2 (32.5) are above c01 A (31.7); at tt c01 62.3 is just above n08 60.7. In B c01 is far ahead of every charge_pipe design (213 tt, 109 ss-40 against at most 46.4, 23.3).
+- NR 32 x2 not evaluated (tool error twice, it stopped as told). NR 8 excluded by its own line-swing criterion.
