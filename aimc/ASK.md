@@ -117,3 +117,12 @@ independent d01 program agrees on all four draws, engine equals vamini on 22/22.
 - PLAN says subagents do not spawn subagents. charge_pipe, time and digital each started one web-fetch helper. Prompts read: paper URLs and questions only, nothing about this project or its owner.
 - charge_pipe continued after two tool failures in a row where the brief says stop. Cause was its own decks (bad start, then failed operating points that exited 0); both kept, runner now refuses them.
 - Disk went from 21 to 50 GB free between 07:51 and about 08:33 local. No logged phase 2 agent deletion explains it (theirs are their own scratch). Cause not known.
+- **digital (reported 08:52): the bar is native_fast, 6-bit words in one pass: 97.9 TOPS tt, 44.5 ss/-40/1.60, 148.9 ff/-40; 246 mm2, 0.40 TOPS/mm2, 0.33 TOPS/W (tt).** Estimate, not laid out: synthesis plus
+  an unrouted placement; own uncertainty 88 to 125 TOPS at tt. Checked by the orchestrator: self-check, files unchanged since report, and its accuracy with a separate program (D equal on 4 draws, 0.0066; worst layer 36.1 dB).
+  Not checked: its timing (own STA, compared by its author with ABC on one cell chain, 6 % fast at ss), power (liberty against SPICE 1.15 to 2.65x), area.
+- The typed clocks were 2.5x (d01) and 2.0x (a10) too fast at tt.
+- 294 W at tt, 1.2 W/mm2: the spec has no power limit row. **Question: should the bar (and every tile) carry one?** Not added by me: a new row can only be yours. If you set one, the bar drops and analog may gain.
+- a10 with the shift-only output that is in its area fails the floor (D 0.073). Its passing floor_a10 files assume an output multiplier that is not in the area. a10 is not the bar.
+- Its author says the digital generator and placement were improved four times after seeing results, each time faster, and the fast/dense/cool rule was written after a preliminary sweep: the 97.9 carries selection.
+- It used more than 3 processes at times.
+- At this point every analog result in (charge_pipe, 24.8 to 51.0 TOPS) is below the bar in TOPS at its own corner; TOPS/W is above it, and TOPS/mm2 is above it for n01 only (tt). The first priority is not met by what has reported. Others are still running.
