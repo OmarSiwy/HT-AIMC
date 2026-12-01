@@ -10,3 +10,7 @@ sh batch.sh sf/125/1.62 {0,1,2} ; sh batch3.sh {0,1,2} ; sh batch4.sh    -> resu
 python3 show.py                          -> every floor run on one line
 python3 derive.py                        -> results/derive.json, results/table.md (asserts: c01 A 30.34 mm2, its CDAC area, 62.3 TOPS, its TOPS/W and reference power)
 Not delivered: cmp2.py (two-pair comparator through study/topology's bench, read-only import): its noise run stopped on a vector name (devices above 50 um are split there); removed, nothing reported from it.
+Scope change (14:00, architecture only):
+sh sweep.sh {0,1,2}                      -> results/floor_sw_*_96x2.json (kit-free screens: noise in product units, gain error, offset, voltage coefficient, unit mismatch; 96 x 2)
+sh batch5.sh {0,1,2}                     -> results/floor_q<seg>x<H>_*.json (lines shorter than the block, 192 x 4, both corners)
+python3 arch.py                          -> results/arch.json, results/arch.md (thresholds, expressions evaluated for sky130, requirement on a 0.7 V kit with a flat capacitor window)

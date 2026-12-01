@@ -39,9 +39,9 @@
    "tops_w_floor": 6.96680413596334,
    "p_ref_W": 10.61723066674943,
    "tops_w_ref": 4.371925586395579,
-   "d": 0.029196200359508317,
-   "snr_min": 28.80900858404207,
-   "acc_from": "floor",
+   "d": 0.027165399992315042,
+   "snr_min": 28.332113609875865,
+   "acc_from": "floor, same top level as c01",
    "rows": true
   },
   {
@@ -75,7 +75,7 @@
    "tops_w_ref": 1.6488019863496122,
    "d": 0.025061982008065864,
    "snr_min": 28.860885046724608,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -92,7 +92,7 @@
    "tops_w_ref": 2.4355390507171184,
    "d": 0.02637278385530073,
    "snr_min": 28.787273880644186,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -124,9 +124,9 @@
    "tops_w_floor": 8.569375664827124,
    "p_ref_W": 10.61723066674943,
    "tops_w_ref": 3.0443204213366313,
-   "d": 0.025190348437877375,
-   "snr_min": 29.334474087561233,
-   "acc_from": "floor",
+   "d": 0.026834645587052952,
+   "snr_min": 28.912628972404537,
+   "acc_from": "floor, same top level as c01",
    "rows": true
   },
   {
@@ -160,7 +160,7 @@
    "tops_w_ref": 0.7889036233476449,
    "d": 0.024773642232499782,
    "snr_min": 29.347989022349196,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -177,7 +177,7 @@
    "tops_w_ref": 1.433294476080151,
    "d": 0.027714073791233196,
    "snr_min": 29.227376350639677,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -209,9 +209,9 @@
    "tops_w_floor": 8.44768727562532,
    "p_ref_W": 10.61723066674943,
    "tops_w_ref": 3.6099700662441827,
-   "d": 0.03275156277108965,
-   "snr_min": 27.747597123330774,
-   "acc_from": "floor",
+   "d": 0.03468283488102464,
+   "snr_min": 27.18055936762375,
+   "acc_from": "floor, same top level as c01",
    "rows": true
   },
   {
@@ -245,7 +245,7 @@
    "tops_w_ref": 1.0199604130505189,
    "d": 0.030095678237657353,
    "snr_min": 27.78703291490826,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -262,7 +262,7 @@
    "tops_w_ref": 1.7038778322104986,
    "d": 0.02962556045830056,
    "snr_min": 27.699293772318487,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -294,9 +294,9 @@
    "tops_w_floor": 8.410806043038688,
    "p_ref_W": 10.61723066674943,
    "tops_w_ref": 4.084888391191379,
-   "d": 0.031032026567122728,
-   "snr_min": 27.571433303429117,
-   "acc_from": "floor",
+   "d": 0.03387571031135783,
+   "snr_min": 26.98883246264443,
+   "acc_from": "floor, same top level as c01",
    "rows": true
   },
   {
@@ -330,7 +330,7 @@
    "tops_w_ref": 1.245151221754958,
    "d": 0.02978111233164743,
    "snr_min": 27.35539607786096,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -347,7 +347,7 @@
    "tops_w_ref": 2.0094837107437065,
    "d": 0.03360222973825616,
    "snr_min": 27.36753104897113,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -379,9 +379,9 @@
    "tops_w_floor": 8.552010652596257,
    "p_ref_W": 10.61723066674943,
    "tops_w_ref": 4.014409461098103,
-   "d": 0.03323974430677201,
-   "snr_min": 27.178956898339987,
-   "acc_from": "floor",
+   "d": 0.03714517368265707,
+   "snr_min": 26.578585152005687,
+   "acc_from": "floor, same top level as c01",
    "rows": true
   },
   {
@@ -415,7 +415,7 @@
    "tops_w_ref": 1.1973526860099246,
    "d": 0.034238655235937276,
    "snr_min": 27.218238628638822,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -432,7 +432,7 @@
    "tops_w_ref": 1.9498757604832817,
    "d": 0.034240366620668705,
    "snr_min": 27.140776537166605,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -464,10 +464,10 @@
    "tops_w_floor": 7.9970303578188435,
    "p_ref_W": 10.61723066674943,
    "tops_w_ref": 4.756451957834185,
-   "d": 0.030771925598332694,
-   "snr_min": 27.745561396347142,
-   "acc_from": "floor",
-   "rows": true
+   "d": null,
+   "snr_min": null,
+   "acc_from": null,
+   "rows": null
   },
   {
    "comparator": "huge265",
@@ -500,7 +500,7 @@
    "tops_w_ref": 1.7006526569733054,
    "d": 0.030170789075333493,
    "snr_min": 27.793704424717195,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -517,7 +517,7 @@
    "tops_w_ref": 2.550400346106827,
    "d": 0.03218212666311676,
    "snr_min": 27.743797947470107,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -549,10 +549,10 @@
    "tops_w_floor": 9.871456109246527,
    "p_ref_W": 10.61723066674943,
    "tops_w_ref": 3.7239711235464585,
-   "d": 0.029560176090261514,
-   "snr_min": 28.671607229428734,
-   "acc_from": "floor",
-   "rows": true
+   "d": null,
+   "snr_min": null,
+   "acc_from": null,
+   "rows": null
   },
   {
    "comparator": "huge265",
@@ -585,7 +585,7 @@
    "tops_w_ref": 0.9900452764123742,
    "d": 0.02932662189335905,
    "snr_min": 28.70131367151043,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -602,7 +602,7 @@
    "tops_w_ref": 1.6853622812234377,
    "d": 0.02819747894473451,
    "snr_min": 28.586403484146736,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -634,10 +634,10 @@
    "tops_w_floor": 9.871439506914392,
    "p_ref_W": 10.61723066674943,
    "tops_w_ref": 3.847080680736211,
-   "d": 0.03599519373229659,
-   "snr_min": 26.639223146333016,
-   "acc_from": "floor",
-   "rows": true
+   "d": 0.037602222445141276,
+   "snr_min": 25.99465034133256,
+   "acc_from": "floor, same top level as c01",
+   "rows": false
   },
   {
    "comparator": "huge265",
@@ -670,7 +670,7 @@
    "tops_w_ref": 1.0380368227809904,
    "d": 0.035197748454087574,
    "snr_min": 26.67992282091779,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -687,7 +687,7 @@
    "tops_w_ref": 1.7549300198328164,
    "d": 0.03596004323277663,
    "snr_min": 26.612236606645236,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -719,10 +719,10 @@
    "tops_w_floor": 9.871427752904816,
    "p_ref_W": 10.61723066674943,
    "tops_w_ref": 4.401165732999273,
-   "d": 0.035013416895613825,
-   "snr_min": 26.531152627890492,
-   "acc_from": "floor",
-   "rows": true
+   "d": 0.0407658416380951,
+   "snr_min": 25.88128731450876,
+   "acc_from": "floor, same top level as c01",
+   "rows": false
   },
   {
    "comparator": "huge265",
@@ -755,7 +755,7 @@
    "tops_w_ref": 1.2730370340056036,
    "d": 0.03595851026568292,
    "snr_min": 26.36937411166677,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -772,7 +772,7 @@
    "tops_w_ref": 2.0831247538959086,
    "d": 0.03741352045977531,
    "snr_min": 26.382877361282038,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": true
   },
   {
@@ -804,9 +804,9 @@
    "tops_w_floor": 9.871456958654775,
    "p_ref_W": 10.61723066674943,
    "tops_w_ref": 4.283146038725221,
-   "d": 0.04280577352123632,
-   "snr_min": 25.682892053759993,
-   "acc_from": "floor",
+   "d": 0.04409166173807805,
+   "snr_min": 24.991608254304158,
+   "acc_from": "floor, same top level as c01",
    "rows": false
   },
   {
@@ -840,7 +840,7 @@
    "tops_w_ref": 1.2201871473457544,
    "d": 0.04281987466550857,
    "snr_min": 25.72247571741856,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": false
   },
   {
@@ -857,7 +857,7 @@
    "tops_w_ref": 2.0111668402613545,
    "d": 0.04261369548626104,
    "snr_min": 25.664743118539345,
-   "acc_from": "model",
+   "acc_from": "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic",
    "rows": false
   }
  ],

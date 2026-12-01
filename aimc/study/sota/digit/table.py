@@ -1,5 +1,7 @@
 """A, B, TOPS/W and the accuracy rows of the one-pass tile against c01 measured the same way.
 c01 rows: study/topology/results/c01/table.json (read-only), variants c_hn40 (comparator hn40) and p3 ('huge' with the simulated noise, 265 uV at sf/125).
+CORRECTION (second report): the one-pass accuracy first reported used c01's v_ref, which puts level 31 at 0.44 VDD; with c01's top level (0.4 VDD, v_ref = top x 32/31) the signal is 10 % smaller. The ideal-bus one-pass rows now read the
+same-top-level floor runs (results/floortop_*.json, missing = not run); the model rows (simulated bus) were not rerun and are marked.
 One pass: t_iss = c01's (rowdac.py r1: the tapered 31-level switch bank settles no later than c01's 8 switches), or + dt where t_dac is stretched and the row side binds; A = 2 K N / t_iss;
 area = c01's + row DAC switches + decode + level buffers - pass recombination; floor energy per vector = half of c01's (half the conversions and row drives; DERIVED, not recomputed).
 Level buffers: 'formula' = charge_static's gm = 9 ln2 C / t on the whole bus of a tile (c01: 15 mA); 'simulated' = the smallest simulated follower current per level at which onepass.py passes the rows at the three hot corners.
@@ -39,8 +41,8 @@ def acc(src, corner, tag, uv):
     c = corner.replace("/", "_")
     try:
         if src.startswith("floor:"):
-            r = json.load(open(HERE / "results" / f"floor_{src[6:]}_{c}_{uv}.json")); return r["mean"], min(r["snr_min"]), "floor"
-        r = json.load(open(HERE / "results" / f"acc_{c}_{tag}.json"))[src]; return r["mean"], min(r["snr_min"]), "model"
+            r = json.load(open(HERE / "results" / f"floor{'top' if src.endswith('onepass') else ''}_{src[6:]}_{c}_{uv}.json")); return r["mean"], min(r["snr_min"]), "floor, same top level as c01" if src.endswith("onepass") else "floor"
+        r = json.load(open(HERE / "results" / f"acc_{c}_{tag}.json"))[src]; return r["mean"], min(r["snr_min"]), "model; one-pass rows there have level 31 at 0.44 VDD, about 0.55 dB optimistic" if src.startswith("1pass") else "model"
     except (FileNotFoundError, KeyError):
         return None
 out = dict(sum_w_um=sum(W), one_pass_delta_um2_per_tile=D1, bus_load_F=dict(c01=C3, one_pass=C5), rows=[])

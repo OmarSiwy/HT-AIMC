@@ -1,0 +1,3 @@
+vera 0.23.0, scratch copy with onepass.patch applied: --sim=verilogA -D ARCH_C01P_ONEPASS tb/tb_aimc_tile.va exit 0; -D ARCH_C01_TALL_SEG exit 0; --run exits 1 for both views with the same output (not pursued)
+/tmp/claude-1000/-home-omare-Documents-Projects-Research-HT-AIMC/0a750a55-d20a-474a-8388-47784607e323/scratchpad/p3_digit/vera_sim_C01_TALL_SEG.log:9
+/tmp/claude-1000/-home-omare-Documents-Projects-Research-HT-AIMC/0a750a55-d20a-474a-8388-47784607e323/scratchpad/p3_digit/vera_sim_C01P_ONEPASS.log:9

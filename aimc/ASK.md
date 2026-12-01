@@ -289,3 +289,11 @@ LS4 (two level-shifted samples on 200 fF, one comparator) 27.1 dB in its floor, 
 - Which tiles still pass on sky130 with every known noise: P2 with replication (0.2 dB margin), LS4 (not simulated), n01 NR 32 (27.3 dB, calculated converter noise), digital. Their same-area values with this: c01 is out until fixed; digital B 42.0 tt is the bar again only for tiles that pass.
 - Retracted from item 31: "c01p_onepass passes". Ratios there (one pass against c01, same noise) remain valid, the absolute PASS does not.
 - The three Fable agents are done and their reports recorded (items 26, 27, 31, 32).
+
+## 33. Architecture pick, provisional (2026-12-01 ~14:30, user asked for architecture and its Verilog-A on ASAP7; not signed)
+**c05_pair32**: c01's charge cell, one pass per 6-bit word (format Q5, 31-level row DAC), each 64-row block as two 32-row lines of opposite sign on the two inputs of one converter, no dummy line (sota-wave R1 + sota-digit one pass). Files: asap7/arch/c05_pair32.va, built by asap7/make_c05.py from onepass.patch's view; compiles in VerA 0.23.0; bench results pending.
+Accuracy (study/sota/pair.py, all known noise, 192 x 4, hn40 noise 198 uV at 398 K): 27.4 dB worst layer, D 0.028 (row level scale corrected for the 10 % error sota-digit found in item 31 and in the orchestrator's own model; first said 28.1 dB). With the 'huge' 265 uV comparator 26.8 dB, D 0.030.
+ R2 (four 32-row lines, two cores) 28.6, D 0.026 in this model, against 27.4 in sota-wave's floor (its gain-error term); not simulated.
+Corrections received: sota-digit, second report (one pass at 0.4 VDD top level: hn40 passes at all five corners, 26.6 to 28.9 dB, 265 uV fails three; c01's bus figures about 0.55 dB optimistic); MOS cells need pre-distorted levels (equal steps fail).
+ tile7.py sized the lines at 16 pF (r = 0.1 convention) where sota-digit finds cell units of only 8 to 9 fF when kT/C of the line alone is the limit: tile7's capacitor area (2.2 mm2) includes the sampler and is a convention, not an optimum. A re-optimisation of r is the first thing to do.
+Not closed by this pick: 32-row excursion 0.22 V against 0.16 V headroom on sky130, droop combined with everything, row-driver power, comparator at 0.7 V, layout, ASAP7 matching and row-drive speed.

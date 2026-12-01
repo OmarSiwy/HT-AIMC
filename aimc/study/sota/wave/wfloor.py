@@ -11,6 +11,7 @@ ssmp (V rms, the kT/C that the opening samplers leave on the converter nodes: NO
 rep (1: a layer with fewer rows than the block is written again into the idle segments, with its own mismatch, so its copies add: a mapping choice, 11 of the 13 layers have 64 rows),
 gate (1: H = 4 two-pair converter runs on one core and two samplers when two segments are idle),
 ktoff (1: no line kT/C), nl (1/V: capacitor voltage coefficient on each line's excursion).
+seg (rows per line, default 64: the block of one conversion is H lines of seg rows; c_tp is recomputed for the shorter line on the command line).
 Command line, kit-free sweeps: n=N (all white noise of one conversion, N product units = N x v_unit of a 64-row line; sets ktoff), osu=N (offset per conversion in the same units).
 Command-line only: cmp=hn40|huge (c01's comparator and its simulated noise, c01_ref.json), nodes=N (sampled converter nodes: ssmp = sqrt(N) x the simulated value of one, scaled to the capacitor ch),
 ch=F (CDAC per side instead of c01's 50 fF: its kT/C, and its load on the line through c_tp).
@@ -30,27 +31,28 @@ BASE = json.load(open(HERE / "c01_ref.json"))             # copies of topology/r
 
 class Tile:
     dflt = {}
-    def __init__(self, nr):
-        self.NR, self.NC, self.stat = nr, 4, np.zeros(4)
+    def __init__(self, nr, seg=64):
+        self.NR, self.NC, self.stat, self.seg = nr, 4, np.zeros(4), seg                       # seg = rows per line (c01: 64); the block of nr rows is nr / seg lines on one converter
     def reset(self, seed, temp=300.15, ylsb=1.0, vdd=1.8, w=None, params=None):
         p = self.p = dict(sigma_cp=0.05, sigma_cd=0.002, dac_inl=0.002, nbit=8, H=1, mode="sum", dummy=1, gsys=None, sg=0.0, soff=0.0, sn=0.0, kcmp=1.0, att=1.0, ssmp=0.0, rep=0, gate=0, ktoff=0, nl=0.0)   # the view's typed defaults, then mine
         p.update(params or {})
         r = np.random.default_rng(seed)
-        H = self.H = int(p["H"]); assert self.NR == 64 * H
+        g = self.seg
+        H = self.H = int(p["H"]); assert self.NR == g * H
         m = np.asarray(w).reshape(self.NR, self.NC)
-        emp = [not np.any(m[64 * s:64 * s + 64]) for s in range(H)]
+        emp = [not np.any(m[g * s:g * s + g]) for s in range(H)]
         k = next((j for j in (1, 2) if j < H and H % j == 0 and all(emp[j:])), H) if p["rep"] else H      # rep: a layer narrower than the block is written again into the idle segments
         self.src, self.R = [s % k for s in range(H)], H // k
-        m = np.concatenate([m[64 * q:64 * q + 64] for q in self.src])
-        self.idle = [not np.any(m[64 * q:64 * q + 64]) for q in range(H)]
+        m = np.concatenate([m[g * q:g * q + g] for q in self.src])
+        self.idle = [not np.any(m[g * q:g * q + g]) for q in range(H)]
         self.kc, self.ss = p["kcmp"], p["ssmp"]
         if p["gate"] and H == 4 and all(emp[2:]) and self.R == 1:                                          # gate: two-pair converter with its second core and samplers off when two segments are idle
             self.kc, self.ss = 1.0, p["ssmp"] / math.sqrt(2)
         cw = np.abs(m) + p["sigma_cu"] * np.sqrt(np.abs(m)) * r.standard_normal(m.shape)
         cd = 1 + p["sigma_cd"] * r.standard_normal((self.NR, 1))
         self.P, self.Nn, self.cd = cw * (m > 0), cw * (m < 0), cd
-        cl = self.cl = 64 * (7 * p["c_u"] + p["c_tp"])
-        self.gl = p["v_ref"] * p["c_u"] / (cl + 64 * p["c_tp"] * p["sigma_cp"] * r.standard_normal((H, 1, self.NC)))       # volts per unit of q, per segment line
+        cl = self.cl = g * (7 * p["c_u"] + p["c_tp"])
+        self.gl = p["v_ref"] * p["c_u"] / (cl + g * p["c_tp"] * p["sigma_cp"] * r.standard_normal((H, 1, self.NC)))       # volts per unit of q, per segment line
         self.os = p["sigma_osv"] * r.standard_normal((1, self.NC))
         gs = np.ones(H) if p["gsys"] is None else np.asarray(p["gsys"], float)
         self.g = gs[:, None, None] * (1 + p["sg"] * r.standard_normal((H, 1, self.NC)))
@@ -63,9 +65,10 @@ class Tile:
     def run(self, x, tbase=1e-9):
         p, r, H = self.p, self.r, self.H
         V = len(x); v = np.zeros((V, self.NC))
-        xb = np.ascontiguousarray(np.asarray(x).reshape(V, H, 64).transpose(1, 0, 2))      # one contiguous block per segment (a 256-column pass over the data was 4 x slower)
+        g = self.seg
+        xb = np.ascontiguousarray(np.asarray(x).reshape(V, H, g).transpose(1, 0, 2))      # one contiguous block per segment (a 256-column pass over the data was 4 x slower)
         for s in range(H):
-            sl = slice(64 * s, 64 * s + 64)
+            sl = slice(g * s, g * s + g)
             if self.idle[s]:                                                   # no weight in this segment: no charge, only its noise (same random draws as before)
                 q = np.zeros((V, self.NC))
             else:
@@ -99,12 +102,12 @@ def pow2(F_):
 
 
 def run(prm, corner, nseq=192, draws=4, compiled=False):
-    H = int(prm.get("H", 1)); nr = 64 * H
+    H, seg = int(prm.get("H", 1)), int(prm.get("seg", 64)); nr = seg * H
     n, d, clip, mins, yl = F.Net(1), [], [], [], []
     for k in range(draws):
         n.tokens = lambda m, rng_seed=5, _t=11 + k: F.M.batch(n.va, m, np.random.default_rng(_t))
         ex = F.evaluate(n, VIEW, None, 6, None, nr, nseq, 1, backend="exact")["loss"]
-        r = F.evaluate(n, VIEW, prm, 6, None, nr, nseq, 1 + k, temp=273.15 + float(corner.split("/")[1]), tile_obj=None if compiled else Tile(nr))
+        r = F.evaluate(n, VIEW, prm, 6, None, nr, nseq, 1 + k, temp=273.15 + float(corner.split("/")[1]), tile_obj=None if compiled else Tile(nr, seg))
         d.append(r["loss"] - ex); clip.append(r["clip"]); mins.append(r["snr_min"]); yl.append(r["snr_layers"])
     se = st.stdev(d) / draws ** 0.5 if draws > 1 else None
     v = None if se is None else "PASS" if st.mean(d) + 2.353 * se <= 0.04 else "FAIL" if st.mean(d) - 2.353 * se > 0.04 else "UNRESOLVED"
@@ -119,6 +122,7 @@ if __name__ == "__main__":
     nums = [x for x in a if "=" not in x]
     nseq, draws = (int(nums[0]), int(nums[1])) if len(nums) > 1 else (int(nums[0]), 1) if nums else (192, 4)
     kv = dict(x.split("=") for x in a if "=" in x)
+    SMP0 = json.load(open(HERE / "results/smpn.json"))[0]
     base = dict(BASE["corners"][corner][kv.pop("cmp", "hn40")]["params"])
     if tag == "check":                                                        # H = 1, numpy against the compiled view, same draws
         for name, c in (("numpy", False), ("compiled", True)):
@@ -126,8 +130,14 @@ if __name__ == "__main__":
             r = run(p, corner, nseq, draws, compiled=c)
             print(f"check {corner} {nseq}x{draws} {name:8s} D {r['mean']:+.4f} worst layer {r['snr_min']:.2f} dB clip {r['clip']:.5f}", flush=True)
         sys.exit()
+    seg = int(kv.get("seg", 64)); base["seg"] = seg
+    if seg != 64:                                                             # shorter line: the fixed load (CDAC, comparator gate, eight sampler junctions, reset switch scaled with the line) is spread over fewer rows
+        cjp = json.load(open(HERE.parents[2] / "flow/kit/sky130A/card.json"))["switch"]["pfet_01v8_hvt"]["caps"]["0"]["c_drain_fixed_w"]
+        fixed = lambda g_: SMP0["c_hold_F"] + 8 * 5 * cjp + 160 * g_ / 64 * cjp
+        base["c_tp"] = base["c_tp"] - fixed(64) / 64 + fixed(seg) / seg
+    kv.pop("seg", None)
     if "n" in kv:                                                             # kit-free form: ALL white noise of one conversion as n product units (volts / v_unit of a 64-row line), no line kT/C, offset osu units
-        vu0 = base["v_ref"] * base["c_u"] / (8 * 64 * (7 * base["c_u"] + base["c_tp"]))
+        vu0 = base["v_ref"] * base["c_u"] / (8 * seg * (7 * base["c_u"] + base["c_tp"]))
         base.update(sigma_cmp=float(kv.pop("n")) * vu0, sigma_osv=float(kv.pop("osu", 0)) * vu0, ktoff=1)
     nodes, ch = float(kv.pop("nodes", 0)), float(kv.pop("ch", 50e-15))
     if "nbit" in kv:
@@ -139,7 +149,7 @@ if __name__ == "__main__":
         base["c_tp"] += (ch - 50e-15) / 64 / (2 if base.get("att", 1.0) == 0.5 else 1)       # the larger CDAC hangs on the line (a 128-row line carries it over twice the rows)
     if nodes:
         S = {r["corner"]: r for r in json.load(open(HERE / "results/smpn.json"))}[corner]
-        cl = 64 * (7 * base["c_u"] + base["c_tp"]) * (2 if base.get("att", 1.0) == 0.5 else 1)
+        cl = seg * (7 * base["c_u"] + base["c_tp"]) * (2 if base.get("att", 1.0) == 0.5 else 1)
         chn = ch + S["c_hold_F"] - 50e-15
         ana = lambda cL, c: math.sqrt(K * T * cL / (c * (cL + c)))
         base["ssmp"] = math.sqrt(nodes) * S["sigma_noise_V"] / S["analytic_V"] * ana(cl - chn, chn)

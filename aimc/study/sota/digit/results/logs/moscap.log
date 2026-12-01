@@ -1,0 +1,28 @@
+nmos_lvt: 6.68 fF per 100 fins at 0.70 V (corners 5.56 to 8.39), 46 fF/um2 of footprint, droop 35 uV/ns worst corner
+  window 0.30..0.70 V: swing 0.40 V, level step 12.9 mV, C flat +-21.2 %, INL equal steps 4.32 % FS, after pre-distortion from TT/27 0.73 % FS, cv_line -0.377, common gain spread 3.1 %
+  window 0.35..0.70 V: swing 0.35 V, level step 11.3 mV, C flat +-13.3 %, INL equal steps 3.02 % FS, after pre-distortion from TT/27 0.49 % FS, cv_line -0.252, common gain spread 3.0 %
+  window 0.40..0.70 V: swing 0.30 V, level step 9.7 mV, C flat +-9.3 %, INL equal steps 2.23 % FS, after pre-distortion from TT/27 0.43 % FS, cv_line -0.181, common gain spread 2.5 %
+  window 0.45..0.70 V: swing 0.25 V, level step 8.1 mV, C flat +-6.7 %, INL equal steps 1.62 % FS, after pre-distortion from TT/27 0.34 % FS, cv_line -0.131, common gain spread 2.1 %
+  window 0.50..0.70 V: swing 0.20 V, level step 6.5 mV, C flat +-4.6 %, INL equal steps 1.14 % FS, after pre-distortion from TT/27 0.26 % FS, cv_line -0.092, common gain spread 1.6 %
+  window 0.55..0.70 V: swing 0.15 V, level step 4.8 mV, C flat +-3.1 %, INL equal steps 0.76 % FS, after pre-distortion from TT/27 0.18 % FS, cv_line -0.061, common gain spread 1.1 %
+nmos_slvt: 6.76 fF per 100 fins at 0.70 V (corners 5.62 to 8.48), 46 fF/um2 of footprint, droop 44 uV/ns worst corner
+  window 0.30..0.70 V: swing 0.40 V, level step 12.9 mV, C flat +-13.0 %, INL equal steps 2.96 % FS, after pre-distortion from TT/27 0.54 % FS, cv_line -0.245, common gain spread 3.1 %
+  window 0.35..0.70 V: swing 0.35 V, level step 11.3 mV, C flat +-9.5 %, INL equal steps 2.24 % FS, after pre-distortion from TT/27 0.46 % FS, cv_line -0.184, common gain spread 2.7 %
+  window 0.40..0.70 V: swing 0.30 V, level step 9.7 mV, C flat +-7.0 %, INL equal steps 1.68 % FS, after pre-distortion from TT/27 0.38 % FS, cv_line -0.137, common gain spread 2.2 %
+  window 0.45..0.70 V: swing 0.25 V, level step 8.1 mV, C flat +-5.1 %, INL equal steps 1.24 % FS, after pre-distortion from TT/27 0.29 % FS, cv_line -0.100, common gain spread 1.7 %
+  window 0.50..0.70 V: swing 0.20 V, level step 6.5 mV, C flat +-3.6 %, INL equal steps 0.88 % FS, after pre-distortion from TT/27 0.22 % FS, cv_line -0.071, common gain spread 1.3 %
+  window 0.55..0.70 V: swing 0.15 V, level step 4.8 mV, C flat +-2.4 %, INL equal steps 0.59 % FS, after pre-distortion from TT/27 0.15 % FS, cv_line -0.048, common gain spread 0.9 %
+pmos_lvt: 6.71 fF per 100 fins at 0.70 V (corners 5.63 to 8.38), 46 fF/um2 of footprint, droop 7 uV/ns worst corner
+  window 0.30..0.70 V: swing 0.40 V, level step 12.9 mV, C flat +-23.4 %, INL equal steps 4.69 % FS, after pre-distortion from TT/27 1.51 % FS, cv_line -0.410, common gain spread 5.4 %
+  window 0.35..0.70 V: swing 0.35 V, level step 11.3 mV, C flat +-14.3 %, INL equal steps 3.13 % FS, after pre-distortion from TT/27 0.85 % FS, cv_line -0.267, common gain spread 3.5 %
+  window 0.40..0.70 V: swing 0.30 V, level step 9.7 mV, C flat +-9.2 %, INL equal steps 2.12 % FS, after pre-distortion from TT/27 0.49 % FS, cv_line -0.177, common gain spread 2.2 %
+  window 0.45..0.70 V: swing 0.25 V, level step 8.1 mV, C flat +-6.0 %, INL equal steps 1.43 % FS, after pre-distortion from TT/27 0.27 % FS, cv_line -0.118, common gain spread 1.5 %
+  window 0.50..0.70 V: swing 0.20 V, level step 6.5 mV, C flat +-4.0 %, INL equal steps 0.97 % FS, after pre-distortion from TT/27 0.17 % FS, cv_line -0.079, common gain spread 1.0 %
+  window 0.55..0.70 V: swing 0.15 V, level step 4.8 mV, C flat +-2.6 %, INL equal steps 0.64 % FS, after pre-distortion from TT/27 0.10 % FS, cv_line -0.051, common gain spread 0.7 %
+pmos_slvt: 6.79 fF per 100 fins at 0.70 V (corners 5.68 to 8.47), 47 fF/um2 of footprint, droop 10 uV/ns worst corner
+  window 0.30..0.70 V: swing 0.40 V, level step 12.9 mV, C flat +-13.7 %, INL equal steps 2.92 % FS, after pre-distortion from TT/27 0.72 % FS, cv_line -0.254, common gain spread 2.8 %
+  window 0.35..0.70 V: swing 0.35 V, level step 11.3 mV, C flat +-9.0 %, INL equal steps 2.04 % FS, after pre-distortion from TT/27 0.42 % FS, cv_line -0.173, common gain spread 1.9 %
+  window 0.40..0.70 V: swing 0.30 V, level step 9.7 mV, C flat +-6.1 %, INL equal steps 1.45 % FS, after pre-distortion from TT/27 0.25 % FS, cv_line -0.119, common gain spread 1.4 %
+  window 0.45..0.70 V: swing 0.25 V, level step 8.1 mV, C flat +-4.3 %, INL equal steps 1.04 % FS, after pre-distortion from TT/27 0.17 % FS, cv_line -0.085, common gain spread 1.1 %
+  window 0.50..0.70 V: swing 0.20 V, level step 6.5 mV, C flat +-3.0 %, INL equal steps 0.74 % FS, after pre-distortion from TT/27 0.12 % FS, cv_line -0.059, common gain spread 0.8 %
+  window 0.55..0.70 V: swing 0.15 V, level step 4.8 mV, C flat +-2.0 %, INL equal steps 0.50 % FS, after pre-distortion from TT/27 0.09 % FS, cv_line -0.040, common gain spread 0.6 %
