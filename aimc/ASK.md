@@ -19,6 +19,12 @@ equal on behavioral tiles, non-ideal included.
 p0-models ran `pkill -x xargs` at 22:16:23 and `pkill -f "log/try_"` at 22:14:14 (its own transcript). Any `xargs` of
 this user alive then may have lost items. Both open Schemify sessions were notified.
 
+More from the kit agent's own transcript (found by the orchestrator, 2026-12-01; not in its report): `pkill -f full2.sh` and
+`pkill -P 636808` at 01:05 local, aimed at its own jobs. `rm -rf flow/kit/sky130A` at about 02:57 without checking for others'
+files, `rm -rf flow/__pycache__`, and `rm -rf` and overwrites of generic names (old, A, B, t1..t5, run.sh) in the shared
+scratchpad. No loss is known: the harness agent checked its files, and the orchestrator's `probe`, `verabug` and
+`flake.nix.orig` are present. The agents' briefs did not say the scratchpad is shared; they do now.
+
 ## 5. Findings from phase 0 models (accepted; details in study/phase0/models.md)
 All 22 views are ideal bit-true. The "raised-stack" build ran all 22; 11 result sets were compared with stock
 ReleaseFast or Debug and are identical line for line (recompared by the orchestrator). The other runs are on the
@@ -43,6 +49,8 @@ Decided without asking: rank on each tile's own `t_iss` (PLAN.md), not the bench
 - An agent able to edit raw data and its manifest together can forge a run. Same answer: the orchestrator reruns.
 - `scan()` does not check the sign of kit parts' own parameters, and a kit subcircuit named `short` is accepted.
 - Parent blocks may instantiate only their own directory's subcircuits. Rule to decide when the first parent exists.
+- Transient, one-section against full library (orchestrator, 2026-12-01): identical on all 66 vectors and 2032 time points for
+  tt, ff, sf and tt_mm at 27 C and ss at -40 C (inverter chain, cross-coupled pair, MIM, VPP; one seed). Other cases not compared.
 - `run` compares sections only for the 8 in compared.json (tt ss ff sf fs and tt_mm ss_mm ff_mm); varactors, rf, esd, other
   sections, 27 C and other seeds were not compared. Author's comparison, 62,393 values at zero difference; not rerun.
 - Orchestrator's own probe (28 attacks on a toy block, 2026-12-01): 24 caught or failed. The 4 that passed all used an
@@ -51,6 +59,11 @@ Decided without asking: rank on each tile's own `t_iss` (PLAN.md), not the bench
   granted unattended.
 
 ## 8. Kit card (phase 0)
+**Correction to commit 4e46ba4.** Its message and the checks below were made on the card produced by script 01894aad. The kit
+agent edited `build.py` at 03:01, after it had reported, and the orchestrator committed the edited script (73f84ad2) beside the
+old card without re-hashing it. So in that commit the card is not the output of the script. The edits were read and kept: they add sample counts,
+turn silent skips into errors, and read resistor samples from raw data. A rebuild from `git archive` of that commit is running;
+phase 0 closes only on that rebuild's card. The values checked below are unaffected by the edits as read (agent's comparison: resistor mismatch moves by about 3e-6).
 Checked by the orchestrator with its own decks: R_on within 0.4 % (6 points), MIM exact, gm/ID widths (5 corners),
 latch tau within 2.2 % once drain junctions are included (12 points; 365.0 vs 365.0 ps at svt ss/-40/1.62). MIM and tau
 use the same kit models, so they check the arithmetic, not the silicon. Pair mismatch, 3 cases of 200 pairs at one current:
