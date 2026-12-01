@@ -204,3 +204,7 @@ No block topology beat the present ones. Two sizing changes (cell driver gate fa
 2-pass mode cannot be fixed inside the blocks (needs offset, noise and drift it could not reach). Comparator noise simulated (LTV ISF on the transistor deck, not transient noise): 552 / 351 / 504 / 499 uV at tt / ss-40 / ss125 / fs125, 0.58 to 0.80 of the card formula. Not checked against silicon.
 Its "for the user" item (signed pin digits, 2 passes, about 2x): **c01 already has that structure** (complementary row wires, sign and magnitude pins, 2 passes). So no pin-format change is needed for the leader. Orchestrator: hashes and frozen files consistent; nothing rerun.
 It now has the c01 redirect (message item in ASK 14).
+
+## 20. time domain: closed by the orchestrator from its files (2026-12-01 ~11:15), no report
+n03_tdac search (its own rule, 6 sizings, 8 corners, 48 sequences, 2 seeds, split): the only sizing passing every corner is wa3_l1: 121.8 mm2, B 18.0 tt, 11.5 ss/-40, 18.4 to 23.2 ff; digital B 42.0 tt, 19.2 ss-40. 2.3x below; no 192-sequence run done.
+Others in that file pass tt only (wa3_l0.75 B 24.8 at tt, fails ss/-40, sf/-40, fs/-40). a08 and c03 have no record: a08's shipped typed value was 3.9 TOPS; c03 unranked. Files unverified; the agent was idle without knowing its jobs had finished. Nothing decided on it beyond exclusion. search_table.json is in results/.
