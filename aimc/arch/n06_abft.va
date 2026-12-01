@@ -1,0 +1,127 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view n06_abft  (proposed: checksum-protected tile that runs its ADCs hot)
+// The a01 crossbar plus one checksum column whose weights are the row sums,
+// w_c[i] = sum_j w[i][j]. The ADCs first convert fast (short bit cycles, more
+// noise, rare bit errors). If the checksum code disagrees with the sum of the
+// column codes, every column is converted again at the safe speed. Linear
+// checksums catch column-local errors (bit errors, noise bursts, stuck cells);
+// they do not catch a gain error common to every column.
+// Prior art: algorithm-based fault tolerance (Huang and Abraham 1984),
+// HT-AIMC weight_tile checksum column + abft_check.
+//
+//   pass 1: code1[j] = ADC_fast(y[j] / YLSB) (+ bit error with probability p_be),  c1 = ADC_fast(y_c / YLSB) on nbit_c bits
+//   check:  |c1 - sum_j code1[j]| <= thr_abft  -> accept, else pass 2 at t_bit, sigma_adc
+//   t_lat = t_on + nbit_c t_bit_fast + t_chk [+ nbit_c t_bit],  t_iss = t_lat
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+`include "xbar_cells_decl.vh"
+
+  parameter real    v_rd       = 0.2             from (0:inf);   // V, row voltage at x = XMAX
+  parameter real    dac_inl    = `NI(0.005, 0)   from [0:inf);   // row DAC bow at mid-code
+  parameter real    t_dac      = 200p            from (0:inf);   // s, row DAC settling
+  parameter real    tau_bl     = 200p            from (0:inf);   // s, bitline + TIA time constant
+  parameter real    n_tau      = 6.5             from (0:inf);   // settling budget, in tau
+  parameter real    settle_on  = `NI(1, 0)       from [0:1];     // 1: keep the exp(-n_tau) error
+  parameter real    sigma_tia  = `NI(0.005, 0)   from [0:inf);   // TIA gain error per column
+  parameter integer nbit       = 8               from [1:12];    // data ADC bits, LSB = YLSB
+  parameter integer nbit_c     = 10              from [1:14];    // checksum ADC bits, LSB = YLSB
+  parameter real    t_bit      = 250p            from (0:inf);   // s per bit, safe pass
+  parameter real    t_bit_fast = 150p            from (0:inf);   // s per bit, fast pass
+  parameter real    sigma_adc  = `NI(0.25, 0)    from [0:inf);   // LSB rms, safe pass
+  parameter real    sigma_fast = `NI(0.5, 0)     from [0:inf);   // LSB rms, fast pass
+  parameter real    p_be       = `NI(0.01, 0)    from [0:1];     // probability of a bit error per fast conversion
+  parameter real    sigma_os   = `NI(0.2, 0)     from [0:inf);   // ADC offset per column, LSB
+  parameter real    p_stuck    = 0               from [0:1];     // probability a device is stuck at g_max
+  parameter real    thr_abft   = 3               from [0:inf);   // codes, checksum tolerance
+  parameter real    t_chk      = 100p            from [0:inf);   // s, digital compare
+  parameter real    e_dac      = 5f              from [0:inf);   // J per row drive
+  parameter real    p_tia      = 50u             from [0:inf);   // W per TIA while reading
+  parameter real    e_chk      = 20f             from [0:inf);   // J per checksum compare
+
+  real    gcp[0:`NR-1], gcn[0:`NR-1], tia_err[0:`NC], adc_os[0:`NC], uu[0:`NC];
+  real    i_unit, xf, icp, icn, ivc;
+  integer c1[0:`NC], ssum, kb, retry;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+`include "xbar_cells_init.vh"
+    @(initial_step) begin
+      // checksum devices: their own programming error, same drift
+      for (i = 0; i < `NR; i = i + 1) begin
+        gcp[i] = 0;
+        gcn[i] = 0;
+        for (j = 0; j < `NC; j = j + 1) begin
+          gcp[i] = gcp[i] + (g_min + g_max * max(wq[i * `NC + j], 0)  / (1.0 * `WMAX));
+          gcn[i] = gcn[i] + (g_min + g_max * max(-wq[i * `NC + j], 0) / (1.0 * `WMAX));
+        end
+        gcp[i] = gcp[i] * (1 + sigma_g * $rdist_normal(s, 0, 1));
+        gcn[i] = gcn[i] * (1 + sigma_g * $rdist_normal(s, 0, 1));
+      end
+      // stuck-on devices in the data columns
+      for (m = 0; m < `NW; m = m + 1) begin
+        if ($rdist_uniform(s, 0.0, 1.0) < p_stuck) gp[m] = g_max;
+        if ($rdist_uniform(s, 0.0, 1.0) < p_stuck) gn[m] = g_max;
+      end
+      for (j = 0; j <= `NC; j = j + 1) begin
+        tia_err[j] = sigma_tia * $rdist_normal(s, 0, 1);
+        adc_os[j]  = sigma_os  * $rdist_normal(s, 0, 1);
+      end
+      i_unit = (g_max / `WMAX) * (v_rd / `XMAX);
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      for (i = 0; i < `NR; i = i + 1) begin
+        xf    = xc[i] / (1.0 * `XMAX);
+        vr[i] = v_rd * (xf + 4.0 * dac_inl * xf * (1 - xf));
+      end
+      t_on = t_dac + n_tau * tau_bl;
+`include "xbar_mvm.vh"
+      // checksum column: no IR drop modelled, its own read noise
+      icp = 0;
+      icn = 0;
+      ivc = 0;
+      for (i = 0; i < `NR; i = i + 1) begin
+        icp = icp + gcp[i] * vr[i];
+        icn = icn + gcn[i] * vr[i];
+        ivc = ivc + rn * rn * ((gcp[i] * vr[i]) * (gcp[i] * vr[i]) + (gcn[i] * vr[i]) * (gcn[i] * vr[i]));
+      end
+      for (j = 0; j < `NC; j = j + 1)
+        uu[j] = (ip[j] - in_[j]) / i_unit * (1 + tia_err[j]) * (1 - settle_on * exp(-n_tau)) / `YLSB;
+      uu[`NC] = (icp - icn + sqrt(ivc) * $rdist_normal(s, 0, 1)) / i_unit * (1 + tia_err[`NC])
+              * (1 - settle_on * exp(-n_tau)) / `YLSB;
+
+      // pass 1: fast, noisy, rare bit errors
+      ssum = 0;
+      for (j = 0; j <= `NC; j = j + 1) begin
+        c1[j] = floor(uu[j] + adc_os[j] + sigma_fast * $rdist_normal(s, 0, 1) + 0.5);
+        if ($rdist_uniform(s, 0.0, 1.0) < p_be) begin
+          kb    = floor($rdist_uniform(s, 0.0, 1.0) * ((j == `NC) ? nbit_c : nbit));
+          c1[j] = c1[j] + (($rdist_uniform(s, 0.0, 1.0) < 0.5) ? -1 : 1) * (1 << kb);
+        end
+        if (j < `NC)
+          ssum = ssum + c1[j];
+      end
+      retry = (abs(c1[`NC] - ssum) > thr_abft);
+
+      // pass 2 only on a checksum mismatch: safe speed, every column
+      for (j = 0; j < `NC; j = j + 1)
+        code[j] = (retry == 1)
+                ? floor(uu[j] + adc_os[j] + sigma_adc * $rdist_normal(s, 0, 1) + 0.5)
+                : c1[j];
+
+      t_lat = t_on + nbit_c * t_bit_fast + t_chk + retry * nbit_c * t_bit;
+      t_iss = t_lat;
+      e_op  = `NR * e_dac + e_cells + (icp + icn) * v_rd * t_on + e_chk
+            + (`NC + 1) * p_tia * t_on
+            + `NC * `E_ADC(nbit, vdd_nom) + `E_ADC(nbit_c, vdd_nom)
+            + retry * `NC * `E_ADC(nbit, vdd_nom);
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

@@ -1,0 +1,110 @@
+`include "disciplines.vams"
+`include "llm_defs.vh"
+
+// llm_accel: an inference accelerator running one batch of a decoder-only LLM, at
+// transaction level. The same block models a GPU and this study's designs; only its
+// parameters differ (lib/llm_views.vh), so a comparison varies exactly what they set.
+//
+// run rises: the accelerator works through the schedule of one batch,
+//   step 0           prefill: n_in tokens per sequence,
+//   steps 1..n_out   decode: one token per sequence, at position n_in + k.
+// Each step it makes one request on the memory port: fetch the fraction w_frac of the
+// weight image (code on fw), append the step's tokens to the cache (code on na), and
+// read the cache. Then it does the step's multiply-accumulates:
+//   linear     nseq ntok LIN                           at e_mac each
+//   attention  nseq L D n_in (n_in + 1)   (prefill),   nseq 2 L D p   (decode at position p)
+//                                                      at e_att each
+//   array      w_frac LIN wbits bits written into the compute array, at e_wcell each
+// Step time = max(the memory's busy time for the step, read from tbm,
+//                 multiply-accumulates / mac_rate) + t_fix.
+// Memory and compute overlap inside a step (layer pipelining); steps follow one another,
+// because each decode token needs the previous one.
+//
+// Energy is drawn from vdd as charge, like hbm_mem. Model time is on the meter tm,
+// 1 V per second; simulation time carries only the handshake.
+module llm_accel(run, done, rq, fw, na, ack, tbm, tm, en, vdd, vss);
+  input  run, ack, tbm, en;
+  output done, rq, fw, na, tm;
+  inout  vdd, vss;
+  electrical run, done, rq, fw, na, ack, tbm, tm, en, vdd, vss;
+
+  parameter integer wbits    = 8          from [1:16];      // bits per stored weight
+  parameter real    w_frac   = 1.0        from [0:1];       // fraction of the weights fetched per step; 0 = resident
+  parameter real    e_mac    = 626f       from [0:inf);     // J per linear-layer multiply-accumulate
+  parameter real    e_att    = 626f       from [0:inf);     // J per attention multiply-accumulate
+  parameter real    e_wcell  = 0          from [0:inf);     // J per fetched weight bit written into the compute array
+  parameter real    mac_rate = 989.5e12   from (0:inf);     // multiply-accumulates per second, peak
+  parameter real    t_fix    = 0          from [0:inf);     // s per step, launch and synchronisation; 0 = neutral
+  parameter integer nseq     = `LLM_B     from [1:inf);     // sequences in the batch
+  parameter integer n_in     = `LLM_NIN   from [1:`NA_FS];  // prompt tokens per sequence
+  parameter integer n_out    = `LLM_NOUT  from [1:inf);     // generated tokens per sequence
+  parameter real    vdd_nom  = 0.8        from (0:inf);     // V, supply the energy is charged at
+  parameter real    t_set    = 0.5n       from (0:inf);     // s, request codes stable before rq toggles
+  parameter real    cin      = 2f         from [0:inf);     // F, load of each input pin
+  parameter real    rout     = 1k         from (0:inf);     // ohm, output resistance of every output
+  parameter real    tr       = 20p        from (0:inf);     // s, output edges
+  parameter real    kt       = 1.0        from (0:inf);     // V per second on tbm (memory) and tm (this block)
+
+  real    t_model, tb_last, mem_dt, cmp_dt, macs, att, e_acc, t_rq;
+  integer k, qrq, qd, nac, fwc;
+
+  analog begin
+    @(initial_step) begin
+      k = 0;  qrq = 0;  qd = 0;  nac = 0;
+      fwc = floor(w_frac * `FW_FS + 0.5);                 // the fetched fraction as a code
+      t_model = 0;  tb_last = 0;  e_acc = 0;  t_rq = 1.0;  // 1 s: never, inside the run
+    end
+
+    I(run, vss) <+ cin * ddt(V(run, vss));
+    I(ack, vss) <+ cin * ddt(V(ack, vss));
+    I(tbm, vss) <+ cin * ddt(V(tbm, vss));
+    I(en, vss)  <+ cin * ddt(V(en, vss));
+
+    // start of the batch: request step 0, the prefill
+    @(cross(V(run, vss) - 0.5 * V(vdd, vss), +1)) begin
+      if ((V(en, vss) > 0.5 * V(vdd, vss)) && (k == 0)) begin
+        tb_last = V(tbm, vss) / kt;
+        nac     = n_in;
+        t_rq    = $abstime + t_set;
+      end
+    end
+    @(timer(t_rq)) begin
+      qrq  = 1 - qrq;
+      t_rq = 1.0;
+    end
+
+    // the memory finished step k: account the step, then request the next one
+    @(cross(V(ack, vss) - 0.5 * V(vdd, vss), 0)) begin
+      if (qd == 0) begin
+        mem_dt  = V(tbm, vss) / kt - tb_last;
+        tb_last = tb_last + mem_dt;
+        if (k == 0) begin
+          macs = nseq * n_in * `LLM_LIN;
+          att  = nseq * (`LLM_L * 1.0 * `LLM_D) * n_in * (n_in + 1.0);
+        end else begin
+          macs = nseq * `LLM_LIN;
+          att  = nseq * 2.0 * `LLM_L * `LLM_D * (n_in + k);
+        end
+        cmp_dt  = (macs + att) / mac_rate;
+        t_model = t_model + max(mem_dt, cmp_dt) + t_fix;
+        e_acc   = e_acc + e_mac * macs + e_att * att + e_wcell * (fwc / (1.0 * `FW_FS)) * `LLM_LIN * wbits;
+        k = k + 1;
+        if (k <= n_out) begin
+          nac  = 1;
+          t_rq = $abstime + t_set;
+        end else
+          qd = 1;
+      end
+    end
+
+    // outputs through rout
+    I(rq, vss)   <+ (V(rq, vss)   - V(vdd, vss) * transition(qrq, 0, tr)) / rout;
+    I(fw, vss)   <+ (V(fw, vss)   - V(vdd, vss) * transition(fwc / (1.0 * `FW_FS), 0, tr)) / rout;
+    I(na, vss)   <+ (V(na, vss)   - V(vdd, vss) * transition(nac / (1.0 * `NA_FS), 0, tr)) / rout;
+    I(done, vss) <+ (V(done, vss) - V(vdd, vss) * transition(qd, 0, tr)) / rout;
+    I(tm, vss)   <+ (V(tm, vss)   - transition(kt * t_model, 0, tr)) / rout;
+
+    // energy drawn from the supply as charge
+    I(vdd, vss) <+ ddt(transition(e_acc / vdd_nom, 0, tr));
+  end
+endmodule

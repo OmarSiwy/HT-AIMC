@@ -1,0 +1,119 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view c03_log_ramp  (co-designed for data format L: logarithmic codes)
+// A logarithmic format turns the multiply into an add of exponents. This tile
+// does that add in time and gets the exponentiation from an RC decay:
+//   - one global ramp falls by one half-octave per t_step (an RC discharge);
+//   - row i fires a digital strobe (7 - qx) steps after the ramp starts, so the
+//     ramp value at the strobe is v_ref * |x|;
+//   - cell (i, j) samples ramp tap (7 - qw), the same ramp scaled by |w|,
+//     onto ONE unit capacitor. The ramp exists in both polarities around the
+//     reset level; the row sign and the weight sign pick one, so a single
+//     column line carries the signed sum.
+// The sampled value is v_ref |x| |w|: the product, with no multiplier, no row
+// DAC and no weighted capacitors. The column then charge-shares as usual.
+// Lineage: logarithmic number systems (multiply = add); RC-decay log/antilog
+// converters; time-domain interfaces (TIMELY); FP4 E2M1 as a 4-bit semi-log code.
+//
+//   code c: sign = c / 8, q = c % 8;  |v| = 0 (q = 0) or 2^((q - 7) / 2)
+//   sample(i, j) = v_ref 2^(-((7 - qx) + (7 - qw)) / 2)      a row strobe late by dt scales it by 2^(-dt / (2 t_step))
+//   dV[j] = c_u sum_i (+-) sample(i, j) / C_line,   C_line = NR (c_u + c_tp),   v_unit = v_ref c_u / C_line
+//   code[j] = round(dV[j] / (v_unit YLSB))
+//   t_lat = 7 t_step + t_sh + nbit t_bit,   t_iss = max(7 t_step + t_sh, nbit t_bit / n_il)
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+
+  parameter real    c_u       = 1f              from (0:inf);   // F, the one unit capacitor of a cell
+  parameter real    sigma_cu  = `NI(0.005, 0)   from [0:inf);   // sigma dC/C of one unit
+  parameter real    c_tp      = 0.1f            from [0:inf);   // F per row, top-plate wire of the line, in the design gain
+  parameter real    sigma_cp  = `NI(0.05, 0)    from [0:inf);   // error of that wire capacitance per line, fraction
+  parameter real    v_ref     = 0.8             from (0:inf);   // V, ramp start value
+  parameter real    sigma_tap = `NI(0.003, 0)   from [0:inf);   // ratio error of each ramp tap and polarity, static
+  parameter real    t_step    = 60p             from (0:inf);   // s per half-octave of the ramp
+  parameter real    sigma_ts  = `NI(1p, 0)      from [0:inf);   // s, static strobe skew per row
+  parameter real    sigma_tj  = `NI(0.5p, 0)    from [0:inf);   // s rms, strobe jitter per row and vector
+  parameter real    ktc_on    = `NI(1, 0)       from [0:1];     // 1: kT/C noise on every line and dummy
+  parameter integer nbit      = 8               from [1:12];    // ADC bits, LSB = YLSB
+  parameter real    sigma_cmp = `NI(300u, 0)    from [0:inf);   // V rms, comparator noise referred to the line difference
+  parameter real    sigma_osv = `NI(100u, 0)    from [0:inf);   // V, ADC offset per column after calibration
+  parameter integer n_il      = 2               from [1:8];     // interleaved ADCs per column
+  parameter real    t_sh      = 200p            from (0:inf);   // s, charge share
+  parameter real    t_bit     = 250p            from (0:inf);   // s per SAR bit cycle
+  parameter real    c_gate    = 0.15f           from [0:inf);   // F per cell on a row strobe line (gates and wire)
+  parameter real    e_tap     = 5f              from [0:inf);   // J per column and vector, ramp tap buffers
+  parameter real    e_cmp     = 0               from [0:inf);   // J per decision added for a comparator quieter than 300 uV
+  parameter real    e_wr      = 1.5f            from [0:inf);   // J per weight bit written into the array
+  parameter real    n_reuse   = 1024            from [1:inf);   // vectors computed per weight load
+
+  integer qw[0:`NW-1], sgw[0:`NW-1], qx[0:`NR-1], sgx[0:`NR-1];
+  real    cu1[0:`NW-1], tapp[0:7], tapn[0:7], tsk[0:`NR-1], gpe[0:`NC-1], os[0:`NC-1];
+  real    c_line, v_unit, sig_kt, rg[0:`NR-1], q, vl, vd, u, v, dts, e_sw;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+    @(initial_step) begin
+      for (m = 0; m < `NW; m = m + 1) begin
+        qw[m]  = wq[m] % 8;
+        sgw[m] = 1 - 2 * (wq[m] / 8);
+        cu1[m] = 1 + sigma_cu * $rdist_normal(s, 0, 1);
+      end
+      for (k = 0; k < 8; k = k + 1) begin
+        tapp[k] = pow(2.0, -k / 2.0) * (1 + sigma_tap * $rdist_normal(s, 0, 1));
+        tapn[k] = pow(2.0, -k / 2.0) * (1 + sigma_tap * $rdist_normal(s, 0, 1));
+      end
+      for (i = 0; i < `NR; i = i + 1)
+        tsk[i] = sigma_ts * $rdist_normal(s, 0, 1);
+      for (j = 0; j < `NC; j = j + 1) begin
+        gpe[j] = sigma_cp * $rdist_normal(s, 0, 1);
+        os[j]  = sigma_osv * $rdist_normal(s, 0, 1);
+      end
+      c_line = `NR * (c_u + c_tp);
+      v_unit = v_ref * c_u / c_line;                      // line volts per unit of sum |x| |w|
+      sig_kt = ktc_on * sqrt(`P_K * $temperature / c_line);
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      e_op = `NW * 4 * e_wr / n_reuse + `NC * e_tap;
+      for (i = 0; i < `NR; i = i + 1) begin
+        qx[i]  = xc[i] % 8;
+        sgx[i] = 1 - 2 * (xc[i] / 8);
+        rg[i]  = 0;
+        if (qx[i] > 0) begin
+          dts   = tsk[i] + sigma_tj * $rdist_normal(s, 0, 1);
+          rg[i] = pow(2.0, -((7 - qx[i]) + dts / t_step) / 2.0);   // ramp at this row's strobe, fraction of v_ref
+          e_op  = e_op + `NC * c_gate * vdd_nom * vdd_nom;         // one strobe on one of the two sign wires, both edges
+        end
+      end
+      for (j = 0; j < `NC; j = j + 1) begin
+        q    = 0;
+        e_sw = 0;
+        for (i = 0; i < `NR; i = i + 1) begin
+          m = i * `NC + j;
+          if ((qx[i] > 0) && (qw[m] > 0)) begin
+            if (sgx[i] * sgw[m] > 0) begin
+              v = rg[i] * tapp[7 - qw[m]];
+              q = q + cu1[m] * v;
+            end else begin
+              v = rg[i] * tapn[7 - qw[m]];
+              q = q - cu1[m] * v;
+            end
+            e_sw = e_sw + c_u * (v * v_ref) * (v * v_ref);
+          end
+        end
+        vl = v_ref * c_u * q / (c_line + `NR * c_tp * gpe[j]) + sig_kt * $rdist_normal(s, 0, 1);
+        vd = sig_kt * $rdist_normal(s, 0, 1);             // dummy line
+        u  = (vl - vd + os[j] + sigma_cmp * $rdist_normal(s, 0, 1)) / (v_unit * `YLSB);
+        code[j] = floor(u + 0.5);
+        e_op    = e_op + e_sw + `E_ADC(nbit, vdd_nom) + nbit * e_cmp;
+      end
+      t_lat = 7 * t_step + t_sh + nbit * t_bit;
+      t_iss = max(7 * t_step + t_sh, nbit * t_bit / n_il);
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

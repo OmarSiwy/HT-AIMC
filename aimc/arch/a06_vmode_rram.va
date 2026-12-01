@@ -1,0 +1,99 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view a06_vmode_rram
+// NeuRRAM-style voltage-mode sensing. Each weight is a complementary pair in
+// one column, G+ = g_c + g_d w and G- = g_c - g_d w, driven at +v_rd and -v_rd
+// when the input bit is 1 (both at 0 V otherwise). The floating bitline settles
+// to the conductance-weighted average; an integrate-and-fire neuron with a
+// successive-approximation threshold converts it. All rows are on at once.
+// Lineage: NeuRRAM (Wan et al., Nature 2022, 48 cores, 130 nm RRAM).
+//
+//   V_BL[j] = v_rd * sum_i bit_b(x[i]) (G+ - G-)[i][j] / sum_i (G+ + G-)[i][j]
+//   nominal: sum_i (G+ + G-) = 2 NR g_c, so V_BL = v_unit * p[b][j],  v_unit = v_rd g_d / (NR g_c)
+//   code[j] = round(sum_b 2^b p[b][j] / YLSB)
+//   tau = C_BL / sum G,  t_lat = 4 (t_dac + n_tau tau + nbit t_bit),  t_iss = t_lat
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+
+  parameter real    g_c       = 5u              from (0:inf);   // S, centre conductance of each device
+  parameter real    g_d       = 0.6u            from (0:inf);   // S per weight unit, g_c - WMAX g_d > 0
+  parameter real    sigma_g   = `NI(0.02, 0)    from [0:inf);   // programming error, sigma dG/G
+  parameter real    v_rd      = 0.2             from (0:inf);   // V, input drive amplitude
+  parameter real    c_bl      = 100f            from (0:inf);   // F, bitline capacitance
+  parameter real    t_dac     = 100p            from (0:inf);   // s, row driver
+  parameter real    n_tau     = 6.5             from (0:inf);   // settling budget, in tau
+  parameter real    settle_on = `NI(1, 0)       from [0:1];     // 1: keep the exp(-n_tau) error
+  parameter real    sigma_cmp = `NI(0.3m, 0)    from [0:inf);   // V rms, neuron comparator noise per conversion
+  parameter real    sigma_os  = `NI(0.3m, 0)    from [0:inf);   // V, neuron offset per column after calibration
+  parameter integer nbit      = 8               from [1:12];    // neuron bits, LSB = one product unit
+  parameter real    t_bit     = 500p            from (0:inf);   // s per neuron SA step
+  parameter real    e_dac     = 2f              from [0:inf);   // J per row-pair drive
+  parameter real    e_neu     = 200f            from [0:inf);   // J per neuron conversion
+  parameter real    e_sa      = 5f              from [0:inf);   // J per digital shift-add
+
+  real    gp[0:`NW-1], gn[0:`NW-1], nos[0:`NC-1];
+  real    v_unit, tau, num, den, vbl, u, e_st, t_pl;
+  integer acc[0:`NC-1], cp, amax, nones;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+    @(initial_step) begin
+      for (m = 0; m < `NW; m = m + 1) begin
+        gp[m] = (g_c + g_d * wq[m]) * (1 + sigma_g * $rdist_normal(s, 0, 1));
+        gn[m] = (g_c - g_d * wq[m]) * (1 + sigma_g * $rdist_normal(s, 0, 1));
+      end
+      for (j = 0; j < `NC; j = j + 1)
+        nos[j] = sigma_os * $rdist_normal(s, 0, 1);
+      v_unit = v_rd * g_d / (`NR * g_c);
+      tau    = c_bl / (2 * `NR * g_c);
+      amax   = (1 << (nbit - 1)) - 1;
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      t_pl = t_dac + n_tau * tau;
+      e_op = 0;
+      for (j = 0; j < `NC; j = j + 1)
+        acc[j] = 0;
+      for (b = 0; b < 4; b = b + 1) begin
+        nones = 0;
+        for (i = 0; i < `NR; i = i + 1)
+          nones = nones + ((xc[i] >> b) & 1);
+        for (j = 0; j < `NC; j = j + 1) begin
+          num  = 0;
+          den  = 0;
+          for (i = 0; i < `NR; i = i + 1) begin
+            num = num + ((xc[i] >> b) & 1) * (gp[i * `NC + j] - gn[i * `NC + j]) * v_rd;
+            den = den + gp[i * `NC + j] + gn[i * `NC + j];
+          end
+          vbl  = num / den * (1 - settle_on * exp(-n_tau));
+          // static dissipation while settled: each driven device sees (+-v_rd - V_BL)^2
+          e_st = 0;
+          for (i = 0; i < `NR; i = i + 1)
+            if (((xc[i] >> b) & 1) == 1)
+              e_st = e_st + (gp[i * `NC + j] * (v_rd - vbl) * (v_rd - vbl)
+                           + gn[i * `NC + j] * (v_rd + vbl) * (v_rd + vbl)) * t_pl;
+            else
+              e_st = e_st + (gp[i * `NC + j] + gn[i * `NC + j]) * vbl * vbl * t_pl;
+          u  = (vbl + nos[j] + sigma_cmp * $rdist_normal(s, 0, 1)) / v_unit;
+          cp = floor(u + 0.5);
+          if (cp > amax)      cp = amax;
+          if (cp < -amax - 1) cp = -amax - 1;
+          acc[j] = acc[j] + cp * (1 << b);
+          e_op   = e_op + e_st;
+        end
+        e_op = e_op + nones * e_dac;
+      end
+      for (j = 0; j < `NC; j = j + 1)
+        code[j] = floor(acc[j] / `YLSB + 0.5);
+      t_lat = 4 * (t_pl + nbit * t_bit);
+      t_iss = t_lat;
+      e_op  = e_op + 4 * `NC * (e_neu + e_sa);
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

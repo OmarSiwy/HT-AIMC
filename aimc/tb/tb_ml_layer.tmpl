@@ -1,0 +1,150 @@
+// tb_ml_layer.va: ML-level testbench for any aimc_tile view on data format Q.
+// It drives the tile with a slice of a trained layer (tb/ml_data.vh, written by
+// sim/ml_model.py) and reports the numbers a comparison against GPUs and TPUs
+// needs: fidelity of the layer outputs, vectors per second, and energy per MAC,
+// scaled to the energy per token of a model with macs_per_token multiply-accumulates.
+//   vera --run -I lib -I arch -I tb -D FMT_ML -D ARCH_C01_TALL_SEG tb/tb_ml_layer.va
+//   vera --run -I lib -I arch -I tb -D FMT_ML -D ML_ROT -D ARCH_C01_TALL_SEG tb/tb_ml_layer.va
+//   vera --run -I lib -I arch -I tb -D FMT_ML -D ARCH_D01_DIG_TREE tb/tb_ml_layer.va
+// Weight traffic: -D REUSE=<vectors per weight load> -D EFETCH=<J per fetched weight bit>.
+//   weights fetched from stacked memory, batch 64:  -D REUSE=175 -D EFETCH=3e-12
+//   weights resident in the array:                  -D REUSE=1000000000
+//
+// Test plan
+//   power-up   vdd ramps, en rises at t_en, bias settles; the tile raises rdy
+//   stream     ML_NV activation vectors of the layer, one per rdy
+//   fidelity   output SNR and ENOB against exact arithmetic on the same codes; pass at snr_min
+//   range      fraction of outputs at the code limits; pass at clip_max
+//   speed      issue interval, MAC per second
+//   energy     J per MAC from the probed tile supply; J per token = J per MAC * macs_per_token
+// The fixed grid below is 50 ps; every time the testbench measures is quantised to it.
+//! time @GRID@
+//! wave V(vdd) = 0, 0.2, 0.4, 0.6, 0.8
+//! bias V(vss) = 0
+//! solve
+//! print none
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+`include "tb_check.vh"
+`include "aimc_bias.va"
+`include "views.vh"
+
+module tb_ml_layer(vdd, vss);
+  inout vdd, vss;
+  electrical vdd, vss;
+  electrical vddi, en, ib, start, rdy, done, eacc;
+  electrical [0:`NR-1] x;
+  electrical [0:`NC-1] y;
+
+  parameter real    snr_min        = 26     from (0:inf);    // dB, fidelity spec: 6 dB above the 20 dB an INT4 format keeps
+  parameter real    clip_max       = 0.02   from [0:1];      // largest fraction of outputs allowed at the code limits
+  parameter real    macs_per_token = 70e9   from (0:inf);    // multiply-accumulates per token of the model to scale to
+  parameter integer wseed  = 1      from [0:1000];           // must equal the tile's wseed (unused by the layer data)
+  parameter real    t_en   = 1n     from (0:inf);            // s, enable rises
+  parameter real    tsetup = 150p   from (0:inf);            // s, x stable before start
+  parameter real    tpw    = 300p   from (0:inf);            // s, start pulse width
+  parameter real    rdrv   = 1k     from (0:inf);            // ohm, stimulus drivers
+  parameter real    tr     = 20p    from (0:inf);            // s, stimulus edges
+
+  real    isup, ev, vy[0:`NC-1], t_s[0:`QD-1], t_sa, t_sb;
+  real    e_first, e_last, lat_sum, iss_sum, ps, pn, want, yg, e_vec, t_iss_m, snr, e_mac;
+  integer qen, qs, xq[0:`NR-1], k_iss, k_done, n_iss, n_out, n_clip, cy, i, j;
+  genvar  g;
+
+  aimc_bias u_bias (.ib(ib), .en(en), .vdd(vdd), .vss(vss));
+  aimc_tile dut    (.x(x), .start(start), .rdy(rdy), .y(y), .done(done),
+                    .ibias(ib), .en(en), .vdd(vddi), .vss(vss));
+
+  analog begin
+    @(initial_step) begin
+      qen = 0;  qs = 0;  k_iss = 0;  k_done = 0;  n_iss = 0;  n_out = 0;  n_clip = 0;
+      t_sa = 1.0;  t_sb = 1.0;                         // 1 s: never, inside the run
+      e_first = 0;  e_last = 0;  lat_sum = 0;  iss_sum = 0;  ps = 0;  pn = 0;
+      for (i = 0; i < `NR; i = i + 1)
+        xq[i] = 8;                                     // code 8 = zero in sign-magnitude
+    end
+
+    // tile supply behind a zero-volt probe; its energy on an internal node
+    V(vdd, vddi) <+ 0;
+    isup = I(vdd, vddi);
+    V(eacc, vss) <+ idt(V(vdd, vss) * isup, 0);
+    ev = V(eacc, vss);
+    for (g = 0; g < `NC; g = g + 1)
+      vy[g] = V(y[g], vss);
+
+    // stimulus: enable, activations, start
+    @(timer(t_en))
+      qen = 1;
+    V(en, vss) <+ V(vdd, vss) * transition(qen, 0, 100p);
+    for (g = 0; g < `NR; g = g + 1)
+      I(x[g], vss) <+ (V(x[g], vss) - V(vdd, vss) * transition(xq[g] / (1.0 * `XMAX), 0, tr)) / rdrv;
+    I(start, vss) <+ (V(start, vss) - V(vdd, vss) * transition(qs, 0, tr)) / rdrv;
+
+    // handshake: every rising rdy closes the last issue interval and launches the next vector
+    @(cross(V(rdy, vss) - 0.5 * V(vdd, vss), +1)) begin
+      if (k_iss > 0) begin
+        iss_sum = iss_sum + $abstime - t_s[(k_iss - 1) % `QD];
+        n_iss   = n_iss + 1;
+      end
+      if (k_iss < `ML_NV) begin
+        for (i = 0; i < `NR; i = i + 1)
+          xq[i] = `XCODE(i, k_iss, 0);
+        t_sa = $abstime + tsetup;
+      end
+    end
+    @(timer(t_sa)) begin
+      qs   = 1;
+      t_sb = $abstime + tpw;
+      t_sa = 1.0;
+    end
+    @(timer(t_sb)) begin
+      qs   = 0;
+      t_sb = 1.0;
+    end
+    @(cross(V(start, vss) - 0.5 * V(vdd, vss), +1)) begin
+      t_s[k_iss % `QD] = $abstime;
+      if (k_iss == 0)
+        e_first = ev;
+      k_iss = k_iss + 1;
+    end
+
+    // monitor: signal and error power of the layer outputs, in output LSB
+    @(cross(V(done, vss) - 0.5 * V(vdd, vss), +1)) begin
+      if (k_done < k_iss) begin
+        lat_sum = lat_sum + $abstime - t_s[k_done % `QD];
+        for (j = 0; j < `NC; j = j + 1) begin
+          yg = 0;
+          for (i = 0; i < `NR; i = i + 1)
+            yg = yg + `XV(i, k_done, 0) * `WV(i, j, wseed);
+          want = yg / `YLSB;
+          cy   = floor((vy[j] / max(V(vdd, vss), 1e-3) - 0.5) * 256 + 0.5);
+          if ((want >= `CMIN) && (want <= `CMAX)) begin
+            ps = ps + want * want;
+            pn = pn + (cy - want) * (cy - want);
+          end
+          n_clip = n_clip + ((cy <= `CMIN) || (cy >= `CMAX));
+          n_out  = n_out + 1;
+        end
+        k_done = k_done + 1;
+        e_last = ev;
+      end
+    end
+
+    @(final_step) begin
+      snr     = 10.0 * log(max(ps, 1e-12) / max(pn, 1e-12));
+      t_iss_m = iss_sum / max(n_iss, 1);
+      e_vec   = (e_last - e_first) / max(k_done, 1);
+      e_mac   = e_vec / (`NR * `NC);
+      `CHECK("vectors returned", k_done, `ML_NV, 0);
+      `CHECK("bias pin voltage", V(ib, vss), 0.6, 0.06);
+      `CHECKGE("output SNR, dB", snr, snr_min);
+      `CHECKLE("outputs at the code limits, fraction", n_clip / (1.0 * max(n_out, 1)), clip_max);
+      $strobe("ml arch=%s layer=%s snr_db=%g enob=%g clip=%g lat_ns=%g iss_ns=%g gmac_per_s=%g fj_per_mac=%g mj_per_token=%g tops_per_w=%g",
+              `ARCH_NAME, `ML_NAME, snr, (snr - 1.76) / 6.02, n_clip / (1.0 * max(n_out, 1)),
+              1e9 * lat_sum / max(k_done, 1), 1e9 * t_iss_m,
+              `NR * `NC / max(t_iss_m, 1e-15) / 1e9, 1e15 * e_mac, 1e3 * e_mac * macs_per_token,
+              2.0 / max(e_mac, 1e-30) / 1e12);
+    end
+  end
+endmodule

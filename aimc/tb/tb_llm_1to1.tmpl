@@ -1,0 +1,153 @@
+// tb_llm_1to1.va: a 1:1 comparison of a reference GPU and a design under test on one LLM batch.
+// Both run llm_accel on their own hbm_mem, and both memories are the SAME model: the
+// reference GPU's bandwidth and joules per bit. Both get the reference's peak MAC rate and
+// the same schedule (Llama 2 70B shapes, LLM_B sequences, LLM_NIN prompt tokens, LLM_NOUT
+// generated). What differs is what the parameter sets say: bits per weight, the fraction
+// of the weights fetched per step, and energy per operation.
+//   vera --run -I lib -I tb -D DUT_C01R tb/tb_llm_1to1.va               H100 vs all weights resident
+//   vera --run -I lib -I tb -D DUT_REF_W4 tb/tb_llm_1to1.va             the control: H100 with 4-bit weights
+//   vera --run -I lib -I tb -D REF_A100 -D DUT_C04 tb/tb_llm_1to1.va    A100 vs base resident
+//   designs: DUT_REF_W4, DUT_DIG4, DUT_C01S, DUT_C04, DUT_C01R (lib/llm_views.vh)
+//
+// Test plan
+//   power-up    vdd ramps, en rises, run rises at t_run; both accelerators work through the batch
+//   traffic     bits read and written, from each memory's meters, against the testbench's own
+//               count of the schedule (the testbench never asks the models for it)
+//   energy      memory and compute energy measured at the four supply pins, against
+//               traffic x E_HBM and operations x energy per operation
+//   time        each accelerator's model time against the testbench's step-by-step maximum
+//               of memory time and compute time
+//   claim       energy per output token, reference / design >= gain_min
+// Simulation time carries only the handshake, 4 grid points per step (hbm_mem explains why).
+//! time @GRID@
+//! wave V(vdd) = 0, 0.2, 0.4, 0.6, 0.8
+//! bias V(vss) = 0
+//! solve
+//! print none
+`include "disciplines.vams"
+`include "constants.vams"
+`include "llm_defs.vh"
+`include "llm_views.vh"
+`include "tb_check.vh"
+`include "hbm_mem.va"
+`include "llm_accel.va"
+
+module tb_llm_1to1(vdd, vss);
+  inout vdd, vss;
+  electrical vdd, vss;
+  electrical en, run;
+  electrical vrc, vrm, vdc, vdm, erc, erm, edc, edm;        // supplies behind probes, energy meters
+  electrical r_rq, r_fw, r_na, r_ack, r_tbm, r_rdm, r_wrm, r_tm, r_done;
+  electrical d_rq, d_fw, d_na, d_ack, d_tbm, d_rdm, d_wrm, d_tm, d_done;
+
+  parameter real gain_min = 1.0   from (0:inf);    // pass when reference energy per token / design's >= gain_min
+  parameter real rtol     = 1e-4  from (0:1);      // relative tolerance of every measured-vs-counted check
+  parameter real t_en     = 5n    from (0:inf);    // s, enable rises
+  parameter real t_run    = 8n    from (0:inf);    // s, run rises
+  parameter real rdrv     = 1k    from (0:inf);    // ohm, stimulus drivers
+  parameter real tr       = 20p   from (0:inf);    // s, stimulus edges
+
+  real    ws_r, ws_d, fw_d, kvr, kvw, mac, att, nmac, natt, st;
+  real    rd_r, wr_r, rd_d, wr_d, tx_r, tx_d, em_r, em_d, ec_r, ec_d;
+  real    g_rd_r, g_wr_r, g_rd_d, g_wr_d, ntok_out, e_r, e_d;
+  integer qen, qrun, k, ntok;
+
+  llm_accel #(.wbits(`REF_WB), .w_frac(`REF_WF), .e_mac(`REF_EMAC), .e_att(`REF_EATT),
+              .e_wcell(`REF_EWC), .mac_rate(`REF_RATE))
+    u_ref (.run(run), .done(r_done), .rq(r_rq), .fw(r_fw), .na(r_na), .ack(r_ack), .tbm(r_tbm),
+           .tm(r_tm), .en(en), .vdd(vrc), .vss(vss));
+  hbm_mem #(.w_bits(`LLM_LIN * `REF_WB), .bw(`REF_BW), .e_rd(`E_HBM), .e_wr(`E_HBM))
+    m_ref (.rq(r_rq), .fw(r_fw), .na(r_na), .ack(r_ack), .tbm(r_tbm), .rdm(r_rdm), .wrm(r_wrm),
+           .en(en), .vdd(vrm), .vss(vss));
+  llm_accel #(.wbits(`DUT_WB), .w_frac(`DUT_WF), .e_mac(`DUT_EMAC), .e_att(`DUT_EATT),
+              .e_wcell(`DUT_EWC), .mac_rate(`REF_RATE))
+    u_dut (.run(run), .done(d_done), .rq(d_rq), .fw(d_fw), .na(d_na), .ack(d_ack), .tbm(d_tbm),
+           .tm(d_tm), .en(en), .vdd(vdc), .vss(vss));
+  hbm_mem #(.w_bits(`LLM_LIN * `DUT_WB), .bw(`REF_BW), .e_rd(`E_HBM), .e_wr(`E_HBM))
+    m_dut (.rq(d_rq), .fw(d_fw), .na(d_na), .ack(d_ack), .tbm(d_tbm), .rdm(d_rdm), .wrm(d_wrm),
+           .en(en), .vdd(vdm), .vss(vss));
+
+  analog begin
+    @(initial_step) begin
+      qen = 0;  qrun = 0;
+    end
+
+    // four supplies behind zero-volt probes; each one's energy on its own node, in joules
+    V(vdd, vrc) <+ 0;
+    V(vdd, vrm) <+ 0;
+    V(vdd, vdc) <+ 0;
+    V(vdd, vdm) <+ 0;
+    V(erc, vss) <+ idt(V(vdd, vss) * I(vdd, vrc), 0);
+    V(erm, vss) <+ idt(V(vdd, vss) * I(vdd, vrm), 0);
+    V(edc, vss) <+ idt(V(vdd, vss) * I(vdd, vdc), 0);
+    V(edm, vss) <+ idt(V(vdd, vss) * I(vdd, vdm), 0);
+
+    // stimulus
+    @(timer(t_en))
+      qen = 1;
+    @(timer(t_run))
+      qrun = 1;
+    I(en, vss)  <+ (V(en, vss)  - V(vdd, vss) * transition(qen, 0, tr)) / rdrv;
+    I(run, vss) <+ (V(run, vss) - V(vdd, vss) * transition(qrun, 0, tr)) / rdrv;
+
+    @(final_step) begin
+      // the testbench's own count of the schedule, step by step
+      ws_r = `LLM_LIN * `REF_WB;
+      ws_d = `LLM_LIN * `DUT_WB;
+      fw_d = floor(`DUT_WF * `FW_FS + 0.5) / (1.0 * `FW_FS);
+      rd_r = 0;  wr_r = 0;  rd_d = 0;  wr_d = 0;  tx_r = 0;  tx_d = 0;  nmac = 0;  natt = 0;
+      for (k = 0; k <= `LLM_NOUT; k = k + 1) begin
+        ntok = (k == 0) ? `LLM_NIN : 1;
+        st   = `LLM_NIN + k;                               // tokens per sequence in the cache after this step
+        kvr  = `LLM_B * st * `LLM_KVT;
+        kvw  = `LLM_B * ntok * `LLM_KVT;
+        mac  = `LLM_B * ntok * `LLM_LIN;
+        if (k == 0)
+          att = `LLM_B * (`LLM_L * 1.0 * `LLM_D) * `LLM_NIN * (`LLM_NIN + 1.0);
+        else
+          att = `LLM_B * 2.0 * `LLM_L * `LLM_D * st;
+        rd_r = rd_r + ws_r + kvr;
+        rd_d = rd_d + fw_d * ws_d + kvr;
+        wr_r = wr_r + kvw;
+        wr_d = wr_d + kvw;
+        tx_r = tx_r + max((ws_r + kvr + kvw) / `REF_BW, (mac + att) / `REF_RATE);
+        tx_d = tx_d + max((fw_d * ws_d + kvr + kvw) / `REF_BW, (mac + att) / `REF_RATE);
+        nmac = nmac + mac;
+        natt = natt + att;
+      end
+      em_r = `E_HBM * (rd_r + wr_r);
+      em_d = `E_HBM * (rd_d + wr_d);
+      ec_r = `REF_EMAC * nmac + `REF_EATT * natt + `REF_EWC * (`LLM_NOUT + 1) * ws_r;
+      ec_d = `DUT_EMAC * nmac + `DUT_EATT * natt + `DUT_EWC * (`LLM_NOUT + 1) * fw_d * ws_d;
+
+      // what the meters and supplies measured
+      g_rd_r = V(r_rdm, vss) * 1e15;
+      g_wr_r = V(r_wrm, vss) * 1e15;
+      g_rd_d = V(d_rdm, vss) * 1e15;
+      g_wr_d = V(d_wrm, vss) * 1e15;
+      `CHECK("reference finished the batch", V(r_done, vss) / V(vdd, vss), 1, 0.01);
+      `CHECK("design finished the batch", V(d_done, vss) / V(vdd, vss), 1, 0.01);
+      `CHECK("reference bits read", g_rd_r, rd_r, rtol * rd_r);
+      `CHECK("reference bits written", g_wr_r, wr_r, rtol * wr_r);
+      `CHECK("design bits read", g_rd_d, rd_d, rtol * rd_d);
+      `CHECK("design bits written", g_wr_d, wr_d, rtol * wr_d);
+      `CHECK("reference memory energy, J", V(erm, vss), em_r, rtol * em_r);
+      `CHECK("design memory energy, J", V(edm, vss), em_d, rtol * em_d);
+      `CHECK("reference compute energy, J", V(erc, vss), ec_r, rtol * ec_r);
+      `CHECK("design compute energy, J", V(edc, vss), ec_d, rtol * ec_d);
+      `CHECK("reference batch time, s", V(r_tm, vss), tx_r, rtol * tx_r);
+      `CHECK("design batch time, s", V(d_tm, vss), tx_d, rtol * tx_d);
+
+      ntok_out = `LLM_B * `LLM_NOUT;                      // output tokens: what a chat user is charged for
+      e_r = (V(erm, vss) + V(erc, vss)) / ntok_out;
+      e_d = (V(edm, vss) + V(edc, vss)) / ntok_out;
+      `CHECKGE("energy per token, reference / design", e_r / max(e_d, 1e-30), gain_min);
+      $strobe("llm ref=%s dut=%s batch=%d mem_mj_ref=%g cmp_mj_ref=%g mj_ref=%g tok_s_ref=%g mem_mj_dut=%g cmp_mj_dut=%g mj_dut=%g tok_s_dut=%g energy_gain=%g mem_gain=%g tok_gain=%g gbit_tok_ref=%g gbit_tok_dut=%g",
+              `REF_NAME, `DUT_NAME, `LLM_B,
+              1e3 * V(erm, vss) / ntok_out, 1e3 * V(erc, vss) / ntok_out, 1e3 * e_r, ntok_out / V(r_tm, vss),
+              1e3 * V(edm, vss) / ntok_out, 1e3 * V(edc, vss) / ntok_out, 1e3 * e_d, ntok_out / V(d_tm, vss),
+              e_r / max(e_d, 1e-30), V(erm, vss) / max(V(edm, vss), 1e-30), V(r_tm, vss) / V(d_tm, vss),
+              1e-9 * (g_rd_r + g_wr_r) / ntok_out, 1e-9 * (g_rd_d + g_wr_d) / ntok_out);
+    end
+  end
+endmodule

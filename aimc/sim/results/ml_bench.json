@@ -1,0 +1,1231 @@
+{
+ "model": {
+  "layers": 80,
+  "d": 8192,
+  "d_ff": 28672,
+  "d_kv": 1024,
+  "vocab": 32000
+ },
+ "lin_mac": 68713185280,
+ "assume": {
+  "e_hbm_pj_bit": 3.0,
+  "e_wr_fj_bit": 1.5,
+  "bw_tb_s": 8.0,
+  "kv_bits": 8,
+  "e_attn_fj": 41.072,
+  "chip_overhead": 1.5,
+  "system_overhead": 1.5,
+  "t_row_write_ns": 2.0,
+  "t_vec_ns": 1.0,
+  "array_rows": 4096,
+  "array_cols": 4096
+ },
+ "mixes": [
+  {
+   "key": "chat",
+   "name": "Chat, 512 in / 294 out, output tokens counted",
+   "n_in": 512,
+   "n_out": 294,
+   "count": "out",
+   "note": "294 output tokens is the MLPerf Llama 2 70B mean; the 512-token prompt is assumed",
+   "seq": {
+    "n": 806,
+    "counted": 294,
+    "mac_lin": 55382827335680,
+    "mac_attn": 426273669120,
+    "kv_bits": 256252313600,
+    "passes": 295
+   },
+   "rows": [
+    {
+     "design": "dig8",
+     "name": "Digital ASIC, 8-bit weights (INT8 x 8 b tree)",
+     "B": 1,
+     "energy": {
+      "array": 7.737018654187243,
+      "weights": 1654.725686334694,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 1665.13707523697,
+      "system": 3746.5584192831825
+     },
+     "thr": {
+      "tok_s_mem": 115.84825165437482,
+      "t_batch": 2.5378026496,
+      "kv_share": 0.0015777201590640186,
+      "array_mm2": 0.26981339076004696
+     }
+    },
+    {
+     "design": "dig8",
+     "name": "Digital ASIC, 8-bit weights (INT8 x 8 b tree)",
+     "B": 64,
+     "energy": {
+      "array": 7.737018654187243,
+      "weights": 25.855088848979594,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 36.2664777512556,
+      "system": 81.59957494032511
+     },
+     "thr": {
+      "tok_s_mem": 6743.962694490378,
+      "t_batch": 2.7900510208,
+      "kv_share": 0.0918450278111846,
+      "array_mm2": 15.706852850817253
+     }
+    },
+    {
+     "design": "dig8",
+     "name": "Digital ASIC, 8-bit weights (INT8 x 8 b tree)",
+     "B": 256,
+     "energy": {
+      "array": 7.737018654187243,
+      "weights": 6.463772212244899,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 16.875161114520907,
+      "system": 37.96911250767204
+     },
+     "thr": {
+      "tok_s_mem": 21148.65449670461,
+      "t_batch": 3.5588079616,
+      "kv_share": 0.28802038925954504,
+      "array_mm2": 49.25572978686468
+     }
+    },
+    {
+     "design": "dig8",
+     "name": "Digital ASIC, 8-bit weights (INT8 x 8 b tree)",
+     "B": 1024,
+     "energy": {
+      "array": 7.737018654187243,
+      "weights": 1.6159430530612247,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 12.027331955337232,
+      "system": 27.06149689950877
+     },
+     "thr": {
+      "tok_s_mem": 45381.889526526735,
+      "t_batch": 6.6338357248,
+      "kv_share": 0.6180492233584228,
+      "array_mm2": 105.69552252528656
+     }
+    },
+    {
+     "design": "dig4",
+     "name": "Digital ASIC, 4-bit weights (INT4 x 8 b tree)",
+     "B": 1,
+     "energy": {
+      "array": 4.118824636493797,
+      "weights": 827.362843167347,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 834.1560380519296,
+      "system": 1876.8510856168418
+     },
+     "thr": {
+      "tok_s_mem": 231.3315268953398,
+      "t_batch": 1.270903296,
+      "kv_share": 0.0031504697584795625,
+      "array_mm2": 0.2868193835563675
+     }
+    },
+    {
+     "design": "dig4",
+     "name": "Digital ASIC, 4-bit weights (INT4 x 8 b tree)",
+     "B": 64,
+     "energy": {
+      "array": 4.118824636493797,
+      "weights": 12.927544424489797,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 19.720739309072357,
+      "system": 44.37166344541281
+     },
+     "thr": {
+      "tok_s_mem": 12353.333161227032,
+      "t_batch": 1.5231516672,
+      "kv_share": 0.16823821233184677,
+      "array_mm2": 15.31643978545385
+     }
+    },
+    {
+     "design": "dig4",
+     "name": "Digital ASIC, 4-bit weights (INT4 x 8 b tree)",
+     "B": 256,
+     "energy": {
+      "array": 4.118824636493797,
+      "weights": 3.2318861061224493,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 10.02508099070501,
+      "system": 22.556432229086273
+     },
+     "thr": {
+      "tok_s_mem": 32839.00576894207,
+      "t_batch": 2.291908608,
+      "kv_share": 0.44722954956500605,
+      "array_mm2": 40.71586574325121
+     }
+    },
+    {
+     "design": "dig4",
+     "name": "Digital ASIC, 4-bit weights (INT4 x 8 b tree)",
+     "B": 1024,
+     "energy": {
+      "array": 4.118824636493797,
+      "weights": 0.8079715265306123,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 7.601166411113174,
+      "system": 17.10262442500464
+     },
+     "thr": {
+      "tok_s_mem": 56094.57224339824,
+      "t_batch": 5.3669363712,
+      "kv_share": 0.7639436605959365,
+      "array_mm2": 69.54958041230877
+     }
+    },
+    {
+     "design": "c01s",
+     "name": "Analog c01, weights streamed from HBM",
+     "B": 1,
+     "energy": {
+      "array": 0.19312305740698094,
+      "weights": 827.7765245889306,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 830.6440178944263,
+      "system": 1868.9490402624592
+     },
+     "thr": {
+      "tok_s_mem": 231.3315268953398,
+      "t_batch": 1.270903296,
+      "kv_share": 0.0031504697584795625,
+      "arrays": 7.790484378246511,
+      "duty": 0.0003334097224922501,
+      "array_mm2": 131.18926397467018
+     },
+     "energy_pess": {
+      "array": 0.38845365735763526,
+      "weights": 827.7765245889306,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 830.839348494377,
+      "system": 1869.388534112348
+     }
+    },
+    {
+     "design": "c01s",
+     "name": "Analog c01, weights streamed from HBM",
+     "B": 64,
+     "energy": {
+      "array": 0.19312305740698094,
+      "weights": 12.93400819670204,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 15.801501502197786,
+      "system": 35.553378379945016
+     },
+     "thr": {
+      "tok_s_mem": 12353.333161227032,
+      "t_batch": 1.5231516672,
+      "kv_share": 0.16823821233184677,
+      "arrays": 6.6368439451490495,
+      "duty": 0.02089923767048696,
+      "array_mm2": 111.76232824624753
+     },
+     "energy_pess": {
+      "array": 0.38845365735763526,
+      "weights": 12.93400819670204,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 15.996832102148439,
+      "system": 35.992872229833985
+     }
+    },
+    {
+     "design": "c01s",
+     "name": "Analog c01, weights streamed from HBM",
+     "B": 256,
+     "energy": {
+      "array": 0.19312305740698094,
+      "weights": 3.23350204917551,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 6.100995354671255,
+      "system": 13.727239548010324
+     },
+     "thr": {
+      "tok_s_mem": 32839.00576894207,
+      "t_batch": 2.291908608,
+      "kv_share": 0.44722954956500605,
+      "arrays": 4.687240164159287,
+      "duty": 0.07866484481748974,
+      "array_mm2": 78.93162444758985
+     },
+     "energy_pess": {
+      "array": 0.38845365735763526,
+      "weights": 3.23350204917551,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 6.296325954621909,
+      "system": 14.166733397899295
+     }
+    },
+    {
+     "design": "c01s",
+     "name": "Analog c01, weights streamed from HBM",
+     "B": 1024,
+     "energy": {
+      "array": 0.19312305740698094,
+      "weights": 0.8083755122938775,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 3.6758688177896226,
+      "system": 8.270704840026651
+     },
+     "thr": {
+      "tok_s_mem": 56094.57224339824,
+      "t_batch": 5.3669363712,
+      "kv_share": 0.7639436605959365,
+      "arrays": 2.4740279745539757,
+      "duty": 0.2545799115603285,
+      "array_mm2": 41.66183940253709
+     },
+     "energy_pess": {
+      "array": 0.38845365735763526,
+      "weights": 0.8083755122938775,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 3.871199417740277,
+      "system": 8.710198689915623
+     }
+    },
+    {
+     "design": "c04",
+     "name": "Analog c04, base resident, low-rank border streamed",
+     "B": 1,
+     "energy": {
+      "array": 0.2119785731680806,
+      "weights": 25.86801639340408,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 28.754365214660925,
+      "system": 64.69732173298709
+     },
+     "thr": {
+      "tok_s_mem": 6743.962694490378,
+      "t_batch": 0.0435945472,
+      "kv_share": 0.0918450278111846,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.4239571463361612,
+      "weights": 25.86801639340408,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 28.966343787829004,
+      "system": 65.17427352261527
+     }
+    },
+    {
+     "design": "c04",
+     "name": "Analog c04, base resident, low-rank border streamed",
+     "B": 64,
+     "energy": {
+      "array": 0.2119785731680806,
+      "weights": 0.40418775614693875,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 3.2905365774037834,
+      "system": 7.403707299158513
+     },
+     "thr": {
+      "tok_s_mem": 63601.31958460291,
+      "t_batch": 0.2958429184,
+      "kv_share": 0.8661769393902788,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.4239571463361612,
+      "weights": 0.40418775614693875,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 3.502515150571864,
+      "system": 7.880659088786695
+     }
+    },
+    {
+     "design": "c04",
+     "name": "Analog c04, base resident, low-rank border streamed",
+     "B": 256,
+     "energy": {
+      "array": 0.2119785731680806,
+      "weights": 0.10104693903673469,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 2.9873957602935794,
+      "system": 6.721640460660553
+     },
+     "thr": {
+      "tok_s_mem": 70696.98473993561,
+      "t_batch": 1.0645998592,
+      "kv_share": 0.9628117508584393,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.4239571463361612,
+      "weights": 0.10104693903673469,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 3.19937433346166,
+      "system": 7.198592250288735
+     }
+    },
+    {
+     "design": "c04",
+     "name": "Analog c04, base resident, low-rank border streamed",
+     "B": 1024,
+     "energy": {
+      "array": 0.2119785731680806,
+      "weights": 0.025261734759183672,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 2.9116105560160284,
+      "system": 6.551123751036063
+     },
+     "thr": {
+      "tok_s_mem": 72725.38195729283,
+      "t_batch": 4.1396276224,
+      "kv_share": 0.9904361917517,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.4239571463361612,
+      "weights": 0.025261734759183672,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 3.123589129184109,
+      "system": 7.028075540664245
+     }
+    },
+    {
+     "design": "c01r",
+     "name": "Analog c01, all weights resident",
+     "B": 1,
+     "energy": {
+      "array": 0.19312305740698094,
+      "weights": 0.0,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 2.867493305495745,
+      "system": 6.451859937365427
+     },
+     "thr": {
+      "tok_s_mem": 73427.62972813995,
+      "t_batch": 0.0040039424,
+      "kv_share": 1.0,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.38845365735763526,
+      "weights": 0.0,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 3.0628239054463995,
+      "system": 6.891353787254398
+     }
+    },
+    {
+     "design": "c01r",
+     "name": "Analog c01, all weights resident",
+     "B": 64,
+     "energy": {
+      "array": 0.19312305740698094,
+      "weights": 0.0,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 2.867493305495745,
+      "system": 6.451859937365427
+     },
+     "thr": {
+      "tok_s_mem": 73427.62972813995,
+      "t_batch": 0.2562523136,
+      "kv_share": 1.0,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.38845365735763526,
+      "weights": 0.0,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 3.0628239054463995,
+      "system": 6.891353787254398
+     }
+    },
+    {
+     "design": "c01r",
+     "name": "Analog c01, all weights resident",
+     "B": 256,
+     "energy": {
+      "array": 0.19312305740698094,
+      "weights": 0.0,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 2.867493305495745,
+      "system": 6.451859937365427
+     },
+     "thr": {
+      "tok_s_mem": 73427.62972813995,
+      "t_batch": 1.0250092544,
+      "kv_share": 1.0,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.38845365735763526,
+      "weights": 0.0,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 3.0628239054463995,
+      "system": 6.891353787254398
+     }
+    },
+    {
+     "design": "c01r",
+     "name": "Analog c01, all weights resident",
+     "B": 1024,
+     "energy": {
+      "array": 0.19312305740698094,
+      "weights": 0.0,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 2.867493305495745,
+      "system": 6.451859937365427
+     },
+     "thr": {
+      "tok_s_mem": 73427.62972813995,
+      "t_batch": 4.1000370176,
+      "kv_share": 1.0,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.38845365735763526,
+      "weights": 0.0,
+      "attention": 0.059550721558151845,
+      "kv": 2.6148195265306122,
+      "sum": 3.0628239054463995,
+      "system": 6.891353787254398
+     }
+    }
+   ]
+  },
+  {
+   "key": "prefill",
+   "name": "Prefill-heavy, 2048 in / 128 out, all tokens counted",
+   "n_in": 2048,
+   "n_out": 128,
+   "count": "all",
+   "note": "the mix of Etched's Sohu claim",
+   "seq": {
+    "n": 2176,
+    "counted": 2176,
+    "mac_lin": 149519891169280,
+    "mac_attn": 3104539934720,
+    "kv_bits": 360122941440,
+    "passes": 129
+   },
+   "rows": [
+    {
+     "design": "dig8",
+     "name": "Digital ASIC, 8-bit weights (INT8 x 8 b tree)",
+     "B": 1,
+     "energy": {
+      "array": 2.8221879458201604,
+      "weights": 97.76471582117648,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 101.14199498414683,
+      "system": 227.56948871433036
+     },
+     "thr": {
+      "tok_s_mem": 1953.9755540647104,
+      "t_batch": 1.1136270336,
+      "kv_share": 0.0050527876840507045,
+      "array_mm2": 1.659989841995393
+     }
+    },
+    {
+     "design": "dig8",
+     "name": "Digital ASIC, 8-bit weights (INT8 x 8 b tree)",
+     "B": 64,
+     "energy": {
+      "array": 2.8221879458201604,
+      "weights": 1.5275736847058825,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 4.904852847676236,
+      "system": 11.035918907271531
+     },
+     "thr": {
+      "tok_s_mem": 94858.53356295793,
+      "t_batch": 1.46812305408,
+      "kv_share": 0.2452947935387277,
+      "array_mm2": 80.58657735688048
+     }
+    },
+    {
+     "design": "dig8",
+     "name": "Digital ASIC, 8-bit weights (INT8 x 8 b tree)",
+     "B": 256,
+     "energy": {
+      "array": 2.8221879458201604,
+      "weights": 0.3818934211764706,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 3.7591725841468238,
+      "system": 8.458138314330352
+     },
+     "thr": {
+      "tok_s_mem": 218582.60751049838,
+      "t_batch": 2.5484918784,
+      "kv_share": 0.5652330219174067,
+      "array_mm2": 185.6957254912907
+     }
+    },
+    {
+     "design": "dig8",
+     "name": "Digital ASIC, 8-bit weights (INT8 x 8 b tree)",
+     "B": 1024,
+     "energy": {
+      "array": 2.8221879458201604,
+      "weights": 0.09547335529411766,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 3.472752518264471,
+      "system": 7.81369316609506
+     },
+     "thr": {
+      "tok_s_mem": 324342.74327947525,
+      "t_batch": 6.86996717568,
+      "kv_share": 0.8387182814260931,
+      "array_mm2": 275.5437027084822
+     }
+    },
+    {
+     "design": "dig4",
+     "name": "Digital ASIC, 4-bit weights (INT4 x 8 b tree)",
+     "B": 1,
+     "energy": {
+      "array": 1.5024000535101445,
+      "weights": 48.88235791058824,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 50.939849181248576,
+      "system": 114.6146606578093
+     },
+     "thr": {
+      "tok_s_mem": 3888.3043318894092,
+      "t_batch": 0.55962697728,
+      "kv_share": 0.010054770746308507,
+      "array_mm2": 1.758515543737018
+     }
+    },
+    {
+     "design": "dig4",
+     "name": "Digital ASIC, 4-bit weights (INT4 x 8 b tree)",
+     "B": 64,
+     "energy": {
+      "array": 1.5024000535101445,
+      "weights": 0.7637868423529413,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 2.8212781130132787,
+      "system": 6.347875754279878
+     },
+     "thr": {
+      "tok_s_mem": 152347.1133985881,
+      "t_batch": 0.91412299776,
+      "kv_share": 0.39395457976930703,
+      "array_mm2": 68.90015391997431
+     }
+    },
+    {
+     "design": "dig4",
+     "name": "Digital ASIC, 4-bit weights (INT4 x 8 b tree)",
+     "B": 256,
+     "energy": {
+      "array": 1.5024000535101445,
+      "weights": 0.1909467105882353,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 2.2484379812485726,
+      "system": 5.058985457809288
+     },
+     "thr": {
+      "tok_s_mem": 279297.20936085953,
+      "t_batch": 1.99449182208,
+      "kv_share": 0.7222349822711989,
+      "array_mm2": 126.3143113452707
+     }
+    },
+    {
+     "design": "dig4",
+     "name": "Digital ASIC, 4-bit weights (INT4 x 8 b tree)",
+     "B": 1024,
+     "energy": {
+      "array": 1.5024000535101445,
+      "weights": 0.04773667764705883,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 2.1052279483073963,
+      "system": 4.736762883691641
+     },
+     "thr": {
+      "tok_s_mem": 352792.2102649874,
+      "t_batch": 6.31596711936,
+      "kv_share": 0.9122857915738901,
+      "array_mm2": 159.55299084288956
+     }
+    },
+    {
+     "design": "c01s",
+     "name": "Analog c01, weights streamed from HBM",
+     "B": 1,
+     "energy": {
+      "array": 0.07044439066706253,
+      "weights": 48.90679908954354,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 49.532334697360795,
+      "system": 111.44775306906179
+     },
+     "thr": {
+      "tok_s_mem": 3888.3043318894092,
+      "t_batch": 0.55962697728,
+      "kv_share": 0.010054770746308507,
+      "arrays": 7.74987213997376,
+      "duty": 0.0020548773117369757,
+      "array_mm2": 130.50536687807332
+     },
+     "energy_pess": {
+      "array": 0.141694013974125,
+      "weights": 48.90679908954354,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 49.603584320667856,
+      "system": 111.60806472150267
+     }
+    },
+    {
+     "design": "c01s",
+     "name": "Analog c01, weights streamed from HBM",
+     "B": 64,
+     "energy": {
+      "array": 0.07044439066706253,
+      "weights": 0.7641687357741178,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 1.3897043435913732,
+      "system": 3.1268347730805894
+     },
+     "thr": {
+      "tok_s_mem": 152347.1133985881,
+      "t_batch": 0.91412299776,
+      "kv_share": 0.39395457976930703,
+      "arrays": 5.358686491865382,
+      "duty": 0.11643835616438356,
+      "array_mm2": 90.23856574333563
+     },
+     "energy_pess": {
+      "array": 0.141694013974125,
+      "weights": 0.7641687357741178,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 1.4609539668984357,
+      "system": 3.28714642552148
+     }
+    },
+    {
+     "design": "c01s",
+     "name": "Analog c01, weights streamed from HBM",
+     "B": 256,
+     "energy": {
+      "array": 0.07044439066706253,
+      "weights": 0.19104218394352945,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.8165777917607848,
+      "system": 1.837300031461766
+     },
+     "thr": {
+      "tok_s_mem": 279297.20936085953,
+      "t_batch": 1.99449182208,
+      "kv_share": 0.7222349822711989,
+      "arrays": 3.3139358340948286,
+      "duty": 0.34517766497461927,
+      "array_mm2": 55.80561898669001
+     },
+     "energy_pess": {
+      "array": 0.141694013974125,
+      "weights": 0.19104218394352945,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.8878274150678473,
+      "system": 1.9976116839026565
+     }
+    },
+    {
+     "design": "c01s",
+     "name": "Analog c01, weights streamed from HBM",
+     "B": 1024,
+     "energy": {
+      "array": 0.07044439066706253,
+      "weights": 0.04776054598588236,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.6732961538031378,
+      "system": 1.5149163460570598
+     },
+     "thr": {
+      "tok_s_mem": 352792.2102649874,
+      "t_batch": 6.31596711936,
+      "kv_share": 0.9122857915738901,
+      "arrays": 2.1301718494955226,
+      "duty": 0.6783042394014962,
+      "array_mm2": 35.87141229051276
+     },
+     "energy_pess": {
+      "array": 0.141694013974125,
+      "weights": 0.04776054598588236,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.7445457771102003,
+      "system": 1.6752279984979508
+     }
+    },
+    {
+     "design": "c04",
+     "name": "Analog c04, base resident, low-rank border streamed",
+     "B": 1,
+     "energy": {
+      "array": 0.07732220907123537,
+      "weights": 1.5283374715482356,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 2.1607508977696637,
+      "system": 4.861689519981743
+     },
+     "thr": {
+      "tok_s_mem": 94858.53356295793,
+      "t_batch": 0.02293942272,
+      "kv_share": 0.2452947935387277,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.15464441814247074,
+      "weights": 1.5283374715482356,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 2.238073106840899,
+      "system": 5.035664490392024
+     }
+    },
+    {
+     "design": "c04",
+     "name": "Analog c04, base resident, low-rank border streamed",
+     "B": 64,
+     "energy": {
+      "array": 0.07732220907123537,
+      "weights": 0.02388027299294118,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.6562936992143694,
+      "system": 1.4766608232323313
+     },
+     "thr": {
+      "tok_s_mem": 368974.35709609586,
+      "t_batch": 0.3774354432,
+      "kv_share": 0.9541312241022731,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.15464441814247074,
+      "weights": 0.02388027299294118,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.7336159082856049,
+      "system": 1.650635793642611
+     }
+    },
+    {
+     "design": "c04",
+     "name": "Analog c04, base resident, low-rank border streamed",
+     "B": 256,
+     "energy": {
+      "array": 0.07732220907123537,
+      "weights": 0.005970068248235295,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.6383834944696636,
+      "system": 1.436362862556743
+     },
+     "thr": {
+      "tok_s_mem": 382119.8856466906,
+      "t_batch": 1.45780426752,
+      "kv_share": 0.988124261846584,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.15464441814247074,
+      "weights": 0.005970068248235295,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.7157057035408989,
+      "system": 1.6103378329670224
+     }
+    },
+    {
+     "design": "c04",
+     "name": "Analog c04, base resident, low-rank border streamed",
+     "B": 1024,
+     "energy": {
+      "array": 0.07732220907123537,
+      "weights": 0.0014925170620588239,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.633905943283487,
+      "system": 1.426288372387846
+     },
+     "thr": {
+      "tok_s_mem": 385553.9388631584,
+      "t_batch": 5.7792795648,
+      "kv_share": 0.9970043840991106,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.15464441814247074,
+      "weights": 0.0014925170620588239,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.7112281523547225,
+      "system": 1.6002633427981257
+     }
+    },
+    {
+     "design": "c01r",
+     "name": "Analog c01, all weights resident",
+     "B": 1,
+     "energy": {
+      "array": 0.07044439066706253,
+      "weights": 0.0,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.6255356078172554,
+      "system": 1.4074551175888246
+     },
+     "thr": {
+      "tok_s_mem": 386712.38061961334,
+      "t_batch": 0.00562692096,
+      "kv_share": 1.0,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.141694013974125,
+      "weights": 0.0,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.6967852311243179,
+      "system": 1.567766770029715
+     }
+    },
+    {
+     "design": "c01r",
+     "name": "Analog c01, all weights resident",
+     "B": 64,
+     "energy": {
+      "array": 0.07044439066706253,
+      "weights": 0.0,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.6255356078172554,
+      "system": 1.4074551175888246
+     },
+     "thr": {
+      "tok_s_mem": 386712.38061961334,
+      "t_batch": 0.36012294144,
+      "kv_share": 1.0,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.141694013974125,
+      "weights": 0.0,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.6967852311243179,
+      "system": 1.567766770029715
+     }
+    },
+    {
+     "design": "c01r",
+     "name": "Analog c01, all weights resident",
+     "B": 256,
+     "energy": {
+      "array": 0.07044439066706253,
+      "weights": 0.0,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.6255356078172554,
+      "system": 1.4074551175888246
+     },
+     "thr": {
+      "tok_s_mem": 386712.38061961334,
+      "t_batch": 1.44049176576,
+      "kv_share": 1.0,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.141694013974125,
+      "weights": 0.0,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.6967852311243179,
+      "system": 1.567766770029715
+     }
+    },
+    {
+     "design": "c01r",
+     "name": "Analog c01, all weights resident",
+     "B": 1024,
+     "energy": {
+      "array": 0.07044439066706253,
+      "weights": 0.0,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.6255356078172554,
+      "system": 1.4074551175888246
+     },
+     "thr": {
+      "tok_s_mem": 386712.38061961334,
+      "t_batch": 5.76196706304,
+      "kv_share": 1.0,
+      "arrays": 4095.625,
+      "array_mm2": 35000.0
+     },
+     "energy_pess": {
+      "array": 0.141694013974125,
+      "weights": 0.0,
+      "attention": 0.05859819126784,
+      "kv": 0.4964930258823529,
+      "sum": 0.6967852311243179,
+      "system": 1.567766770029715
+     }
+    }
+   ]
+  }
+ ],
+ "refs": {
+  "systems": [
+   {
+    "name": "8x H100 server",
+    "tok_s": 24525,
+    "n": 8,
+    "kw": 10.2,
+    "bw": 3.35,
+    "wbits": 8,
+    "mix": "chat",
+    "kind": "measured",
+    "note": "MLPerf Inference v4.1, Llama 2 70B, offline; DGX H100 maximum power",
+    "per_acc": 3065.625,
+    "mac_per_token": 189826874165.9864,
+    "mj_token": 415.9021406727829,
+    "fj_mac": 2190.9550083467852,
+    "min_batch": 63.09413472848005,
+    "ptflops_used": 1.163876022230204
+   },
+   {
+    "name": "8x B200 server",
+    "tok_s": 90112,
+    "n": 8,
+    "kw": 14.3,
+    "bw": 8.0,
+    "wbits": 4,
+    "mix": "chat",
+    "kind": "measured",
+    "note": "MLPerf v4.1 per-GPU result x 8, FP4; DGX B200 maximum power",
+    "per_acc": 11264.0,
+    "mac_per_token": 189826874165.9864,
+    "mj_token": 158.69140625,
+    "fj_mac": 835.9796627701869,
+    "min_batch": 48.53862013248435,
+    "ptflops_used": 4.276419821211341
+   },
+   {
+    "name": "GB200 NVL72 rack",
+    "tok_s": 869203,
+    "n": 72,
+    "kw": 120.0,
+    "bw": 8.0,
+    "wbits": 4,
+    "mix": "chat",
+    "kind": "unverified",
+    "note": "NVIDIA, unverified MLPerf v4.1 run; rack power about 120 kW",
+    "per_acc": 12072.263888888889,
+    "mac_per_token": 189826874165.9864,
+    "mj_token": 138.05750785489695,
+    "fj_mac": 727.2811526895722,
+    "min_batch": 52.021575909258345,
+    "ptflops_used": 4.583280236269385
+   },
+   {
+    "name": "8x Sohu server (Etched)",
+    "tok_s": 500000,
+    "n": 8,
+    "kw": null,
+    "bw": 6.0,
+    "wbits": 8,
+    "mix": "prefill",
+    "kind": "claim",
+    "note": "vendor claim, Llama 3 70B FP8, 2048 in / 128 out; power not disclosed; 144 GB HBM3E per chip",
+    "per_acc": 62500.0,
+    "mac_per_token": 70139904000.0,
+    "min_batch": 42.432602352941174,
+    "ptflops_used": 8.767488
+   }
+  ],
+  "chips": [
+   {
+    "name": "H100, FP8 dense",
+    "tflops": 1979,
+    "w": 700,
+    "mm2": 814,
+    "fj_mac": 707.4279939363315,
+    "tops_w": 2.827142857142857,
+    "tops_mm2": 2.4312039312039313
+   },
+   {
+    "name": "B200, FP8 dense",
+    "tflops": 4500,
+    "w": 1000,
+    "mm2": 1600,
+    "fj_mac": 444.44444444444446,
+    "tops_w": 4.5,
+    "tops_mm2": 2.8125
+   },
+   {
+    "name": "B200, FP4 dense",
+    "tflops": 9000,
+    "w": 1000,
+    "mm2": 1600,
+    "fj_mac": 222.22222222222223,
+    "tops_w": 9.0,
+    "tops_mm2": 5.625
+   },
+   {
+    "name": "B300, FP4 dense",
+    "tflops": 14000,
+    "w": 1100,
+    "mm2": null,
+    "fj_mac": 157.14285714285714,
+    "tops_w": 12.727272727272727,
+    "tops_mm2": null
+   },
+   {
+    "name": "TPU v4, bf16",
+    "tflops": 275,
+    "w": 170,
+    "mm2": null,
+    "fj_mac": 1236.3636363636363,
+    "tops_w": 1.6176470588235294,
+    "tops_mm2": null
+   },
+   {
+    "name": "TPU v7 Ironwood, FP8",
+    "tflops": 4614,
+    "w": 1085,
+    "mm2": null,
+    "note": "power = 10 MW pod / 9,216 chips",
+    "fj_mac": 470.30775899436503,
+    "tops_w": 4.252534562211982,
+    "tops_mm2": null
+   }
+  ],
+  "macros": [
+   {
+    "name": "TSMC 3 nm digital CIM, INT8, measured (VLSI 2025)",
+    "fj": 16.051364365971107,
+    "tops_mm2": 90.2
+   },
+   {
+    "name": "TSMC 3 nm digital CIM, INT12, measured (ISSCC 2024)",
+    "fj": 61.53846153846153,
+    "tops_mm2": 55.0
+   }
+  ]
+ },
+ "designs": [
+  {
+   "key": "dig8",
+   "name": "Digital ASIC, 8-bit weights (INT8 x 8 b tree)",
+   "e": 41.072,
+   "wbits": 8,
+   "traffic": 1.0,
+   "analog": false
+  },
+  {
+   "key": "dig4",
+   "name": "Digital ASIC, 4-bit weights (INT4 x 8 b tree)",
+   "e": 21.864800000000002,
+   "wbits": 4,
+   "traffic": 1.0,
+   "analog": false
+  },
+  {
+   "key": "c01s",
+   "name": "Analog c01, weights streamed from HBM",
+   "e": 1.0251946606755022,
+   "e_pess": 2.062108071351004,
+   "wbits": 4,
+   "traffic": 1.0,
+   "analog": true
+  },
+  {
+   "key": "c04",
+   "name": "Analog c04, base resident, low-rank border streamed",
+   "e": 1.1252892549829319,
+   "e_pess": 2.2505785099658637,
+   "wbits": 4,
+   "traffic": 0.03125,
+   "analog": true,
+   "resident": true
+  },
+  {
+   "key": "c01r",
+   "name": "Analog c01, all weights resident",
+   "e": 1.0251946606755022,
+   "e_pess": 2.062108071351004,
+   "wbits": 4,
+   "traffic": 0.0,
+   "analog": true,
+   "resident": true
+  }
+ ]
+}

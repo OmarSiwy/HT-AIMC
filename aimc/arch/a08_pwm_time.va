@@ -1,0 +1,85 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view a08_pwm_time
+// Time-domain interfaces on a resistive crossbar: PWM row inputs (DTC), column
+// currents integrated on a differential capacitor, then a voltage-to-time
+// converter and a TDC. No voltage DAC, no SAR.
+// Lineage: TIMELY (ISCA 2020: DTC/TDC interfaces, analog local buffers), PWM-RRAM macros.
+//
+//   row i on for x[i] * t_pwm (+ static edge error d_i, + jitter per edge)
+//   Q[j]    = sum_q t_pwm * (I+ - I-)_q        (slice q: rows with x[i] > q)
+//   code[j] = round(Q[j] (1 + e_vtc[j]) (1 - leak) / (YLSB * q_unit)),  q_unit = (g_max / WMAX) v_rd t_pwm
+//   TDC:    2^nbit * t_tdc full range
+//   t_lat = XMAX t_pwm + 2^nbit t_tdc + t_rst,  t_iss = t_lat
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+`include "xbar_cells_decl.vh"
+
+  parameter real    v_rd      = 0.2             from (0:inf);   // V, row voltage while a pulse is on
+  parameter real    t_pwm     = 200p            from (0:inf);   // s per input LSB
+  parameter real    sigma_dt  = `NI(2p, 0)      from [0:inf);   // s, static pulse-width error per row driver
+  parameter real    sigma_jt  = `NI(1p, 0)      from [0:inf);   // s rms, edge jitter per pulse
+  parameter real    leak      = `NI(0.002, 0)   from [0:inf);   // integrator charge lost per conversion
+  parameter real    sigma_vtc = `NI(0.005, 0)   from [0:inf);   // VTC gain error per column
+  parameter integer nbit      = 8               from [1:12];    // TDC bits, LSB = YLSB y units
+  parameter real    t_tdc     = 20p             from (0:inf);   // s, TDC resolution
+  parameter real    t_rst     = 200p            from [0:inf);   // s, integrator reset
+  parameter real    sigma_os  = `NI(0.2, 0)     from [0:inf);   // TDC offset per column, LSB
+  parameter real    sigma_tdc = `NI(0.3, 0)     from [0:inf);   // TDC noise per conversion, LSB rms
+  parameter real    e_dtc     = 3f              from [0:inf);   // J per PWM row pulse
+  parameter real    e_tdc     = 200f            from [0:inf);   // J per VTC + TDC conversion
+  parameter real    p_int     = 50u             from [0:inf);   // W per active integrator (holds the bitline)
+
+  real dti[0:`NR-1], evtc[0:`NC-1], os_t[0:`NC-1], q_unit, acc[0:`NC-1], dq, u;
+  integer q;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+`include "xbar_cells_init.vh"
+    @(initial_step) begin
+      for (i = 0; i < `NR; i = i + 1)
+        dti[i] = sigma_dt * $rdist_normal(s, 0, 1);
+      for (j = 0; j < `NC; j = j + 1) begin
+        evtc[j] = sigma_vtc * $rdist_normal(s, 0, 1);
+        os_t[j] = sigma_os  * $rdist_normal(s, 0, 1);
+      end
+      q_unit = (g_max / `WMAX) * v_rd * t_pwm;
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      t_on = t_pwm;
+      e_op = 0;
+      for (j = 0; j < `NC; j = j + 1)
+        acc[j] = 0;
+      for (q = 0; q < `XMAX; q = q + 1) begin
+        for (i = 0; i < `NR; i = i + 1)
+          vr[i] = (xc[i] > q) ? v_rd : 0.0;
+`include "xbar_mvm.vh"
+        for (j = 0; j < `NC; j = j + 1)
+          acc[j] = acc[j] + t_pwm * (ip[j] - in_[j]);
+        e_op = e_op + e_cells;
+      end
+      // pulse-width error of each active row: its whole row current flows dq longer
+      for (i = 0; i < `NR; i = i + 1)
+        if (xc[i] > 0) begin
+          dq = dti[i] + sigma_jt * $rdist_normal(s, 0, 1);
+          for (j = 0; j < `NC; j = j + 1)
+            acc[j] = acc[j] + dq * (gp[i * `NC + j] - gn[i * `NC + j]) * v_rd;
+          e_op = e_op + e_dtc;
+        end
+      for (j = 0; j < `NC; j = j + 1) begin
+        u = acc[j] * (1 + evtc[j]) * (1 - leak) / (`YLSB * q_unit);
+        code[j] = floor(u + os_t[j] + sigma_tdc * $rdist_normal(s, 0, 1) + 0.5);
+      end
+      t_lat = `XMAX * t_pwm + pow(2.0, nbit) * t_tdc + t_rst;
+      t_iss = t_lat;
+      e_op  = e_op + `NC * (e_tdc + p_int * `XMAX * t_pwm);
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

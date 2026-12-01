@@ -1,0 +1,73 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view n02_pingpong  (proposed: ADC-amortizing ping-pong pipeline)
+// The a01 crossbar with ONE fast ADC per tile instead of one per column. Two
+// sample-and-hold banks per column: while the ADC walks through the NC held
+// samples of vector n, the array already reads vector n + 1 into the other bank.
+// Throughput is set by the slower of read and conversion, not their sum.
+// Prior art: ISAAC's overlapped crossbar read; pipelined SAR banks.
+//
+//   I[j] as a01 (xbar_mvm.vh), sampled at t_rd; column j waits j * t_conv in hold
+//   hold:   V *= (1 - droop * t_wait), plus kT/C per sample (sigma_sh, product units)
+//   code[j] = round(I[j] / i_unit / YLSB)
+//   t_lat = t_rd + NC t_conv,  t_iss = max(t_rd, NC t_conv)
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+`include "xbar_cells_decl.vh"
+
+  parameter real    v_rd      = 0.2             from (0:inf);   // V, row voltage at x = XMAX
+  parameter real    dac_inl   = `NI(0.005, 0)   from [0:inf);   // row DAC bow at mid-code
+  parameter real    t_dac     = 200p            from (0:inf);   // s, row DAC settling
+  parameter real    tau_bl    = 200p            from (0:inf);   // s, bitline + TIA time constant
+  parameter real    n_tau     = 6.5             from (0:inf);   // settling budget, in tau
+  parameter real    settle_on = `NI(1, 0)       from [0:1];     // 1: keep the exp(-n_tau) error
+  parameter real    sigma_tia = `NI(0.005, 0)   from [0:inf);   // TIA + S&H gain error per column
+  parameter real    droop     = `NI(1e5, 0)     from [0:inf);   // 1/s, relative hold droop
+  parameter real    sigma_sh  = `NI(0.1, 0)     from [0:inf);   // S&H kT/C noise, LSB rms
+  parameter integer nbit      = 8               from [1:12];    // ADC bits, LSB = YLSB y units
+  parameter real    t_conv    = 1n              from (0:inf);   // s per conversion (1 GS/s shared SAR)
+  parameter real    sigma_os  = `NI(0.2, 0)     from [0:inf);   // ADC offset, LSB (one ADC)
+  parameter real    sigma_adc = `NI(0.25, 0)    from [0:inf);   // ADC noise per conversion, LSB rms
+  parameter real    e_dac     = 5f              from [0:inf);   // J per row drive
+  parameter real    p_tia     = 50u             from [0:inf);   // W per TIA while reading
+  parameter real    e_sh      = 20f             from [0:inf);   // J per sample-and-hold
+  parameter real    e_conv_x  = 1.5             from [1:inf);   // energy factor of the fast shared ADC vs E_ADC
+
+  real tia_err[0:`NC-1], adc_os, i_unit, u, xf, t_rd;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+`include "xbar_cells_init.vh"
+    @(initial_step) begin
+      for (j = 0; j < `NC; j = j + 1)
+        tia_err[j] = sigma_tia * $rdist_normal(s, 0, 1);
+      adc_os = sigma_os * $rdist_normal(s, 0, 1);
+      i_unit = (g_max / `WMAX) * (v_rd / `XMAX);
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      for (i = 0; i < `NR; i = i + 1) begin
+        xf    = xc[i] / (1.0 * `XMAX);
+        vr[i] = v_rd * (xf + 4.0 * dac_inl * xf * (1 - xf));
+      end
+      t_rd = t_dac + n_tau * tau_bl;
+      t_on = t_rd;
+`include "xbar_mvm.vh"
+      for (j = 0; j < `NC; j = j + 1) begin
+        u = (ip[j] - in_[j]) / i_unit * (1 + tia_err[j]) * (1 - settle_on * exp(-n_tau))
+            * (1 - droop * j * t_conv) / `YLSB;
+        code[j] = floor(u + adc_os + sigma_sh * $rdist_normal(s, 0, 1)
+                        + sigma_adc * $rdist_normal(s, 0, 1) + 0.5);
+      end
+      t_lat = t_rd + `NC * t_conv;
+      t_iss = max(t_rd, `NC * t_conv);
+      e_op  = `NR * e_dac + e_cells + `NC * (p_tia * t_rd + e_sh + e_conv_x * `E_ADC(nbit, vdd_nom));
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

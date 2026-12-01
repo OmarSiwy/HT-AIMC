@@ -1,0 +1,43 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view a10_sa_ref
+// Digital weight-stationary systolic array, the baseline every analog view must
+// beat. NR x NC processing elements, each a 4b x 4b MAC with a partial-sum
+// register; activations flow right, partial sums flow down. Bit-exact.
+// Lineage: TPU-style MXU; HT-AIMC sa_top / sa_pe / sa_edge.
+//
+//   y[j] = sum_i x[i] w[i][j] exactly,  code[j] = round(y[j] / YLSB)
+//   t_lat = (NR + NC) t_clk   (skew in, accumulate down NR rows, deskew out)
+//   t_iss = t_clk             (one vector per clock once the pipe is full)
+//   e_op  = NR NC e_mac + (NR + NC) e_io
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+
+  parameter real t_clk = 1n   from (0:inf);    // s, PE clock period
+  parameter real e_mac = 25f  from [0:inf);    // J per PE per vector: MAC, psum and activation registers
+  parameter real e_io  = 10f  from [0:inf);    // J per skew / deskew register stage per vector
+
+  integer acc;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      for (j = 0; j < `NC; j = j + 1) begin
+        acc = 0;
+        for (i = 0; i < `NR; i = i + 1)
+          acc = acc + xc[i] * wq[i * `NC + j];
+        code[j] = floor(acc / `YLSB + 0.5);
+      end
+      t_lat = (`NR + `NC) * t_clk;
+      t_iss = t_clk;
+      e_op  = `NR * `NC * e_mac + (`NR + `NC) * e_io;
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

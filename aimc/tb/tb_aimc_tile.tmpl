@@ -1,0 +1,154 @@
+// tb_aimc_tile.va: one self-checking testbench for every aimc_tile view.
+// The view list (views.vh) is the only thing that changes between runs:
+//   vera --run -I lib -I arch -I tb -D ARCH_N08_CASP tb/tb_aimc_tile.va
+//   vera --run -I lib -I arch -I tb -D ARCH_N08_CASP -D AIMC_IDEAL tb/tb_aimc_tile.va
+//
+// Test plan
+//   power-up   vdd ramps, en rises at t_en, bias settles; the tile raises rdy
+//   handshake  each rdy edge launches the next vector: x set, start pulse after tsetup
+//   accuracy   every result code against the golden of the view's data format, tolerance tol (LSB)
+//   bias       the tile's bias pin sits at vb_nom within 10 %
+//   metrics    latency start -> done, issue interval start -> rdy, energy per
+//              vector from the probed tile supply, TOPS and TOPS/W
+// The fixed grid below is 50 ps; every time the testbench measures is quantised to it.
+//! time @GRID@
+//! wave V(vdd) = 0, 0.2, 0.4, 0.6, 0.8
+//! bias V(vss) = 0
+//! psweep vseed = 1, 2, 3
+//! solve
+//! print none
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+`include "tb_check.vh"
+`include "aimc_bias.va"
+`include "views.vh"
+
+`ifdef AIMC_IDEAL
+`define TB_TOL  0.5000001
+`define TB_RMS  0.5
+`else
+`define TB_TOL  1.5
+`define TB_RMS  1.0
+`endif
+
+module tb_aimc_tile(vdd, vss);
+  inout vdd, vss;
+  electrical vdd, vss;
+  electrical vddi, en, ib, start, rdy, done, eacc;
+  electrical [0:`NR-1] x;
+  electrical [0:`NC-1] y;
+
+  parameter integer vseed  = 1         from [0:1000];   // activation stream
+  parameter integer wseed  = 1         from [0:1000];   // weight image; must equal the tile's wseed
+  parameter integer nvec   = 3         from [1:`QD];    // vectors per run
+  parameter real    tol    = `TB_TOL   from (0:inf);    // LSB, pass window per result code
+  parameter real    rms    = `TB_RMS   from (0:inf);    // LSB, pass limit on the rms error
+  parameter real    t_en   = 1n        from (0:inf);    // s, enable rises
+  parameter real    tsetup = 150p      from (0:inf);    // s, x stable before start
+  parameter real    tpw    = 300p      from (0:inf);    // s, start pulse width
+  parameter real    rdrv   = 1k        from (0:inf);    // ohm, stimulus drivers
+  parameter real    tr     = 20p       from (0:inf);    // s, stimulus edges
+
+  real    isup, ev, vy[0:`NC-1], t_s[0:`QD-1], t_sa, t_sb;
+  real    e_first, e_last, lat_sum, iss_sum, err, err2, err_max, want, e_vec, t_iss_m, yg;
+  integer qen, qs, xq[0:`NR-1], k_iss, k_done, n_iss, n_chk, n_ok, cy, i, j;
+  genvar  g;
+
+  aimc_bias u_bias (.ib(ib), .en(en), .vdd(vdd), .vss(vss));
+  aimc_tile dut    (.x(x), .start(start), .rdy(rdy), .y(y), .done(done),
+                    .ibias(ib), .en(en), .vdd(vddi), .vss(vss));
+
+  analog begin
+    @(initial_step) begin
+      qen = 0;  qs = 0;  k_iss = 0;  k_done = 0;  n_iss = 0;  n_chk = 0;  n_ok = 0;
+      t_sa = 1.0;  t_sb = 1.0;                         // 1 s: never, inside the run
+      e_first = 0;  e_last = 0;  lat_sum = 0;  iss_sum = 0;  err2 = 0;  err_max = 0;
+      for (i = 0; i < `NR; i = i + 1)
+        xq[i] = 0;
+    end
+
+    // tile supply behind a zero-volt probe; its energy on an internal node
+    V(vdd, vddi) <+ 0;
+    isup = I(vdd, vddi);
+    V(eacc, vss) <+ idt(V(vdd, vss) * isup, 0);
+    ev = V(eacc, vss);
+    for (g = 0; g < `NC; g = g + 1)
+      vy[g] = V(y[g], vss);
+
+    // stimulus: enable, activations, start
+    @(timer(t_en))
+      qen = 1;
+    V(en, vss) <+ V(vdd, vss) * transition(qen, 0, 100p);
+    for (g = 0; g < `NR; g = g + 1)
+      I(x[g], vss) <+ (V(x[g], vss) - V(vdd, vss) * transition(xq[g] / (1.0 * `XMAX), 0, tr)) / rdrv;
+    I(start, vss) <+ (V(start, vss) - V(vdd, vss) * transition(qs, 0, tr)) / rdrv;
+
+    // handshake: every rising rdy closes the last issue interval and launches the next vector
+    @(cross(V(rdy, vss) - 0.5 * V(vdd, vss), +1)) begin
+      if (k_iss > 0) begin
+        iss_sum = iss_sum + $abstime - t_s[k_iss - 1];
+        n_iss   = n_iss + 1;
+      end
+      if (k_iss < nvec) begin
+        for (i = 0; i < `NR; i = i + 1)
+          xq[i] = `XCODE(i, k_iss, vseed);
+        t_sa = $abstime + tsetup;
+      end
+    end
+    @(timer(t_sa)) begin
+      qs   = 1;
+      t_sb = $abstime + tpw;
+      t_sa = 1.0;
+    end
+    @(timer(t_sb)) begin
+      qs   = 0;
+      t_sb = 1.0;
+    end
+    @(cross(V(start, vss) - 0.5 * V(vdd, vss), +1)) begin
+      if (k_iss < `QD)
+        t_s[k_iss] = $abstime;
+      if (k_iss == 0)
+        e_first = ev;
+      k_iss = k_iss + 1;
+    end
+
+    // checker: every done carries NC result codes, in start order
+    @(cross(V(done, vss) - 0.5 * V(vdd, vss), +1)) begin
+      if (k_done < k_iss) begin
+        lat_sum = lat_sum + $abstime - t_s[k_done];
+        for (j = 0; j < `NC; j = j + 1) begin
+          yg = 0;                                   // golden in the format's own values (aimc_defs.vh)
+          for (i = 0; i < `NR; i = i + 1)
+            yg = yg + `XV(i, k_done, vseed) * `WV(i, j, wseed);
+          want = yg / `YLSB;
+          want = min(max(want, `CMIN), `CMAX);
+          cy   = floor((vy[j] / max(V(vdd, vss), 1e-3) - 0.5) * 256 + 0.5);
+          err  = cy - want;
+          $strobe("mvm vseed=%0d vec=%0d col=%0d got=%0d want=%g ok=%0d",
+                  vseed, k_done, j, cy, want, (abs(err) <= tol));
+          n_chk   = n_chk + 1;
+          n_ok    = n_ok + (abs(err) <= tol);
+          err2    = err2 + err * err;
+          err_max = max(err_max, abs(err));
+        end
+        k_done = k_done + 1;
+        e_last = ev;
+      end
+    end
+
+    @(final_step) begin
+      `CHECK("results returned", k_done, nvec, 0);
+      `CHECK("bias pin voltage", V(ib, vss), 0.6, 0.06);
+      `CHECKLE("rms error, LSB", sqrt(err2 / max(n_chk, 1)), rms);
+      t_iss_m = iss_sum / max(n_iss, 1);
+      e_vec   = (e_last - e_first) / max(k_done, 1);
+      $strobe("metric arch=%s vseed=%0d ok=%0d/%0d lat_ns=%g iss_ns=%g e_vec_pJ=%g tops=%g tops_per_w=%g rms_lsb=%g max_lsb=%g",
+              `ARCH_NAME, vseed, n_ok, n_chk,
+              1e9 * lat_sum / max(k_done, 1), 1e9 * t_iss_m, 1e12 * e_vec,
+              2.0 * `NR * `NC / max(t_iss_m, 1e-15) / 1e12,
+              2.0 * `NR * `NC / max(e_vec, 1e-30) / 1e12,
+              sqrt(err2 / max(n_chk, 1)), err_max);
+    end
+  end
+endmodule

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analog IMC Architecture Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a tape-out review of 18 compute tiles, read by the architect who must pick one
+   IDEA the review binder: verdict and league table first, then the datasheet page of every tile
+   PICTURE the league table of projected throughput, bars on a log scale against the digital baseline
+   COLOUR deep board green ground, lime-white, white; coral only for scaling trouble
+   TYPE Inter Tight 700 for titles, Inter for text, JetBrains Mono for equations
+   LAYOUT finding and figures across the top, league table full width, then tables, budget, catalogue */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1411);--ink:light-dark(#10201b,#e3ece7);--mute:light-dark(#4b5d57,#9fb3ab);--rule:light-dark(#d6e0dc,#23332d);--surf:light-dark(#f2f7f4,#121e1a);--g:#00463c;--lime:#e6f5c8;--acc:light-dark(#00463c,#b9e58a);--coral:#ff6f59;--accf:light-dark(#d9f0b8,#29452a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);max-width:24ch}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+h3{font-size:21px}
+h4{margin:0 0 6px;font-size:15px}
+a{color:inherit}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+code{overflow-wrap:anywhere}
+pre{background:var(--surf);border:1px solid var(--rule);padding:14px;border-radius:6px;overflow-x:auto;line-height:1.5}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.first{background:var(--g);color:#fff}
+.first .lead{max-width:72ch;color:var(--lime);font-size:17px;margin:14px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;margin:26px 0 22px;border-top:1px solid #ffffff40;border-bottom:1px solid #ffffff40}
+.figs div{padding:12px 14px 12px 0}
+.figs b{display:block;font:700 clamp(24px,2.9vw,33px)/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.figs span{color:var(--lime);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-size:13.5px;font-weight:600;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lg th{color:var(--lime);border-color:#ffffff38}
+.lg td{border-color:#ffffff24;vertical-align:middle}
+.lg a{text-decoration:none}
+.lg tr.me td{background:#ffffff14}
+.lg tr.me .bar i{background:#c8f07a}
+.lg tr.ref .bar i{background:#fff}
+.nm{white-space:nowrap;font-weight:500}
+.ls{display:none;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.tg{font-size:12px;margin-left:8px;padding:1px 7px;border-radius:9px;border:1px solid #ffffff55;color:var(--lime);font-weight:400}
+.tg.digital{border-color:#fff;color:#fff}
+.barc{width:42%;min-width:160px}
+.bar{position:relative;height:16px;background:#ffffff12}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--lime);opacity:.85}
+.bar::after{content:"";position:absolute;top:-4px;bottom:-4px;left:@SAPOS@%;border-left:2px dashed #fff}
+.cap{color:var(--lime);font-size:14px;margin:10px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+.find p{margin:0 0 12px}
+.find b{font-weight:600}
+.note{color:var(--mute);font-size:14px}
+.fl{color:var(--coral);font-size:14px}
+.brow{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--rule);align-items:center}
+.bn a{font-family:"JetBrains Mono",monospace;font-size:13.5px}
+.bb{height:18px;display:flex;background:var(--surf)}
+.bb i{display:block;height:100%}
+.bv{text-align:right;font-variant-numeric:tabular-nums}
+.bl{grid-column:2/4;font-size:13.5px;color:var(--mute)}
+.k{display:inline-block;width:10px;height:10px;margin:0 4px 0 10px;vertical-align:-1px}
+.k:first-child{margin-left:0}
+.s0{background:#00463c}.s1{background:#2f8f6b}.s2{background:#8cc9a0}.s3{background:#c9e4b4}.s9{background:var(--rule)}
+:root[data-theme=dark] .s0{background:#b9e58a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .s0{background:#b9e58a}}
+.cards{display:grid;gap:28px}
+.card{border-top:3px solid var(--g);padding-top:18px}
+.ch{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;align-items:baseline}
+.fam{margin:0;color:var(--mute);font-size:14px}
+.dg{margin:14px 0 6px;padding-bottom:6px}
+.dg svg{display:block;color:var(--ink);font-family:Inter,sans-serif}
+.dg .blk{fill:var(--surf);stroke:currentColor;stroke-width:1.2}
+.dg .io{fill:var(--bg);stroke:var(--mute);stroke-width:1.2;stroke-dasharray:3 3}
+.dg .acc{fill:var(--accf);stroke:var(--acc);stroke-width:2}
+.dg .bt{font-size:13px;font-weight:600;text-anchor:middle;fill:currentColor}
+.dg .bs{font-size:11.5px;text-anchor:middle;fill:var(--mute)}
+.dg .wire{stroke:currentColor;stroke-width:1.4;fill:none}
+.dg .wire2{stroke:currentColor;stroke-width:1.4;fill:none;stroke-dasharray:5 3}
+.dg .loop{stroke:var(--acc);stroke-width:1.6;fill:none}
+.dg .el{font-size:11.5px;text-anchor:middle;fill:var(--mute)}
+.dg .els{font-size:11.5px;text-anchor:start;fill:var(--mute)}
+.dg .ll{font-size:12px;text-anchor:middle;fill:var(--acc);font-weight:600}
+.eq{margin:4px 0 12px}
+.eq code{background:var(--surf);padding:3px 7px;border-radius:4px}
+.pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 28px}
+.pc ul{margin:0;padding-left:20px}
+.pc li{margin-bottom:4px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:0;margin:14px 0 6px;border-top:1px solid var(--rule)}
+.kv div{padding:8px 10px 8px 0;border-bottom:1px solid var(--rule)}
+.kv dt{font-size:13px;color:var(--mute)}
+.kv dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lin{font-size:14px;color:var(--mute);margin:6px 0 0}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-top:4px}
+.toc a{color:var(--lime)}
+.alt{background:var(--surf)}
+ol.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;padding:0;list-style:none;margin:16px 0}
+ol.pipe li{border:1px solid var(--rule);border-left:4px solid var(--acc);padding:10px 12px;background:var(--bg)}
+ol.pipe b{display:block;font-family:"Inter Tight",sans-serif}
+
+.chart{margin:22px 0 6px}
+.chart svg{display:block;width:100%;min-width:680px;height:auto;font-family:Inter,sans-serif}
+.cg{stroke:#ffffff26;stroke-width:1}
+.cax{fill:#e6f5c8;font-size:12.5px}
+.clb{fill:#ffffff;font-size:12.5px}
+.clb.hi{fill:#c8f07a;font-weight:600}
+.cdg{stroke:#ffffff;stroke-width:1.4;stroke-dasharray:6 4}
+.can{fill:none;stroke:#c8f07a;stroke-width:3.2}
+.can2{fill:none;stroke:#e6f5c8;stroke-width:1.4;stroke-dasharray:3 3}
+.cpt{fill:#00463c;stroke:#e6f5c8;stroke-width:2}
+tr.dgr td{color:var(--mute)}
+ol.steps{margin:10px 0 18px;padding-left:22px}
+ol.steps li{margin-bottom:8px}
+.src{font-size:14px;color:var(--mute)}
+h2.part{color:#fff}
+.tk{--t1:light-dark(#257de0,#338ced);--t2:light-dark(#f47230,#e76624);--t3:light-dark(#00b894,#00a888);--t4:light-dark(#f2a600,#d28e05);margin:14px 0 6px}
+.tk .brow{grid-template-columns:minmax(120px,260px) minmax(0,1fr) 62px}
+.tk .bb{gap:2px;background:none;height:16px}
+.tk .bb i:last-child{border-radius:0 4px 4px 0}
+.t1{background:var(--t1)}.t2{background:var(--t2)}.t3{background:var(--t3)}.t4{background:var(--t4)}
+.tkleg{font-size:14px;color:var(--mute);margin:0 0 6px}.tkleg span{white-space:nowrap;margin-right:12px}.tkleg .k{margin-left:0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:6px 9px;border-radius:4px;display:none;z-index:9;max-width:240px}
+h3.sub{font-family:"Inter Tight",sans-serif;font-size:19px;margin:34px 0 6px}
+tr.ref td{color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.brow{grid-template-columns:110px minmax(0,1fr) 44px}.tk .brow{grid-template-columns:118px minmax(0,1fr) 44px}.lf{display:none}.ls{display:inline}.barc{min-width:40px;width:18%}.tg{display:none}.figs{grid-template-columns:1fr 1fr}.figs b{font-size:22px}.lg th:nth-child(6),.lg td:nth-child(6){display:none}}
+</style></head><body>
+
+<header class="band first"><div class="in">
+<h1 style="max-width:32ch">Per multiply the analog array is about @X_TW@× more efficient than digital. Per token it is @TOK_X@× until the weights live in the array</h1>
+<p class="lead">At array level, one 4096 × 4096 layer with INT4 weights and 8-bit activations runs at @A_FJ@ fJ per MAC against @D_FJ@ for a digital tree (@XP_TW@× under pessimistic analog assumptions). On a 70-billion-weight model at batch 64, fetching the weights from stacked memory costs @TOK_WX@× more than the analog arithmetic, so swapping the array alone saves @TOK_SAVE@ % of the token energy and no time. Keeping the base weights in the array gives @RES_T@× the tokens per second from the same memory at @RES_X@× less energy.</p>
+<div class="figs">
+<div><b>@A_TW@ TOPS/W</b><span>analog array, vs @D_TW@ digital, per multiply</span></div>
+<div><b>@TOK_X@×</b><span>less energy per token with weights streamed, batch 64</span></div>
+<div><b>@RES_T@×</b><span>tokens per second once the base weights are resident</span></div>
+<div><b>+@ML_DL@</b><span>validation loss of a trained transformer on the array, after fine-tuning</span></div>
+</div>
+<div class="scroll chart">@CHART@</div>
+<p class="cap">Energy per MAC falls with the rows one conversion covers, then flattens near 1 fJ where the comparator must match the line's thermal noise. Dots are the executed Verilog-A tile (4 columns, so its row DAC dominates); the solid line is the same model at 4,096 columns with Gaussian data. Digital lines are a transistor-count model calibrated to TSMC's measured 3 nm macro.</p>
+<nav class="toc"><a href="#ml">ML benchmark</a><a href="#law">What sets the result</a><a href="#data">Data change</a><a href="#reuse">Weight reuse</a><a href="#formats">Number formats</a><a href="#new">New architectures</a><a href="#layer">Layer projection</a><a href="#fix">Corrections</a><a href="#baseline">Round one</a><a href="#run">Run it</a></nav>
+</div></header>
+
+<section class="band alt" id="ml"><div class="in">
+<h2>ML benchmark: a trained model, then a 70B token</h2>
+<p>A multiply count cannot say whether a trained network still works on the array, what a token costs once memory is counted, or how many tokens per second come out. Each question has its own test here.</p>
+
+<h3 class="sub">1. Accuracy: a trained transformer on the hardware models</h3>
+<p class="note">A character-level transformer (@ML_PAR@ parameters, 2 layers, width 64) was trained for this study on @ML_CH@ characters of text, with its backprop checked against finite differences. Every weight-times-activation product is then computed by a hardware model; attention products stay exact. The validation text is held out. The model is small, so 4-bit weights cost it more than they cost a 70B model.</p>
+<div class="scroll"><table><thead><tr><th>Linear layers computed as</th><th class="n">Validation loss</th><th class="n">vs float</th><th class="n">Perplexity</th><th class="n">Next-character accuracy</th><th class="n">Lowest layer SNR, dB</th></tr></thead>
+<tbody>@ML_ACC@</tbody></table></div>
+<div class="grid2" style="margin-top:22px">
+<div><p class="note" style="margin:0 0 4px">After @ML_FTN@ steps of fine-tuning with the hardware in the loop (4-bit weights, activation format and array noise in the forward pass)</p>
+<div class="scroll"><table><thead><tr><th>Evaluated on</th><th class="n">Before</th><th class="n">After</th><th class="n">vs float</th></tr></thead><tbody>@ML_FT@</tbody></table></div></div>
+<div class="find">
+<p><b>The format costs more than the analog noise.</b> 4-bit weights cost +@ML_D4@ on exact digital arithmetic. The c01 array adds +@ML_AN@ on top of that.</p>
+<p><b>Fine-tuning with the hardware in the loop recovers most of it.</b> The analog array goes from +@ML_A0@ to +@ML_A1@; the same format on digital arithmetic ends at +@ML_D1@.</p>
+<p><b>Activations need more than 4 bits.</b> The 4-bit codes the socket carries cost +@ML_X4@ (+@ML_X4F@ after fine-tuning); 6 bits cost +@ML_X6@. The layer projection already assumes an 8-bit row DAC.</p>
+<p><b>Capacitance is not free to cut.</b> Cells 16× smaller cost +@ML_C16@, or +@ML_C16F@ after fine-tuning on that noise.</p>
+<p class="note">Rotation is neutral on this model: its activations have a crest factor of @ML_CREST@ and no outlier channels to remove. Ternary weights fail without training for them.</p>
+</div></div>
+
+<h3 class="sub">2. Fidelity: the Verilog-A testbench on a trained layer</h3>
+<p><code>tb/tb_ml_layer.va</code> drives a format-Q view with a 64 × 4 slice of the trained model's first query projection and 21 of its activation vectors (<code>tb/ml_data.vh</code>). It reports output SNR against exact arithmetic on the same codes, effective bits, clipping, issue interval, energy per MAC and energy per token, and passes at SNR ≥ 26 dB with at most 2 % of outputs clipped.</p>
+<div class="scroll"><table><thead><tr><th>Tile</th><th>Layer data</th><th class="n">Ideal build bit-true</th><th class="n">SNR, dB</th><th class="n">Range over 8 seeds</th><th class="n">Effective bits</th><th class="n">Clipped</th><th class="n">fJ per MAC</th><th class="n">Issue, ns</th></tr></thead>
+<tbody>@ML_TB@</tbody></table></div>
+<p class="note">The noise budget used at network scale predicts @ML_TBM@ dB for the first row; the executed tile gives @ML_TBS@ dB. The digital tile is limited by its 8-bit output word. Energy is the 4-column socket, where the row DAC dominates; the 4,096-column figure is @A_FJ@ fJ. These numbers come from executing the tile's event code in <code>sim/vamini.py</code>, as everywhere on this page. VerA has not run them.</p>
+
+<h3 class="sub">3. Reference points in one currency</h3>
+<div class="scroll"><table><thead><tr><th>System running a 70B model</th><th>Status</th><th class="n">Tokens/s per accelerator</th><th class="n">mJ per token</th><th class="n">fJ per MAC, whole system</th><th class="n">Smallest batch</th></tr></thead>
+<tbody>@ML_SYS@</tbody></table></div>
+<p class="note">Power is each system's rated maximum, so energy is an upper bound. MAC per token assumes a 512-token prompt per 294 output tokens for the MLPerf rows. Smallest batch is what the result needs if the weights cross the memory bus once per pass.</p>
+<div class="grid2" style="margin-top:18px">
+<div class="scroll"><table><thead><tr><th>Arithmetic alone</th><th class="n">fJ per MAC</th><th class="n">TOPS/W</th></tr></thead>
+<tbody>@ML_CHIP@</tbody></table></div>
+<div class="find"><p><b>Three levels, each roughly 10× apart.</b> A measured macro runs at 16 fJ per MAC, a GPU or TPU at datasheet peak at 160 to 1,200, and a GPU server on a real workload at 700 to 2,200. A comparison is only fair inside one level.</p>
+<p class="note">Chip rows are datasheet peak arithmetic divided by chip power. The two rows from this study are array models, the level of the macro rows.</p></div>
+</div>
+
+<h3 class="sub">4. Energy per token on Llama-70B shapes</h3>
+<p class="note">Chat mix (512-token prompt, 294 generated, output tokens counted), batch 64, 8 TB/s of stacked memory per accelerator. Arithmetic from this study's layer projection; weight and cache traffic at an assumed @ML_HBM@ pJ per bit; attention products on a digital INT8 tree.</p>
+<div class="tk">
+<p class="tkleg"><span><i class="k t1"></i>Linear-layer arithmetic</span> <span><i class="k t2"></i>Weight traffic</span> <span><i class="k t3"></i>Attention arithmetic (too small to draw)</span> <span><i class="k t4"></i>Key/value cache traffic</span><br>mJ per output token, bars to one scale</p>
+@ML_BARS@
+</div>
+<div class="scroll" style="margin-top:18px"><table><thead><tr><th>Accelerator</th><th class="n">Arithmetic</th><th class="n">Weights</th><th class="n">Attention</th><th class="n">Cache</th><th class="n">Sum, mJ</th><th class="n">With overheads, mJ</th><th class="n">vs 8× B200 measured</th></tr></thead>
+<tbody>@ML_EN@</tbody></table></div>
+<p class="note">"With overheads" multiplies by @ML_OVH@ for clocks, control, host, power conversion and cooling. That factor is assumed, not derived. Under pessimistic analog assumptions the streamed sum is @ML_PESS@ mJ.</p>
+
+<h3 class="sub">5. Tokens per second per accelerator</h3>
+<p class="note">Bound by memory bandwidth alone: weights once per pass, the cache once per generated token. Compute, scheduling and latency limits are not modelled, so these are ceilings.</p>
+<div class="scroll"><table><thead><tr><th>Accelerator, 8 TB/s of memory</th><th class="n">Batch 1</th><th class="n">Batch 64</th><th class="n">Batch 256</th><th class="n">Batch 1,024</th><th class="n">Prefill-heavy mix, batch 64</th><th class="n">Array area at batch 64</th></tr></thead>
+<tbody>@ML_THR@</tbody></table></div>
+<p class="note">Chat columns count output tokens; the prefill-heavy column is 2,048 in and 128 out with every token counted, the mix of Etched's claim. Batch 1 is the speed one user sees, before sampling and host overheads.</p>
+
+<h3 class="sub">6. Keeping the weights in the array: the saving, and four checks of it</h3>
+<p>At batch 64 on the chat mix, resident weights take a token from @PR_S@ to @PR_R@ mJ, a saving of @PR_PCT@ % (@PR_X@×), and raise the ceiling from @PR_TS@ to @PR_TR@ tokens per second (@PR_TX@×). The saving is the weight-traffic term and nothing else.</p>
+<div class="scroll"><table><thead><tr><th>Term</th><th>Count per output token</th><th class="n">Weights fetched, mJ</th><th class="n">Weights resident, mJ</th></tr></thead>
+<tbody>@PR_TERMS@</tbody></table></div>
+<div class="grid2" style="margin-top:18px">
+<div>
+<ol class="steps">
+<li><b>Counted a second way.</b> A separate script walks the batch step by step, @PR_NM@ matrices over @PR_NS@ steps, and adds up every bit moved and every multiply. It gives @PR_WS@ and @PR_WR@ mJ (@PR_WX@×) and @PR_WTX@× the tokens per second, within @PR_WD@ % of the closed form.</li>
+<li><b>Executed in the Verilog-A tile.</b> With the fetch counted (<code style="white-space:nowrap">-D REUSE=@PR_RU@ -D EFETCH=3e-12</code>) the c01 tile costs @PR_TF@ fJ per MAC; resident it costs @PR_TRS@. The difference, @PR_TD@ fJ, equals the closed form (@PR_TW@), and times @PR_MAC@ MAC per token it is @PR_TM@ mJ, the weight term above. Output SNR is identical in both runs.</li>
+<li><b>The ratio is a ratio of traffic.</b> Both gains tend to 1 + weight bits ÷ cache bits = @PR_LIM@. The token-rate gain equals it exactly and contains no energy constant. The energy gain is @PR_E1@× to @PR_E6@× for memory at 1 to 6 pJ per bit.</li>
+<li><b>The analog assumptions barely enter.</b> Doubling the array energy moves the ratio from @PR_X@× to @PR_XP@×.</li>
+</ol>
+<p class="note">Checks 1 to 3 prove the arithmetic and that the three models agree. They do not prove the constants: memory energy per bit and the array's energy per MAC need silicon. Leakage of the 275 billion resident bits, at an assumed 10 pW each, is @PR_LW@ W, or @PR_LU@ µJ per token at full rate.</p>
+</div>
+<div>
+<p class="note" style="margin:0 0 4px">mJ per output token with weights fetched and resident, the gain from residency in energy and in tokens per second, and the energy gain over a digital 4-bit ASIC that fetches its weights</p>
+<div class="scroll"><table><thead><tr><th class="n">Batch</th><th class="n">Fetched</th><th class="n">Resident</th><th class="n">Energy</th><th class="n">Tokens/s</th><th class="n">vs digital</th></tr></thead>
+<tbody>@PR_GRID@</tbody></table></div>
+<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Batch 64, one thing changed</th><th class="n">Fetched</th><th class="n">Resident</th><th class="n">Energy</th><th class="n">Tokens/s</th></tr></thead>
+<tbody>@PR_VAR@</tbody></table></div>
+<p class="note">The gain is large where batches are small and prompts short, and it fades at large batch because the fetch is already shared by many tokens. Removing the cache traffic as well would leave @PR_NC@ mJ per token (@PR_NCX@× below fetched); that is a bound, no tile here does it.</p>
+</div></div>
+
+<h3 class="sub">7. The same claim in Verilog-A: 1:1 against H100 and A100</h3>
+<p><code>tb/tb_llm_1to1.va</code> runs a reference GPU and a design side by side through one Llama 2 70B batch. Both are the same accelerator block (<code>lib/llm_accel.va</code>) on the same memory model (<code>lib/hbm_mem.va</code>), with the GPU's bandwidth, 3 pJ per bit and the GPU's peak multiply rate. Only bits per weight, the fraction of weights fetched per step and energy per operation differ (<code>lib/llm_views.vh</code>). The memory counts every bit it reads and writes; energy is measured at four supply pins and checked against the testbench's own count of the schedule. All @L_NRUN@ runs pass all @L_NCHK@ checks.</p>
+<div class="scroll"><table><thead><tr><th>Batch 64, chat mix</th><th class="n">HBM, mJ per token</th><th class="n">Compute, mJ</th><th class="n">Total, mJ</th><th class="n">Gbit moved per token</th><th class="n">Tokens/s</th><th class="n">Energy vs H100</th></tr></thead>
+<tbody>@L_ROWS@</tbody></table></div>
+<div class="grid2" style="margin-top:18px">
+<div class="find">
+<p><b>On a GPU, HBM traffic is only @L_MEMSH@ % of the token energy.</b> The H100 spends @L_HMEM@ mJ per token moving data from HBM and @L_HCMP@ mJ in the chip. The control run proves it: the same H100 fetching 4-bit weights moves @L_W4MG@× less data and saves only @L_W4G@× energy.</p>
+<p><b>The step from streamed to resident is the claimed saving.</b> From analog streamed to all weights resident, energy falls @L_RESX@× and HBM traffic @L_RESM@×. That matches the closed form, now measured at supply pins in Verilog-A.</p>
+<p><b>Against the GPU the gain is @L_GH@× (H100) and @L_GA@× (A100).</b> HBM energy falls @L_MEMG@×; the rest is the GPU's energy per multiply, which includes all of its on-chip data movement. Tokens per second rise only @L_TG@×, because prefill is held at the H100's multiply rate in this 1:1 setup.</p>
+</div>
+<div><p class="note" style="margin:0 0 4px">H100 against resident designs, by batch</p>
+<div class="scroll"><table><thead><tr><th class="n">Batch</th><th class="n">H100, mJ</th><th class="n">c04, mJ</th><th class="n">c01 resident, mJ</th><th class="n">Gain, c01</th><th class="n">Tokens/s, c01</th></tr></thead>
+<tbody>@L_BATCH@</tbody></table></div>
+<p class="note">At 1 pJ per bit the gain over H100 is @L_E1@×, at 6 pJ it is @L_E6@×. The testbench's designs match the earlier step-by-step count within @L_XC@ %. The H100 model gives @L_H100T@ tokens/s at batch 64; MLPerf measured @L_MLP@ per GPU at larger batch. GPU static power while waiting on memory is not charged, which favours the GPU.</p></div>
+</div>
+
+<div class="grid2" style="margin-top:26px">
+<div class="find"><h3 class="sub" style="margin-top:0">What the benchmark says</h3>
+<p><b>Replacing only the array buys little.</b> Arithmetic energy falls @X_TW@×, token energy @TOK_X@× at batch 64 and @TOK_X1K@× at batch 1,024, and tokens per second do not move. Both are set by fetching weights. The analog arrays compute @ML_DUTY@ % of the time and are being rewritten the rest, so they need @ML_AMM@ mm² where a digital tree needs @ML_DMM@.</p>
+<p><b>Resident weights move both numbers.</b> With the base in the array and a streamed low-rank border, the same memory serves @RES_T@× the tokens at batch 64 and @RES_T1@× at batch 1, at @RES_X@× less energy than a 4-bit digital ASIC.</p>
+<p><b>The price is silicon.</b> @RES_MM2@ mm² of cells, about @RES_DIES@ dies, is the smallest machine that holds 70 billion SRAM-backed weights. A denser resident cell (mask-programmed base weights, gain cells, flash) is the lever, and none is modelled here.</p>
+</div>
+<div class="find"><h3 class="sub" style="margin-top:0">&nbsp;</h3>
+<p><b>What remains is the cache.</b> With weights resident, key/value traffic is @KV_SHARE@ % of the token energy and sets the token rate. Attention in memory is the next architecture step.</p>
+<p><b>Against GPUs.</b> An 8× B200 server measures @B200_MJ@ mJ per output token at rated power. With the assumed overhead the projection is @C01S_SYS@ mJ streamed, @C04_SYS@ mJ with a resident base. A 4-bit digital ASIC under the same assumptions is @DIG4_SYS@ mJ, so most of the streamed gain comes from being a 4-bit ASIC and not from being analog.</p>
+<p><b>What is still missing.</b> A real LLM through the format, the tile compiled by VerA, a layout-based cell area, and measured memory energy.</p>
+</div></div>
+<p class="src">Reference figures: <a href="https://developer.nvidia.com/blog/nvidia-blackwell-platform-sets-new-llm-inference-records-in-mlperf-inference-v4-1">NVIDIA, MLPerf Inference v4.1</a> · <a href="https://techcommunity.microsoft.com/blog/azurehighperformancecomputingblog/-/4399253">Microsoft Azure, GB200 run</a> · <a href="https://mlcommons.org/?p=303">MLCommons, Llama 2 70B benchmark</a> · <a href="https://spectrum.ieee.org/nvidia-blackwell">IEEE Spectrum, B200 memory</a> · <a href="https://www.theregister.com/2024/06/26/etched_asic_ai/">The Register, Etched Sohu</a>. All in <code>sim/ml_bench.py</code>.</p>
+</div></section>
+
+<section class="band" id="law"><div class="in grid2">
+<div class="find"><h2>What sets the result</h2>
+<p><b>Energy per MAC = cell + row drive ÷ columns + conversion ÷ rows.</b> The cell term is tiny (0.02 fJ), so periphery decides. The executed tile follows this model within 1 %: 38.6, 13.2, 6.6 and 5.0 fJ per MAC at 16, 64, 256 and 1,024 rows.</p>
+<p><b>Tall stops paying near 1 fJ.</b> The line swing shrinks as 1/√rows, so the comparator has to get quieter and its energy grows with rows. With a fixed 300 µV comparator the 1,024-row tile drops to @K1024B_SNR@ dB and @K1024B_P@ % of codes within ±1.5 LSB.</p>
+<p><b>Output SNR does not depend on rows.</b> It is set by capacitance per cell: @SNR_LO@ to @SNR_HI@ dB from 16 to 1,024 rows in the executed tile. Each extra bit costs 4× the capacitance or 4 averaged conversions, which is why the format must ask for as few output bits as the model tolerates.</p>
+</div>
+<div class="find"><h2>What to do next</h2>
+<p><b>Take TALL-SEG (c01) to schematic first.</b> It uses only SRAM, metal capacitors and SAR converters, and it carries the whole energy and area case.</p>
+<p><b>Decide the weight-reuse model with the software team before sizing the chip.</b> At 256 vectors per weight load, fetching weights costs @R256_C01@ fJ per MAC against @RES_C01@ for the compute. BASE + BORDER (c04) brings that to @R256_C04@.</p>
+<p><b>Run a real LLM through the format.</b> A small trained transformer now runs on the hardware models (<a href="#ml">ML benchmark</a>). A 70B model has not, and published work is still the evidence at that size.</p>
+<p class="note">Every projected number rests on the assumptions listed under the layer table. They are array-level: no clocking, control, normalisation, softmax or memory interface. The ML benchmark adds memory traffic and attention at first order.</p>
+</div></div></section>
+
+<section class="band alt" id="data"><div class="in">
+<h2>The data change</h2>
+<p>Six software decisions, each matched to what the array does cheaply. Together they make every dot product a sum of many similar terms with a known spread.</p>
+<ol class="steps">
+<li><b>Rotate the basis.</b> One Hadamard rotation, fused into the weights, spreads outlier channels over all inputs. On the synthetic data the activation crest factor falls from @CREST_A@ to @CREST_R@ and analog output SNR rises by @ROT_GAIN@ dB. Without it the array is unusable (@REF_A_A@ dB where digital keeps @REF_A_D@).</li>
+<li><b>One scale per output column, kept digital.</b> Every column then has the same spread, so all converters share one range. An optional power-of-two exponent per block of rows is a shift after each segment's conversion.</li>
+<li><b>Weights as 4-bit sign-magnitude mantissas.</b> One bank of binary capacitors per cell, no bit slicing, no extra conversions.</li>
+<li><b>Activations as sign and magnitude on a complementary wire pair.</b> Row energy follows the magnitude, and the column line carries no common-mode charge.</li>
+<li><b>Outputs on a ±4 σ range.</b> The converter LSB grows as √rows, so 8 bits serve any row count.</li>
+<li><b>Precision as a run-time knob.</b> Averaging 4 conversions gave +@AVG_GAIN@ dB in the executed 64-row tile, where static errors remain, and about +5 dB where thermal noise dominates.</li>
+</ol>
+<div class="scroll"><table><thead><tr><th>Format for one 1,024-input layer (synthetic data)</th><th class="n">As trained: digital, dB</th><th class="n">As trained: analog, dB</th><th class="n">Rotated: digital, dB</th><th class="n">Rotated: analog, dB</th><th class="n">Rotated: analog, 4× averaged</th></tr></thead>
+<tbody>@FMT@</tbody></table></div>
+<p class="note">Output SNR against exact arithmetic. "Analog" adds the TALL-SEG thermal noise at 1.15 fF per cell and an 8-bit converter. Data are synthetic stand-ins with four outlier channels, not a real model. Rotated INT4 weights keep @I4_D@ dB in exact digital arithmetic and @I4_A@ dB on the analog array: at this format the analog noise is invisible. Ternary needs a natively trained model.</p>
+<p class="src">Published support, not re-run here: QuaRot (NeurIPS 2024) reports 4-bit weights, activations and KV cache on Llama-2-70B within 0.47 perplexity; IBM's Analog Foundation Models (NeurIPS 2025) adapt LLMs to analog noise at the quality of 4-bit-weight, 8-bit-activation baselines; NVFP4 puts 4-bit elements with block scales into production on Blackwell.</p>
+</div></section>
+
+<section class="band" id="reuse"><div class="in">
+<h2>Weight reuse decides the system result</h2>
+<p>A 1 fJ MAC is cheaper than moving its weight. Fetching one 4-bit weight from stacked memory costs about 12,000 fJ at an assumed 3 pJ per bit, so the number of vectors computed per weight load matters more than the array.</p>
+<div class="grid2">
+<div><p class="note" style="margin:0 0 4px">fJ per MAC, including weight fetch and write</p><div class="scroll"><table><thead><tr><th class="n">Vectors per load</th><th class="n">TALL-SEG</th><th class="n">BASE + BORDER</th><th class="n">Digital INT4</th><th class="n">Digital INT8</th></tr></thead>
+<tbody>@REUSE@</tbody></table></div></div>
+<div class="find">
+<p><b>Per token of a 70-billion-weight model, array level:</b> @TK_RES@ µJ with resident weights; @TK_C01@ mJ when every weight is fetched once per 256 vectors; @TK_C04@ mJ with a resident base and a rank-64 border; @TK_D8@ mJ for digital INT8 at the same reuse.</p>
+<p><b>Residency has a price.</b> 70 billion cells at 0.5 µm² are @RES_MM2@ mm², about @RES_DIES@ reticle-size dies. Tying layers or serving smaller models is what makes a resident base fit.</p>
+<p class="note">The border carries @FRAC@ % of the numbers of a full 4096 × 4096 matrix at rank 64. The fetch energy is an assumption; vendors do not publish it.</p>
+</div></div>
+<div class="scroll" style="margin-top:26px"><table class="stack"><thead><tr><th>What is reused</th><th>Where it happens in ML</th><th>Uses per write</th><th>Change to the architecture</th></tr></thead><tbody>
+<tr><td>A layer's weights across tokens and sequences</td><td>Every model. Prefill: batch × tokens. Decode: batch only</td><td>10² to 10⁵</td><td>Weight-stationary SRAM-backed cells; the load is amortised (<code>n_reuse</code> in c01)</td></tr>
+<tr><td>One block of layers across depth</td><td>Tied or recursive transformers, with a small per-loop adapter</td><td>× loops</td><td>Resident base array used in a loop, rewritable low-rank border per loop (c04)</td></tr>
+<tr><td>A base model across fine-tunes</td><td>Serving many LoRA adapters of one base</td><td>Unbounded for the base</td><td>Same hardware: base resident, border swapped per tenant</td></tr>
+<tr><td>The network across solver steps</td><td>Diffusion steps, iterative refinement</td><td>steps × batch</td><td>Resident weights; no change to the tile</td></tr>
+<tr><td>Keys and values across later tokens</td><td>Attention with a KV cache: written once, read by every later query</td><td>Remaining context</td><td>Column-append write port: keys and values stored as columns of the array (gain-cell prior art, Leroux et al. 2025). Not modelled here</td></tr>
+<tr><td>One input vector across matrices</td><td>Q, K and V projections; the two up-projections of a gated FFN</td><td>2 to 3</td><td>Concatenate the matrices as columns on shared rows: one row drive serves them all</td></tr>
+<tr><td>A conversion's weights across repeats</td><td>Layers that need more precision</td><td><code>n_avg</code></td><td>Averaging knob in c01</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band alt" id="formats"><div class="in">
+<h2>Number formats: what each one turns the arithmetic into</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Format</th><th>What changes</th><th>In the analog array</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>Sign-magnitude binary</td><td>Multiply = capacitance × voltage; energy follows magnitude</td><td>Binary capacitor bank, complementary rows</td><td>Use (format Q). Offset or two-line coding leaves a common-mode that grows with rows</td></tr>
+<tr><td>Block floating point (MXFP4, NVFP4 scales)</td><td>One exponent or scale per block</td><td>A digital shift after each segment's conversion: free</td><td>Use for heavy-tailed data; adds nothing once the basis is rotated</td></tr>
+<tr><td>FP4 element (E2M1)</td><td>Eight magnitudes from 0.5 to 6, relative precision</td><td>Four binary capacitors and a decode at write time</td><td>+3 dB over INT4 on as-trained weights, equal after rotation</td></tr>
+<tr><td>Logarithmic</td><td>Multiply = add; accumulation needs an antilog</td><td>Add in time, antilog from an RC ramp, one unit capacitor (c03)</td><td>Works and removes the row DAC; no energy gain; 4-bit codes keep 17 dB</td></tr>
+<tr><td>Ternary, binary</td><td>Multiply = select</td><td>One unit capacitor per cell</td><td>Needs a natively trained model. Digital gets about 5× cheaper too, so the analog area lead shrinks</td></tr>
+<tr><td>Redundant digits</td><td>No carry chain; early digits may be wrong and corrected later</td><td>Redundant SAR: only the last 3 of 8 decisions need the quiet comparator. Dithered averaging</td><td>Use in the converter: it sets the 1 fJ floor</td></tr>
+<tr><td>Residue (RNS)</td><td>Carry-free modular digits</td><td>Phase wraps give the modulo for free</td><td>Reject here: every residue must be exact, and this regime is 5 to 6 noisy bits</td></tr>
+<tr><td>Unary, PWM, stochastic</td><td>Value = time or count</td><td>Pulse-width rows</td><td>2^B slots per vector: costs throughput past 4 bits</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="new"><div class="in">
+<h2>The co-designed architectures, executed</h2>
+<p class="note">@NCFG@ configurations of the new views, run by executing each tile's Verilog-A. Ideal checks must be bit-true against the format's golden; typical checks allow ±1.5 LSB. SNR is over 192 results per configuration (80 at 1,024 rows).</p>
+<div class="scroll"><table><thead><tr><th>Tile</th><th>Configuration</th><th class="n">Ideal ok</th><th class="n">Typical ok</th><th class="n">Output SNR, dB</th><th class="n">±1.5 LSB</th><th class="n">fJ per MAC</th><th class="n">Issue, ns</th></tr></thead>
+<tbody>@EXEC@</tbody></table></div>
+<p class="note">Reloading weights every vector adds @RELOAD@ fJ per MAC of write energy alone at 64 rows, before any fetch.</p>
+<div class="cards" style="margin-top:28px">@COCARDS@</div>
+</div></section>
+
+<section class="band alt" id="layer"><div class="in">
+<h2>One 4096 × 4096 layer, INT4 weights, 8-bit activations</h2>
+<div class="scroll"><table><thead><tr><th>Option</th><th class="n">fJ per MAC</th><th class="n">TOPS/W</th><th class="n">µm² per MAC</th><th class="n">TOPS/mm²</th><th>Precision</th></tr></thead>
+<tbody>@LAYER@</tbody></table></div>
+<p class="note">Assumptions. Analog, nominal: 0.5 µm² cell (4 SRAM bits, switches, 1.05 fF of metal capacitor above), 400 µm² per 8-bit SAR with two per column, one vector per ns, comparator noise at half the line noise for 3 of 8 decisions. Pessimistic: 1.2 µm² cell, 800 µm² converter, 2× energy, 1.5 ns. Digital: 1,448 transistors per INT4 × 8-bit MAC, 110 million transistors per mm², 15 aJ per transistor at 0.8 V, which reproduces TSMC's measured INT8 macro within 2× on both axes. Against the 0.5 V digital point the energy lead is @X5_TW@×. All in <code>sim/scale_codesign.py</code>.</p>
+</div></section>
+
+<section class="band" id="fix"><div class="in">
+<h2>Corrections to round one</h2>
+<ol class="steps">
+<li><b>The digital baseline was too weak.</b> Round one compared against a 1 GHz, 25 fJ, 80 µm² processing element. The new digital view (d01) is calibrated to TSMC's measured 3 nm macro, and all headline ratios now use it.</li>
+<li><b>The time-domain chain (n03) cannot be wave-pipelined as fast as claimed.</b> One row's data serves all columns, and edges reach it at data-dependent times. With that limit its socket throughput is @N03_S@ TOPS, not 0.250, and its 256 × 256 projection is @N03_T@ TOPS, not 64.</li>
+<li><b>Two-line columns do not scale to tall arrays.</b> Executing the first version of c04 at 256 rows passed only 12 of 36 typical checks: each line carried a common-mode charge that grows with rows, and a 0.9 % line mismatch turned it into error. The co-designed tiles now use complementary rows and one signal line.</li>
+<li><b>A bug in my own checker.</b> Its preprocessor substituted macro arguments one after another instead of at once. It was found by the same failing run and fixed; all 18 round-one tiles were re-run and remain bit-true.</li>
+</ol>
+</div></section>
+
+<section class="band first" id="baseline"><div class="in">
+<h2 class="part">Round one: 18 architectures at 4-bit × 4-bit</h2>
+<p class="lead">The original comparison, kept for reference: each architecture as a tile behind the same 16 × 4 socket, ranked by projected throughput at 256 × 256 against the round-one digital baseline (dashed line). CASP led that table.</p>
+<div class="figs">
+<div><b>@CASP_T@ TOPS</b><span>CASP, vs @SA_T@ digital</span></div>
+<div><b>@CASP_TW@ TOPS/W</b><span>CASP, vs @SA_TW@ digital</span></div>
+<div><b>@CASP_MM@ TOPS/mm²</b><span>CASP, vs @SA_MM@ digital</span></div>
+<div><b>@CASP_EXC@ LSB</b><span>CASP error beyond quantiser</span></div>
+</div>
+<div class="scroll"><table class="lg"><thead><tr><th>Architecture</th><th>Throughput, log scale, 0.1 to 400</th><th class="n">TOPS</th><th class="n">TOPS/W</th><th class="n">TOPS/mm²</th><th class="n">within ±1.5 LSB</th></tr></thead>
+<tbody>@LEAGUE@</tbody></table></div>
+<p class="cap">256×256 numbers are first-order projections from each tile's own parameters, with placeholder 16 nm-class areas. Accuracy comes from executing each tile's Verilog-A on @MCN@ socket results at the typical corner.</p>
+</div></section>
+
+<section class="band" id="findings"><div class="in grid2">
+<div class="find"><h2>What round one showed</h2>
+<p><b>Conversions per MAC decide throughput.</b> Every bit-serial tile (ISAAC, Mythic flash, bit-serial charge SRAM, NeuRRAM, gain cell, MRAM) converts four times per output. At 256 rows each plane also needs a 12-bit ADC to stay exact. These tiles sit at the bottom of the table whatever their device.</p>
+<p><b>Pipelining the reduction is what beats the systolic array.</b> ASCPA and CASP pass charge packets from stage to stage like a systolic partial-sum bus, so the tile accepts a new vector every hop and converts once at the end. At the socket CASP already reaches @CASP16@ TOPS against @SA16@ for the round-one digital baseline.</p>
+<p><b>Accuracy follows the storage element, not the readout.</b> Charge-domain tiles that convert once per output stay at 0.4 to 0.5 LSB of error beyond the quantiser; the bit-serial charge tile reaches 0.9 LSB because shift-add multiplies its plane ADC noise. Resistive NVM tiles sit at 1.1 to 1.6 LSB from programming error and drift spread. Sub-threshold flash reaches 2.7 LSB at 2 mV of V_T error.</p>
+</div>
+<div class="find"><h2>How round two changes the reading</h2>
+<p><b>The lever is rows per conversion, not the pipeline.</b> At 16 rows every tile is dominated by its converters. The co-designed array reaches the same accuracy class with one conversion per 4,096 rows.</p>
+<p><b>Charge passing remains the option for vector rate.</b> CASP and ASCPA accept a vector every hop, but each hop is an active transfer of the whole line charge, about 0.75 fJ per MAC in the model, close to the passive array's total.</p>
+<p><b>Device conclusions stand.</b> Capacitor arrays keep 0.4 to 0.5 LSB of error; resistive and flash arrays do not reach it at these spreads.</p>
+</div></div></section>
+
+<section class="band alt" id="verify"><div class="in">
+<h2>How every tile was verified</h2>
+<p>VerA is a Zig program and needs Zig master on the path. This workspace cannot download Zig, Nix packages or PyPI wheels, so <code>vera</code> itself could not be built or run here. Instead the library follows VerA v0.23.0's documentation and the VAMS conformance suite's fixtures, both cloned and read, and each tile was checked in four steps:</p>
+<ol class="pipe">
+<li><b>Preprocess and parse</b>`include, `define with arguments, `ifdef / `elsif, every module, port, parameter and array</li>
+<li><b>Lint</b>Undeclared names, analog operators in events or run-time loops (LRM 4.5.15), bus access by variable index (E0352), contributions in events, missing <code>from</code> ranges</li>
+<li><b>Execute the event code</b>Each tile's own initial_step and start-event Verilog-A, with Verilog integer rules and the IEEE 1364 random stream (it matches the suite's reference digits exactly)</li>
+<li><b>Replay the testbench</b>The same handshake on the 50 ps grid, three activation streams, ideal and typical, plus @MCN@ typical-corner results per round-one tile</li>
+</ol>
+<p class="note">Not covered without VerA: its finiteness proofs (W0650), the continuous half's numerics (transition edges, ddt, the idt energy meter) and OSDI export. Run <code>./run_all.sh</code> on a machine with VerA. An ideal run must print no <code>ok=0</code>; any one there is a model bug.</p>
+</div></section>
+
+<section class="band" id="socket"><div class="in">
+<h2>Round one: 16×4 socket results</h2>
+<p class="note">Checks: 12 codes × 3 streams. Error is rms beyond the 0.29 LSB of an ideal quantiser, over @MCN@ results per tile. Latency is start to done; issue interval is start to rdy.</p>
+<div class="scroll"><table><thead><tr><th>Tile</th><th class="n">Ideal ok</th><th class="n">Typical ok</th><th class="n">Error, LSB</th><th class="n">±1.5 LSB</th><th class="n">Latency, ns</th><th class="n">Issue, ns</th><th class="n">pJ / MVM</th><th class="n">TOPS</th><th class="n">TOPS/W</th></tr></thead>
+<tbody>@SOCK@</tbody></table></div>
+</div></section>
+
+<section class="band alt" id="scale"><div class="in">
+<h2>Round one: projected to a 256×256 MVM</h2>
+<p class="note">Same equations as each tile's header, with bitline time constants growing with rows, 16-row stages for ASCPA and CASP, and the bit-serial plane ADCs kept at 8 bits. Coral notes mark what breaks at this size.</p>
+<div class="scroll"><table><thead><tr><th>Tile</th><th class="n">TOPS</th><th class="n">TOPS/W</th><th class="n">mm²</th><th class="n">TOPS/mm²</th><th class="n">fJ / MAC</th><th class="n">Conv / MAC</th><th class="n">Latency, ns</th><th>Scaling flags</th></tr></thead>
+<tbody>@SCALE@</tbody></table></div>
+</div></section>
+
+<section class="band" id="budget"><div class="in">
+<h2>Round one: where each tile's error comes from</h2>
+<p class="note">Error beyond the quantiser, rms LSB, at the typical corner. Each effect was switched to its neutral value alone (Lesson 4), and its share is the variance it removed. The four largest are shown.</p>
+@BUDGET@
+</div></section>
+
+<section class="band alt" id="catalogue"><div class="in">
+<h2>Round one: the 18 architectures</h2>
+<p class="note">Ordered by projected throughput class. The highlighted block is what makes each one different. Dashed lanes are side paths: digital MSB, reference calibration, refresh.</p>
+<div class="cards">@CARDS@</div>
+</div></section>
+
+<section class="band" id="run"><div class="in grid2">
+<div><h2>Run it with VerA</h2>
+<pre>./run_all.sh                    # every view, ideal and typical
+./run_all.sh C01_TALL_SEG       # one view; c01, c03, c04, d01 pick their data format
+
+# one run by hand, 256 rows in 4 segments with block exponents
+vera --run -I lib -I arch -I tb -D ARCH_C01_TALL_SEG -D NR=256 -D BLK=64 \
+     -D EMAX=2 -D ESCL=2.6 tb/tb_aimc_tile.va
+vera --run -I lib -I tb tb/tb_aimc_bias.va
+
+# without VerA: the checks behind this page
+python3 sim/lint_all.py      &amp;&amp;  python3 sim/run_mirror.py
+python3 sim/run_codesign.py  &amp;&amp;  python3 sim/formats.py
+python3 sim/scale.py &amp;&amp; python3 sim/scale_codesign.py &amp;&amp; python3 sim/report.py
+
+# ML benchmark: a trained layer through a tile, as trained and rotated
+vera --run -I lib -I arch -I tb -D FMT_ML -D ARCH_C01_TALL_SEG tb/tb_ml_layer.va
+vera --run -I lib -I arch -I tb -D FMT_ML -D ML_ROT -D ARCH_C01_TALL_SEG tb/tb_ml_layer.va
+vera --run -I lib -I arch -I tb -D FMT_ML -D ARCH_D01_DIG_TREE tb/tb_ml_layer.va
+python3 sim/ml_model.py &amp;&amp; python3 sim/run_ml.py &amp;&amp; python3 sim/ml_bench.py
+
+# weights fetched from memory at batch 64, then resident: the difference is the saving
+vera --run -I lib -I arch -I tb -D FMT_ML -D REUSE=175 -D EFETCH=3e-12 -D ARCH_C01_TALL_SEG tb/tb_ml_layer.va
+vera --run -I lib -I arch -I tb -D FMT_ML -D REUSE=1000000000 -D ARCH_C01_TALL_SEG tb/tb_ml_layer.va
+python3 sim/prove_resident.py
+
+# 1:1 with HBM traffic measured: a GPU and a design on identical memory models
+vera --run -I lib -I tb -D DUT_C01R tb/tb_llm_1to1.va
+vera --run -I lib -I tb -D REF_A100 -D DUT_C04 tb/tb_llm_1to1.va
+python3 sim/run_llm.py</pre>
+<p class="note">Each run prints one <code>mvm … ok=</code> line per code and a <code>metric</code> line with latency, issue interval, pJ per MVM, TOPS and TOPS/W. The ML testbench prints its checks and one <code>ml</code> line with SNR, effective bits, fJ per MAC and mJ per token.</p></div>
+<div><h2>What is in the folder</h2>
+<pre>lib/   aimc_defs.vh        socket size, data formats A, Q, L, test hashes
+       aimc_socket_*.vh    pins, bias, queue, done / rdy, supply current
+       xbar_*.vh           shared resistive crossbar with IR drop
+       aimc_bias.va        bias generator, one wire per consumer
+       hbm_mem.va          HBM: weight image, key/value cache, bits and energy
+       llm_accel.va        LLM accelerator at transaction level; llm_views.vh = GPUs and designs
+arch/  a01 … a10           round one: existing architectures + digital baseline
+       n01 … n08           round one: proposed architectures, n08 = CASP
+       c01, c03, c04       co-designed: tall array, log ramp, base + border
+       d01                 digital adder tree on the co-designed format
+tb/    tb_aimc_tile.va     the one testbench (views.vh picks the tile)
+       tb_ml_layer.va      ML testbench: a trained layer, SNR, J per token
+       ml_data*.vh         the trained layer's codes, as trained and rotated
+       tb_llm_1to1.va      a GPU and a design on one LLM batch, HBM traffic measured
+       tb_aimc_bias.va     block testbench of the bias generator
+sim/   vamini.py, vrng.py  parser, linter, executor, IEEE 1364 RNG
+       run_mirror, run_codesign, formats, scale, scale_codesign, report
+       ml_model            trains the transformer, accuracy on hardware models
+       run_ml, ml_bench    tile on the trained layer; token energy and rate
+       prove_resident      the resident-weight saving, checked four ways
+       run_llm             runs tb_llm_1to1 on its own grid: 10 pairs, batch and memory sweeps</pre>
+<p class="note">Every tile uses the style guide's contract: same name and pins as its future .SUBCKT, supply, bias and enable pins, every voltage referenced to vss, one parameter per effect with a neutral value, cross for thresholds and transition for outputs. Model checks live in the testbench.</p></div>
+</div></section>
+<script>{new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})}</script>
+<div id="tip" role="status"></div>
+<script>{const t=document.getElementById('tip');document.addEventListener('pointermove',e=>{const m=e.target.closest&&e.target.closest('.tk .bb i');if(!m){t.style.display='none';return}t.textContent=m.dataset.t;t.style.display='block';t.style.left=Math.min(e.clientX+12,innerWidth-250)+'px';t.style.top=(e.clientY+14)+'px'});document.addEventListener('pointerleave',()=>t.style.display='none')}</script>
+</body></html>

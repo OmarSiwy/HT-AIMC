@@ -1,0 +1,92 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view n03_tdac  (proposed: Time-Domain Accumulation Chain)
+// Every row is one programmable delay stage. An edge launched at the top of a
+// column picks up tau0 + tau_lsb * x * w+ in the positive line and
+// tau0 + tau_lsb * x * w- in the negative line; one TDC per column measures the
+// arrival difference. Edges are wavefronts marching through the rows, so the
+// array is a pipeline in time, but one row's data serves all columns and the
+// edges reach it at data-dependent times: the next vector has to wait out that
+// spread, which grows as sqrt(rows). No charge, no current summation, no voltage ADC.
+// Prior art: TIMELY time-domain interfaces, Samsung MRAM TDC readout, delay-line
+// MAC macros; digitally controlled delay lines.
+//
+//   stage delay: d = tau0 (1 + e0) + tau_lsb (1 + e1) xw (1 + kn xw / (XMAX WMAX))   + jitter
+//   dt[j] = sum_i d+ - sum_i d-,  static offset removed when ocal = 1
+//   code[j] = round(dt / (YLSB tau_lsb))
+//   t_lat = max chain delay + t_tdc,  t_iss = max(tau0 + tau_lsb XMAX WMAX, t_tdc_dead, 128 YLSB tau_lsb / n_tdc, n_coh tau_lsb sqrt(NR))
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+
+  parameter real    tau0      = 50p             from (0:inf);   // s, intrinsic stage delay
+  parameter real    tau_lsb   = 2p              from (0:inf);   // s per product unit
+  parameter real    sigma_t0  = `NI(0.03, 0)    from [0:inf);   // tau0 mismatch per stage, fraction
+  parameter real    sigma_tl  = `NI(0.02, 0)    from [0:inf);   // tau_lsb mismatch per stage, fraction
+  parameter real    kn        = `NI(0.01, 0)    from [0:inf);   // delay nonlinearity at full product
+  parameter real    sigma_j   = `NI(0.3p, 0)    from [0:inf);   // s rms, jitter per stage per edge
+  parameter integer ocal      = 1               from [0:1];     // 1: static line offset calibrated out
+  parameter real    t_tdc     = 300p            from (0:inf);   // s, TDC conversion after arrival
+  parameter real    t_tdc_dead = 500p           from (0:inf);   // s, TDC dead time between vectors
+  parameter integer n_tdc     = 2               from [1:8];     // interleaved TDCs per column
+  parameter real    n_coh     = 138             from [0:inf);   // product units per sqrt(row): 6-sigma spread of edge arrival across columns
+  parameter real    sigma_tdc = `NI(0.3, 0)     from [0:inf);   // TDC noise, LSB rms
+  parameter real    e_st0     = 1f              from [0:inf);   // J per stage per edge
+  parameter real    e_stl     = 0.02f           from [0:inf);   // J per stage per edge per product unit
+  parameter real    e_tdc     = 50f             from [0:inf);   // J per TDC conversion
+
+  real    e0p[0:`NW-1], e0n[0:`NW-1], e1p[0:`NW-1], e1n[0:`NW-1];
+  real    tp, tn, off, pr, tmax, u;
+  integer wp, wn;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+    @(initial_step) begin
+      for (m = 0; m < `NW; m = m + 1) begin
+        e0p[m] = sigma_t0 * $rdist_normal(s, 0, 1);
+        e0n[m] = sigma_t0 * $rdist_normal(s, 0, 1);
+        e1p[m] = sigma_tl * $rdist_normal(s, 0, 1);
+        e1n[m] = sigma_tl * $rdist_normal(s, 0, 1);
+      end
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      e_op = 0;
+      tmax = 0;
+      for (j = 0; j < `NC; j = j + 1) begin
+        tp  = 0;
+        tn  = 0;
+        off = 0;
+        for (i = 0; i < `NR; i = i + 1) begin
+          m  = i * `NC + j;
+          wp = max(wq[m], 0);
+          wn = max(-wq[m], 0);
+          pr = xc[i] * wp;
+          tp = tp + tau0 * (1 + e0p[m]) + tau_lsb * (1 + e1p[m]) * pr * (1 + kn * pr / (`XMAX * `WMAX))
+                  + sigma_j * $rdist_normal(s, 0, 1);
+          e_op = e_op + e_st0 + e_stl * pr;
+          pr = xc[i] * wn;
+          tn = tn + tau0 * (1 + e0n[m]) + tau_lsb * (1 + e1n[m]) * pr * (1 + kn * pr / (`XMAX * `WMAX))
+                  + sigma_j * $rdist_normal(s, 0, 1);
+          e_op = e_op + e_st0 + e_stl * pr;
+          off = off + tau0 * (e0p[m] - e0n[m]);
+        end
+        tmax = max(tmax, max(tp, tn));
+        u = (tp - tn - ocal * off) / (`YLSB * tau_lsb);
+        code[j] = floor(u + sigma_tdc * $rdist_normal(s, 0, 1) + 0.5);
+      end
+      t_lat = tmax + t_tdc;
+      // a TDC is busy for the whole interval it measures: full scale is 2^7 codes
+      t_iss = max(max(tau0 + tau_lsb * `XMAX * `WMAX, t_tdc_dead), 128 * `YLSB * tau_lsb / n_tdc);
+      // a row's data serves every column, and edges reach that row at data-dependent
+      // times: the next vector must wait out the spread of arrivals across columns
+      t_iss = max(t_iss, n_coh * tau_lsb * sqrt(`NR));
+      e_op  = e_op + `NC * e_tdc;
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

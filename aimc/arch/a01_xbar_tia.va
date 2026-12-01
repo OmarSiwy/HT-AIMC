@@ -1,0 +1,66 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view a01_xbar_tia
+// Current-domain resistive crossbar (RRAM / PCM), differential G+/G- pairs,
+// amplitude-DAC row inputs, one TIA and one SAR ADC per output column.
+// Lineage: ISAAC / PUMA cells, TetraMem MLC RRAM, IBM HERMES PCM pairs.
+//
+//   V[i]    = v_rd * x[i] / XMAX
+//   I[j]    = sum_i (G+ - G-)[i][j] * V[i]                  (xbar_mvm.vh, with IR drop)
+//   code[j] = round(I[j] / i_unit / YLSB),   i_unit = (g_max / WMAX) * (v_rd / XMAX)
+//   t_lat   = t_dac + n_tau * tau_bl + nbit * t_bit,   t_iss = t_lat
+//   e_op    = NR * e_dac + e_cells + NC * (p_tia * t_on + E_ADC(nbit))
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+`include "xbar_cells_decl.vh"
+
+  parameter real    v_rd      = 0.2             from (0:inf);   // V, row voltage at x = XMAX
+  parameter real    dac_inl   = `NI(0.005, 0)   from [0:inf);   // row DAC bow at mid-code, fraction of v_rd
+  parameter real    t_dac     = 200p            from (0:inf);   // s, row DAC settling
+  parameter real    tau_bl    = 200p            from (0:inf);   // s, bitline + TIA time constant
+  parameter real    n_tau     = 6.5             from (0:inf);   // settling budget, in tau
+  parameter real    settle_on = `NI(1, 0)       from [0:1];     // 1: keep the exp(-n_tau) gain error
+  parameter real    sigma_tia = `NI(0.005, 0)   from [0:inf);   // TIA gain error per column
+  parameter integer nbit      = 8               from [1:12];    // ADC bits, LSB = YLSB y units
+  parameter real    t_bit     = 250p            from (0:inf);   // s per SAR bit cycle
+  parameter real    sigma_os  = `NI(0.2, 0)     from [0:inf);   // ADC offset per column after calibration, LSB
+  parameter real    sigma_adc = `NI(0.25, 0)    from [0:inf);   // ADC noise per conversion, LSB rms
+  parameter real    e_dac     = 5f              from [0:inf);   // J per row drive
+  parameter real    p_tia     = 50u             from [0:inf);   // W per TIA while reading
+
+  real adc_os[0:`NC-1], tia_err[0:`NC-1], i_unit, u, xf;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+`include "xbar_cells_init.vh"
+    @(initial_step) begin
+      for (j = 0; j < `NC; j = j + 1) begin
+        adc_os[j]  = sigma_os  * $rdist_normal(s, 0, 1);
+        tia_err[j] = sigma_tia * $rdist_normal(s, 0, 1);
+      end
+      i_unit = (g_max / `WMAX) * (v_rd / `XMAX);
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      for (i = 0; i < `NR; i = i + 1) begin
+        xf    = xc[i] / (1.0 * `XMAX);
+        vr[i] = v_rd * (xf + 4.0 * dac_inl * xf * (1 - xf));
+      end
+      t_on = t_dac + n_tau * tau_bl;
+`include "xbar_mvm.vh"
+      for (j = 0; j < `NC; j = j + 1) begin
+        u = (ip[j] - in_[j]) / i_unit * (1 + tia_err[j]) * (1 - settle_on * exp(-n_tau)) / `YLSB;
+        code[j] = floor(u + adc_os[j] + sigma_adc * $rdist_normal(s, 0, 1) + 0.5);
+      end
+      t_lat = t_on + nbit * t_bit;
+      t_iss = t_lat;
+      e_op  = `NR * e_dac + e_cells + `NC * (p_tia * t_on + `E_ADC(nbit, vdd_nom));
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

@@ -1,0 +1,50 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view d01_dig_tree  (digital rival on data format Q: weight-stationary adder tree)
+// The same data format as c01, computed exactly: one 4b x 4b signed multiplier
+// per weight, a pipelined adder tree per output column, and a rounding shift
+// to the 8-bit output range. This is what a digital compute-in-memory macro or
+// a systolic array does with these numbers, so it is the fair baseline for the
+// co-designed analog views.
+// Lineage: TSMC 3 nm digital CIM macros (ISSCC 2024, VLSI 2025); adder-tree DCIM; TPU MXU.
+//
+//   y[j] = sum_i x[i] w[i][j] exactly,   code[j] = round(y[j] / YLSB)
+//   t_lat = (ceil(log2 NR) + 2) t_clk,   t_iss = t_clk
+//   e_op  = NR NC e_mac + NC e_out + weight bits (e_wr + e_fetch) / n_reuse
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+
+  parameter real t_clk   = 0.5n   from (0:inf);    // s, pipeline clock period
+  parameter real e_mac   = 13f    from [0:inf);    // J per multiply and tree add (4b x 4b, about 860 transistors at 15 aJ each)
+  parameter real e_out   = 20f    from [0:inf);    // J per output, round and saturate
+  parameter real e_wr    = 1.5f   from [0:inf);    // J per weight bit written
+  parameter real n_reuse = `REUSE from [1:inf);    // vectors computed per weight load
+  parameter real e_fetch = `EFETCH from [0:inf);   // J per weight bit fetched from memory outside the tile; 0 = resident
+
+  integer acc, lv;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      for (j = 0; j < `NC; j = j + 1) begin
+        acc = 0;
+        for (i = 0; i < `NR; i = i + 1)
+          acc = acc + (xc[i] - `XOFF) * wq[i * `NC + j];
+        code[j] = floor(acc / `YLSB + 0.5);
+      end
+      lv = 0;
+      for (k = 1; k < `NR; k = k * 2)
+        lv = lv + 1;
+      t_lat = (lv + 2) * t_clk;
+      t_iss = t_clk;
+      e_op  = `NR * `NC * e_mac + `NC * e_out + `NW * 4 * (e_wr + e_fetch) / n_reuse;
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

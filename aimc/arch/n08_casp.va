@@ -1,0 +1,162 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view n08_casp  (proposed here: Calibrated Analog Systolic Pipeline)
+// Combines four lessons in one tile:
+//   1. Digital MSB / analog LSB split (n04): weight bit 2 is exact digital
+//      logic; only bits 1..0 ride in analog, so every analog error is scaled
+//      by 3/7 and the column needs a 7-bit ADC.
+//   2. Systolic charge passing (n01): the analog LSB partial sums travel as
+//      charge packets through n_st stages; one conversion per column per vector.
+//   3. Reference column with background calibration: a column with all
+//      analog weights = +1 runs through its own chain beside the data. The
+//      digital side knows its ideal value sum_i x[i], so the measured ratio
+//      corrects the common transfer-gain drift (alpha, c_pk) that prescaling
+//      cannot see. Power-on calibration sets g_cal; each vector refines it.
+//   4. Time-interleaved 7-bit ADCs per column (n_il) so conversion keeps up
+//      with the hop rate; the fewer bits make each ADC faster and cheaper.
+//
+//   |w| = 4 m2 + 2 m1 + m0,   y_d = sum x sgn 4 m2 (exact),   y_a = sum x sgn (2 m1 + m0) (charge chain)
+//   hop: Q <- alpha (1 + drift) (1 + e) (Q + pre P) + ci + kT/C,   pre = alpha^-(hops left)
+//   code[j] = y_d[j] / YLSB + round(g_cal (Q+ - Q-) / YLSB)
+//   ref:     g_cal <- (1 - mu) g_cal + mu * sum_i x[i] / Q_ref   (every ref_every-th vector, sum_i x[i] >= ref_min)
+//   t_lat = n_st t_hop + nbit t_bit + t_add,  t_iss = max(t_hop, nbit t_bit / n_il, nbit_r t_bit / (n_il ref_every))
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+
+  parameter integer n_st        = 4               from [1:16];    // chain stages
+  parameter real    c_u         = 1f              from (0:inf);   // F, unit capacitor
+  parameter real    sigma_cu    = `NI(0.003, 0)   from [0:inf);   // sigma dC/C of one unit
+  parameter real    dac_inl     = `NI(0.002, 0)   from [0:inf);   // row DAC bow at mid-code
+  parameter real    c_pk        = 16f             from (0:inf);   // F, packet capacitor (3/7 of the n01 charge)
+  parameter real    alpha       = 0.995           from (0:1];     // transfer efficiency per hop
+  parameter real    sigma_alpha = `NI(0.002, 0)   from [0:inf);   // alpha spread per hop and line
+  parameter real    alpha_drift = `NI(-0.002, 0)  from [-0.1:0.1]; // common alpha shift since design
+  parameter real    sigma_ci    = `NI(0.3, 0)     from [0:inf);   // charge injection per hop and line, product units
+  parameter real    ktc_on      = `NI(1, 0)       from [0:1];     // 1: add kT/C noise per hop
+  parameter integer cal_on      = 1               from [0:1];     // 1: reference column calibration
+  parameter real    mu          = 0.25            from [0:1];     // background calibration step
+  parameter real    ref_min     = 16              from [0:inf);   // product units, skip calibration below
+  parameter integer ref_every   = 4               from [1:64];    // convert the reference every n-th vector
+  parameter real    t_hop       = 350p            from (0:inf);   // s, one transfer of the smaller packet
+  parameter integer nbit        = 7               from [1:12];    // data ADC bits, LSB = YLSB y units
+  parameter integer nbit_r      = 9               from [1:14];    // reference ADC bits, LSB = 1 product unit
+  parameter real    t_bit       = 250p            from (0:inf);   // s per SAR bit cycle
+  parameter integer n_il        = 3               from [1:8];     // time-interleaved ADCs per column
+  parameter real    t_add       = 200p            from [0:inf);   // s, digital merge
+  parameter real    sigma_os    = `NI(0.2, 0)     from [0:inf);   // ADC offset per column, LSB
+  parameter real    sigma_adc   = `NI(0.25, 0)    from [0:inf);   // ADC noise per conversion, LSB rms
+  parameter real    e_dac       = 15f             from [0:inf);   // J per 4-bit row DAC drive
+  parameter real    e_hop       = 6f              from [0:inf);   // J per hop per line
+  parameter real    e_dmac      = 4f              from [0:inf);   // J per digital 4b x 1b product + adder share
+
+  // lines 0 .. 2 NC - 1 carry data (+, -); line 2 NC is the reference chain
+  real    cwp[0:`NW-1], cwn[0:`NW-1], cwr[0:`NR-1];
+  real    alp[0:16*(2*`NC+1)-1], ci_os[0:16*(2*`NC+1)-1], adc_os[0:`NC];
+  real    q_unit, sig_hop, xf[0:`NR-1], qp, qn, qr_, pp, pn, pr, pre, g_cal, sx, e_sw, ua;
+  integer st, rps, ln_, yd, wa, ca, cr, amax, amax_r, nvec, doref;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+    @(initial_step) begin
+      for (m = 0; m < `NW; m = m + 1) begin
+        wa     = (wq[m] < 0) ? -wq[m] : wq[m];
+        wa     = wa % 4;
+        cwp[m] = (wq[m] > 0) ? wa + sigma_cu * sqrt(wa) * $rdist_normal(s, 0, 1) : 0;
+        cwn[m] = (wq[m] < 0) ? wa + sigma_cu * sqrt(wa) * $rdist_normal(s, 0, 1) : 0;
+      end
+      for (i = 0; i < `NR; i = i + 1)
+        cwr[i] = 1 + sigma_cu * $rdist_normal(s, 0, 1);
+      for (m = 0; m < n_st * (2 * `NC + 1); m = m + 1) begin
+        alp[m]   = alpha * (1 + alpha_drift) * (1 + sigma_alpha * $rdist_normal(s, 0, 1));
+        ci_os[m] = sigma_ci * $rdist_normal(s, 0, 1);
+      end
+      for (j = 0; j <= `NC; j = j + 1)
+        adc_os[j] = sigma_os * $rdist_normal(s, 0, 1);
+      q_unit  = c_u * vdd_nom / `XMAX;
+      sig_hop = ktc_on * sqrt(`P_K * $temperature * c_pk) / q_unit;
+      rps     = `NR / n_st;
+      amax    = (1 << (nbit - 1)) - 1;
+      amax_r  = (1 << nbit_r) - 1;
+      // power-on calibration: reference chain with every x = XMAX, noise averaged out
+      qr_ = 0;
+      for (st = 0; st < n_st; st = st + 1) begin
+        pr = 0;
+        for (i = st * rps; i < (st + 1) * rps; i = i + 1)
+          pr = pr + `XMAX * cwr[i];
+        qr_ = alp[st * (2 * `NC + 1) + 2 * `NC] * (qr_ + pow(alpha, -(n_st - st)) * pr)
+            + ci_os[st * (2 * `NC + 1) + 2 * `NC];
+      end
+      g_cal = (cal_on == 1) ? `NR * `XMAX / qr_ : 1.0;
+      nvec  = 0;
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      e_op = `NR * `NC * e_dmac;
+      e_sw = 0;
+      sx   = 0;
+      for (i = 0; i < `NR; i = i + 1) begin
+        xf[i] = xc[i] / (1.0 * `XMAX);
+        xf[i] = xf[i] + 4.0 * dac_inl * xf[i] * (1 - xf[i]);
+        sx    = sx + xc[i];
+        if (xc[i] > 0)
+          e_op = e_op + e_dac;
+      end
+      // reference chain first: its code calibrates this and later vectors
+      qr_ = 0;
+      for (st = 0; st < n_st; st = st + 1) begin
+        pr = 0;
+        for (i = st * rps; i < (st + 1) * rps; i = i + 1)
+          pr = pr + xf[i] * `XMAX * cwr[i];
+        e_sw = e_sw + pr * q_unit * vdd_nom;
+        ln_  = st * (2 * `NC + 1) + 2 * `NC;
+        qr_  = alp[ln_] * (qr_ + pow(alpha, -(n_st - st)) * pr) + ci_os[ln_]
+             + sig_hop * $rdist_normal(s, 0, 1);
+      end
+      doref = ((nvec % ref_every) == 0);
+      nvec  = nvec + 1;
+      cr = floor(qr_ + adc_os[`NC] + sigma_adc * $rdist_normal(s, 0, 1) + 0.5);
+      if (cr > amax_r) cr = amax_r;
+      if (cr < 1)      cr = 1;
+      if ((cal_on == 1) && (doref == 1) && (sx >= ref_min))
+        g_cal = (1 - mu) * g_cal + mu * sx / cr;
+
+      for (j = 0; j < `NC; j = j + 1) begin
+        yd = 0;
+        for (i = 0; i < `NR; i = i + 1) begin
+          wa = (wq[i * `NC + j] < 0) ? -wq[i * `NC + j] : wq[i * `NC + j];
+          yd = yd + xc[i] * ((wq[i * `NC + j] < 0) ? -1 : 1) * 4 * (wa / 4);
+        end
+        qp = 0;
+        qn = 0;
+        for (st = 0; st < n_st; st = st + 1) begin
+          pp = 0;
+          pn = 0;
+          for (i = st * rps; i < (st + 1) * rps; i = i + 1) begin
+            pp = pp + xf[i] * `XMAX * cwp[i * `NC + j];
+            pn = pn + xf[i] * `XMAX * cwn[i * `NC + j];
+          end
+          e_sw = e_sw + (pp + pn) * q_unit * vdd_nom;
+          pre = pow(alpha, -(n_st - st));
+          ln_ = st * (2 * `NC + 1) + 2 * j;
+          qp  = alp[ln_]     * (qp + pre * pp) + ci_os[ln_]     + sig_hop * $rdist_normal(s, 0, 1);
+          qn  = alp[ln_ + 1] * (qn + pre * pn) + ci_os[ln_ + 1] + sig_hop * $rdist_normal(s, 0, 1);
+        end
+        ua = g_cal * (qp - qn) / `YLSB;                   // calibrated ADC reference
+        ca = floor(ua + adc_os[j] + sigma_adc * $rdist_normal(s, 0, 1) + 0.5);
+        if (ca > amax)      ca = amax;
+        if (ca < -amax - 1) ca = -amax - 1;
+        code[j] = yd / 4 + ca;
+      end
+      t_lat = n_st * t_hop + nbit * t_bit + t_add;
+      t_iss = max(t_hop, max(nbit * t_bit / n_il, nbit_r * t_bit / (n_il * ref_every)));
+      e_op  = e_op + e_sw + n_st * (2 * `NC + 1) * e_hop
+            + `NC * `E_ADC(nbit, vdd_nom) + doref * `E_ADC(nbit_r, vdd_nom);
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

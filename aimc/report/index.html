@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analog IMC Architecture Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a tape-out review of 18 compute tiles, read by the architect who must pick one
+   IDEA the review binder: verdict and league table first, then the datasheet page of every tile
+   PICTURE the league table of projected throughput, bars on a log scale against the digital baseline
+   COLOUR deep board green ground, lime-white, white; coral only for scaling trouble
+   TYPE Inter Tight 700 for titles, Inter for text, JetBrains Mono for equations
+   LAYOUT finding and figures across the top, league table full width, then tables, budget, catalogue */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1411);--ink:light-dark(#10201b,#e3ece7);--mute:light-dark(#4b5d57,#9fb3ab);--rule:light-dark(#d6e0dc,#23332d);--surf:light-dark(#f2f7f4,#121e1a);--g:#00463c;--lime:#e6f5c8;--acc:light-dark(#00463c,#b9e58a);--coral:#ff6f59;--accf:light-dark(#d9f0b8,#29452a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);max-width:24ch}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+h3{font-size:21px}
+h4{margin:0 0 6px;font-size:15px}
+a{color:inherit}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+code{overflow-wrap:anywhere}
+pre{background:var(--surf);border:1px solid var(--rule);padding:14px;border-radius:6px;overflow-x:auto;line-height:1.5}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.first{background:var(--g);color:#fff}
+.first .lead{max-width:72ch;color:var(--lime);font-size:17px;margin:14px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;margin:26px 0 22px;border-top:1px solid #ffffff40;border-bottom:1px solid #ffffff40}
+.figs div{padding:12px 14px 12px 0}
+.figs b{display:block;font:700 clamp(24px,2.9vw,33px)/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.figs span{color:var(--lime);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-size:13.5px;font-weight:600;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lg th{color:var(--lime);border-color:#ffffff38}
+.lg td{border-color:#ffffff24;vertical-align:middle}
+.lg a{text-decoration:none}
+.lg tr.me td{background:#ffffff14}
+.lg tr.me .bar i{background:#c8f07a}
+.lg tr.ref .bar i{background:#fff}
+.nm{white-space:nowrap;font-weight:500}
+.ls{display:none;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.tg{font-size:12px;margin-left:8px;padding:1px 7px;border-radius:9px;border:1px solid #ffffff55;color:var(--lime);font-weight:400}
+.tg.digital{border-color:#fff;color:#fff}
+.barc{width:42%;min-width:160px}
+.bar{position:relative;height:16px;background:#ffffff12}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--lime);opacity:.85}
+.bar::after{content:"";position:absolute;top:-4px;bottom:-4px;left:86.5%;border-left:2px dashed #fff}
+.cap{color:var(--lime);font-size:14px;margin:10px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+.find p{margin:0 0 12px}
+.find b{font-weight:600}
+.note{color:var(--mute);font-size:14px}
+.fl{color:var(--coral);font-size:14px}
+.brow{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--rule);align-items:center}
+.bn a{font-family:"JetBrains Mono",monospace;font-size:13.5px}
+.bb{height:18px;display:flex;background:var(--surf)}
+.bb i{display:block;height:100%}
+.bv{text-align:right;font-variant-numeric:tabular-nums}
+.bl{grid-column:2/4;font-size:13.5px;color:var(--mute)}
+.k{display:inline-block;width:10px;height:10px;margin:0 4px 0 10px;vertical-align:-1px}
+.k:first-child{margin-left:0}
+.s0{background:#00463c}.s1{background:#2f8f6b}.s2{background:#8cc9a0}.s3{background:#c9e4b4}.s9{background:var(--rule)}
+:root[data-theme=dark] .s0{background:#b9e58a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .s0{background:#b9e58a}}
+.cards{display:grid;gap:28px}
+.card{border-top:3px solid var(--g);padding-top:18px}
+.ch{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;align-items:baseline}
+.fam{margin:0;color:var(--mute);font-size:14px}
+.dg{margin:14px 0 6px;padding-bottom:6px}
+.dg svg{display:block;color:var(--ink);font-family:Inter,sans-serif}
+.dg .blk{fill:var(--surf);stroke:currentColor;stroke-width:1.2}
+.dg .io{fill:var(--bg);stroke:var(--mute);stroke-width:1.2;stroke-dasharray:3 3}
+.dg .acc{fill:var(--accf);stroke:var(--acc);stroke-width:2}
+.dg .bt{font-size:13px;font-weight:600;text-anchor:middle;fill:currentColor}
+.dg .bs{font-size:11.5px;text-anchor:middle;fill:var(--mute)}
+.dg .wire{stroke:currentColor;stroke-width:1.4;fill:none}
+.dg .wire2{stroke:currentColor;stroke-width:1.4;fill:none;stroke-dasharray:5 3}
+.dg .loop{stroke:var(--acc);stroke-width:1.6;fill:none}
+.dg .el{font-size:11.5px;text-anchor:middle;fill:var(--mute)}
+.dg .els{font-size:11.5px;text-anchor:start;fill:var(--mute)}
+.dg .ll{font-size:12px;text-anchor:middle;fill:var(--acc);font-weight:600}
+.eq{margin:4px 0 12px}
+.eq code{background:var(--surf);padding:3px 7px;border-radius:4px}
+.pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 28px}
+.pc ul{margin:0;padding-left:20px}
+.pc li{margin-bottom:4px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:0;margin:14px 0 6px;border-top:1px solid var(--rule)}
+.kv div{padding:8px 10px 8px 0;border-bottom:1px solid var(--rule)}
+.kv dt{font-size:13px;color:var(--mute)}
+.kv dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lin{font-size:14px;color:var(--mute);margin:6px 0 0}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-top:4px}
+.toc a{color:var(--lime)}
+.alt{background:var(--surf)}
+ol.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;padding:0;list-style:none;margin:16px 0}
+ol.pipe li{border:1px solid var(--rule);border-left:4px solid var(--acc);padding:10px 12px;background:var(--bg)}
+ol.pipe b{display:block;font-family:"Inter Tight",sans-serif}
+
+.chart{margin:22px 0 6px}
+.chart svg{display:block;width:100%;min-width:680px;height:auto;font-family:Inter,sans-serif}
+.cg{stroke:#ffffff26;stroke-width:1}
+.cax{fill:#e6f5c8;font-size:12.5px}
+.clb{fill:#ffffff;font-size:12.5px}
+.clb.hi{fill:#c8f07a;font-weight:600}
+.cdg{stroke:#ffffff;stroke-width:1.4;stroke-dasharray:6 4}
+.can{fill:none;stroke:#c8f07a;stroke-width:3.2}
+.can2{fill:none;stroke:#e6f5c8;stroke-width:1.4;stroke-dasharray:3 3}
+.cpt{fill:#00463c;stroke:#e6f5c8;stroke-width:2}
+tr.dgr td{color:var(--mute)}
+ol.steps{margin:10px 0 18px;padding-left:22px}
+ol.steps li{margin-bottom:8px}
+.src{font-size:14px;color:var(--mute)}
+h2.part{color:#fff}
+.tk{--t1:light-dark(#257de0,#338ced);--t2:light-dark(#f47230,#e76624);--t3:light-dark(#00b894,#00a888);--t4:light-dark(#f2a600,#d28e05);margin:14px 0 6px}
+.tk .brow{grid-template-columns:minmax(120px,260px) minmax(0,1fr) 62px}
+.tk .bb{gap:2px;background:none;height:16px}
+.tk .bb i:last-child{border-radius:0 4px 4px 0}
+.t1{background:var(--t1)}.t2{background:var(--t2)}.t3{background:var(--t3)}.t4{background:var(--t4)}
+.tkleg{font-size:14px;color:var(--mute);margin:0 0 6px}.tkleg span{white-space:nowrap;margin-right:12px}.tkleg .k{margin-left:0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:6px 9px;border-radius:4px;display:none;z-index:9;max-width:240px}
+h3.sub{font-family:"Inter Tight",sans-serif;font-size:19px;margin:34px 0 6px}
+tr.ref td{color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.brow{grid-template-columns:110px minmax(0,1fr) 44px}.tk .brow{grid-template-columns:118px minmax(0,1fr) 44px}.lf{display:none}.ls{display:inline}.barc{min-width:40px;width:18%}.tg{display:none}.figs{grid-template-columns:1fr 1fr}.figs b{font-size:22px}.lg th:nth-child(6),.lg td:nth-child(6){display:none}}
+</style></head><body>
+
+<header class="band first"><div class="in">
+<h1 style="max-width:32ch">Per multiply the analog array is about 21× more efficient than digital. Per token it is 1.2× until the weights live in the array</h1>
+<p class="lead">At array level, one 4096 × 4096 layer with INT4 weights and 8-bit activations runs at 1.03 fJ per MAC against 21.9 for a digital tree (11× under pessimistic analog assumptions). On a 70-billion-weight model at batch 64, fetching the weights from stacked memory costs 67× more than the analog arithmetic, so swapping the array alone saves 20 % of the token energy and no time. Keeping the base weights in the array gives 5.1× the tokens per second from the same memory at 6× less energy.</p>
+<div class="figs">
+<div><b>1,940 TOPS/W</b><span>analog array, vs 91.5 digital, per multiply</span></div>
+<div><b>1.2×</b><span>less energy per token with weights streamed, batch 64</span></div>
+<div><b>5.1×</b><span>tokens per second once the base weights are resident</span></div>
+<div><b>+0.07</b><span>validation loss of a trained transformer on the array, after fine-tuning</span></div>
+</div>
+<div class="scroll chart"><svg viewBox="0 0 900 380" role="img" aria-label="Energy per MAC against rows per conversion: the analog array falls from 35 fJ at 16 rows to 1 fJ at 4096 rows, below the digital array at 22 fJ"><line x1="58" x2="638" y1="334.0" y2="334.0" class="cg"/><text x="50" y="338.0" class="cax" text-anchor="end">0.5</text><line x1="58" x2="638" y1="288.6" y2="288.6" class="cg"/><text x="50" y="292.6" class="cax" text-anchor="end">1</text><line x1="58" x2="638" y1="243.1" y2="243.1" class="cg"/><text x="50" y="247.1" class="cax" text-anchor="end">2</text><line x1="58" x2="638" y1="183.1" y2="183.1" class="cg"/><text x="50" y="187.1" class="cax" text-anchor="end">5</text><line x1="58" x2="638" y1="137.7" y2="137.7" class="cg"/><text x="50" y="141.7" class="cax" text-anchor="end">10</text><line x1="58" x2="638" y1="92.2" y2="92.2" class="cg"/><text x="50" y="96.2" class="cax" text-anchor="end">20</text><line x1="58" x2="638" y1="32.2" y2="32.2" class="cg"/><text x="50" y="36.2" class="cax" text-anchor="end">50</text><text x="58.0" y="352" class="cax" text-anchor="middle">16</text><text x="203.0" y="352" class="cax" text-anchor="middle">64</text><text x="348.0" y="352" class="cax" text-anchor="middle">256</text><text x="493.0" y="352" class="cax" text-anchor="middle">1,024</text><text x="638.0" y="352" class="cax" text-anchor="middle">4,096</text><text x="348.0" y="374" class="cax" text-anchor="middle">rows per conversion</text><text x="66" y="30" class="cax">fJ per MAC</text><line x1="58" x2="638" y1="86.4" y2="86.4" class="cdg"/><text x="646" y="90.4" class="clb">Digital INT4, 0.8 V (model): 21.9</text><line x1="58" x2="638" y1="106.6" y2="106.6" class="cdg"/><text x="646" y="110.6" class="clb">TSMC 3 nm INT8 (measured): 16.1</text><line x1="58" x2="638" y1="148.0" y2="148.0" class="cdg"/><text x="646" y="152.0" class="clb">Digital INT4, 0.5 V (model): 8.5</text><polyline points="58.0,55.4 130.5,97.8 203.0,140.1 275.5,179.8 348.0,214.9 420.5,243.6 493.0,264.7 565.5,278.4 638.0,286.6" class="can"/><polyline points="58.0,49.1 130.5,86.3 203.0,119.7 275.5,146.2 348.0,164.9 420.5,176.8 493.0,183.6 565.5,187.3 638.0,189.3" class="can2"/><circle cx="58.0" cy="49.1" r="5" class="cpt"/><circle cx="203.0" cy="119.7" r="5" class="cpt"/><circle cx="348.0" cy="164.9" r="5" class="cpt"/><circle cx="493.0" cy="183.5" r="5" class="cpt"/><text x="646" y="290.6" class="clb hi">Analog, 4,096 columns: 1.0</text><text x="646" y="193.3" class="clb">Analog, 4 columns (dots: executed)</text></svg></div>
+<p class="cap">Energy per MAC falls with the rows one conversion covers, then flattens near 1 fJ where the comparator must match the line's thermal noise. Dots are the executed Verilog-A tile (4 columns, so its row DAC dominates); the solid line is the same model at 4,096 columns with Gaussian data. Digital lines are a transistor-count model calibrated to TSMC's measured 3 nm macro.</p>
+<nav class="toc"><a href="#ml">ML benchmark</a><a href="#law">What sets the result</a><a href="#data">Data change</a><a href="#reuse">Weight reuse</a><a href="#formats">Number formats</a><a href="#new">New architectures</a><a href="#layer">Layer projection</a><a href="#fix">Corrections</a><a href="#baseline">Round one</a><a href="#run">Run it</a></nav>
+</div></header>
+
+<section class="band alt" id="ml"><div class="in">
+<h2>ML benchmark: a trained model, then a 70B token</h2>
+<p>A multiply count cannot say whether a trained network still works on the array, what a token costs once memory is counted, or how many tokens per second come out. Each question has its own test here.</p>
+
+<h3 class="sub">1. Accuracy: a trained transformer on the hardware models</h3>
+<p class="note">A character-level transformer (113,664 parameters, 2 layers, width 64) was trained for this study on 742,238 characters of text, with its backprop checked against finite differences. Every weight-times-activation product is then computed by a hardware model; attention products stay exact. The validation text is held out. The model is small, so 4-bit weights cost it more than they cost a 70B model.</p>
+<div class="scroll"><table><thead><tr><th>Linear layers computed as</th><th class="n">Validation loss</th><th class="n">vs float</th><th class="n">Perplexity</th><th class="n">Next-character accuracy</th><th class="n">Lowest layer SNR, dB</th></tr></thead>
+<tbody><tr><td>Float (reference)</td><td class="n">1.567</td><td class="n">–</td><td class="n">4.79</td><td class="n">56.3 %</td><td class="n">–</td></tr><tr><td>Digital, INT8 weights, INT8 activations</td><td class="n">1.573</td><td class="n">+0.005</td><td class="n">4.82</td><td class="n">56.1 %</td><td class="n">28.5</td></tr><tr><td>Digital, INT4 weights, INT8 activations</td><td class="n">1.798</td><td class="n">+0.231</td><td class="n">6.04</td><td class="n">49.5 %</td><td class="n">17.9</td></tr><tr><td>Digital, INT4 / INT8, rotated basis</td><td class="n">1.790</td><td class="n">+0.223</td><td class="n">5.99</td><td class="n">49.6 %</td><td class="n">18.6</td></tr><tr><td>Analog c01, INT4 / INT8</td><td class="n">1.830</td><td class="n">+0.262</td><td class="n">6.23</td><td class="n">48.8 %</td><td class="n">17.2</td></tr><tr><td>Analog c01, INT4 / INT8, rotated basis</td><td class="n">1.816</td><td class="n">+0.249</td><td class="n">6.15</td><td class="n">48.9 %</td><td class="n">18.2</td></tr><tr><td>Analog c01, INT4 / INT8, 4 conversions averaged</td><td class="n">1.816</td><td class="n">+0.248</td><td class="n">6.15</td><td class="n">49.2 %</td><td class="n">17.7</td></tr><tr><td>Analog c01, INT4 / INT8, quarter-size capacitors</td><td class="n">1.890</td><td class="n">+0.322</td><td class="n">6.62</td><td class="n">47.2 %</td><td class="n">15.7</td></tr><tr><td>Analog c01, INT4 / INT8, 1/16-size capacitors</td><td class="n">2.133</td><td class="n">+0.566</td><td class="n">8.44</td><td class="n">41.2 %</td><td class="n">12.3</td></tr><tr><td>Analog c01, INT4 weights, INT6 activations</td><td class="n">1.854</td><td class="n">+0.287</td><td class="n">6.39</td><td class="n">47.9 %</td><td class="n">16.6</td></tr><tr><td>Analog c01, INT4 weights, INT5 activations</td><td class="n">1.958</td><td class="n">+0.391</td><td class="n">7.09</td><td class="n">45.6 %</td><td class="n">15.2</td></tr><tr><td>Analog c01, INT4 weights, INT4 activations (the socket codes)</td><td class="n">2.333</td><td class="n">+0.766</td><td class="n">10.31</td><td class="n">38.1 %</td><td class="n">12.9</td></tr><tr><td>Analog c03, log codes for weights and activations</td><td class="n">2.248</td><td class="n">+0.680</td><td class="n">9.47</td><td class="n">38.5 %</td><td class="n">14.4</td></tr><tr><td>Analog, FP4 (E2M1) weights, INT8 activations</td><td class="n">1.806</td><td class="n">+0.238</td><td class="n">6.08</td><td class="n">49.6 %</td><td class="n">17.5</td></tr><tr><td>Analog, ternary weights, INT8 activations</td><td class="n">3.852</td><td class="n">+2.284</td><td class="n">47.07</td><td class="n">10.3 %</td><td class="n">6.3</td></tr></tbody></table></div>
+<div class="grid2" style="margin-top:22px">
+<div><p class="note" style="margin:0 0 4px">After 600 steps of fine-tuning with the hardware in the loop (4-bit weights, activation format and array noise in the forward pass)</p>
+<div class="scroll"><table><thead><tr><th>Evaluated on</th><th class="n">Before</th><th class="n">After</th><th class="n">vs float</th></tr></thead><tbody><tr><td>Digital, INT4 weights, INT8 activations</td><td class="n">1.798</td><td class="n">1.618</td><td class="n">+0.051</td></tr><tr><td>Analog c01, INT4 / INT8</td><td class="n">1.830</td><td class="n">1.639</td><td class="n">+0.071</td></tr><tr><td>Analog c01, INT4 / INT8, 1/16-size capacitors</td><td class="n">2.133</td><td class="n">1.809</td><td class="n">+0.241</td></tr><tr><td>Analog c01, INT4 weights, INT4 activations (the socket codes)</td><td class="n">2.333</td><td class="n">1.850</td><td class="n">+0.282</td></tr></tbody></table></div></div>
+<div class="find">
+<p><b>The format costs more than the analog noise.</b> 4-bit weights cost +0.23 on exact digital arithmetic. The c01 array adds +0.03 on top of that.</p>
+<p><b>Fine-tuning with the hardware in the loop recovers most of it.</b> The analog array goes from +0.26 to +0.07; the same format on digital arithmetic ends at +0.05.</p>
+<p><b>Activations need more than 4 bits.</b> The 4-bit codes the socket carries cost +0.77 (+0.28 after fine-tuning); 6 bits cost +0.29. The layer projection already assumes an 8-bit row DAC.</p>
+<p><b>Capacitance is not free to cut.</b> Cells 16× smaller cost +0.57, or +0.24 after fine-tuning on that noise.</p>
+<p class="note">Rotation is neutral on this model: its activations have a crest factor of 2.8 and no outlier channels to remove. Ternary weights fail without training for them.</p>
+</div></div>
+
+<h3 class="sub">2. Fidelity: the Verilog-A testbench on a trained layer</h3>
+<p><code>tb/tb_ml_layer.va</code> drives a format-Q view with a 64 × 4 slice of the trained model's first query projection and 21 of its activation vectors (<code>tb/ml_data.vh</code>). It reports output SNR against exact arithmetic on the same codes, effective bits, clipping, issue interval, energy per MAC and energy per token, and passes at SNR ≥ 26 dB with at most 2 % of outputs clipped.</p>
+<div class="scroll"><table><thead><tr><th>Tile</th><th>Layer data</th><th class="n">Ideal build bit-true</th><th class="n">SNR, dB</th><th class="n">Range over 8 seeds</th><th class="n">Effective bits</th><th class="n">Clipped</th><th class="n">fJ per MAC</th><th class="n">Issue, ns</th></tr></thead>
+<tbody><tr><td>c01_tall_seg</td><td>as trained</td><td class="n">84/84</td><td class="n">32.5</td><td class="n">32.0 to 33.6</td><td class="n">5.1</td><td class="n">0.0 %</td><td class="n">12.6</td><td class="n">1.00</td></tr><tr><td>c01_tall_seg</td><td>rotated basis</td><td class="n">84/84</td><td class="n">34.1</td><td class="n">33.4 to 35.0</td><td class="n">5.4</td><td class="n">0.0 %</td><td class="n">12.8</td><td class="n">1.00</td></tr><tr><td>c01_tall_seg</td><td>as trained, 4 conversions averaged</td><td class="n">84/84</td><td class="n">35.2</td><td class="n">34.0 to 37.2</td><td class="n">5.6</td><td class="n">0.0 %</td><td class="n">50.3</td><td class="n">4.00</td></tr><tr><td>c01_tall_seg</td><td>as trained, 300 µV comparator</td><td class="n">84/84</td><td class="n">31.3</td><td class="n">30.5 to 31.9</td><td class="n">4.9</td><td class="n">0.0 %</td><td class="n">11.9</td><td class="n">1.00</td></tr><tr><td>d01_dig_tree</td><td>as trained, digital</td><td class="n">84/84</td><td class="n">42.6</td><td class="n">42.6 to 42.6</td><td class="n">6.8</td><td class="n">0.0 %</td><td class="n">13.3</td><td class="n">0.50</td></tr></tbody></table></div>
+<p class="note">The noise budget used at network scale predicts 32.6 dB for the first row; the executed tile gives 32.5 dB. The digital tile is limited by its 8-bit output word. Energy is the 4-column socket, where the row DAC dominates; the 4,096-column figure is 1.03 fJ. These numbers come from executing the tile's event code in <code>sim/vamini.py</code>, as everywhere on this page. VerA has not run them.</p>
+
+<h3 class="sub">3. Reference points in one currency</h3>
+<div class="scroll"><table><thead><tr><th>System running a 70B model</th><th>Status</th><th class="n">Tokens/s per accelerator</th><th class="n">mJ per token</th><th class="n">fJ per MAC, whole system</th><th class="n">Smallest batch</th></tr></thead>
+<tbody><tr><td>8× H100 server</td><td>measured</td><td class="n">3,066</td><td class="n">416</td><td class="n">2,191</td><td class="n">63</td></tr><tr><td>8× B200 server</td><td>measured</td><td class="n">11,264</td><td class="n">159</td><td class="n">836</td><td class="n">49</td></tr><tr><td>GB200 NVL72 rack</td><td>unverified run</td><td class="n">12,072</td><td class="n">138</td><td class="n">727</td><td class="n">52</td></tr><tr><td>8× Sohu server (Etched)</td><td>vendor claim</td><td class="n">62,500</td><td class="n">–</td><td class="n">–</td><td class="n">42</td></tr></tbody></table></div>
+<p class="note">Power is each system's rated maximum, so energy is an upper bound. MAC per token assumes a 512-token prompt per 294 output tokens for the MLPerf rows. Smallest batch is what the result needs if the weights cross the memory bus once per pass.</p>
+<div class="grid2" style="margin-top:18px">
+<div class="scroll"><table><thead><tr><th>Arithmetic alone</th><th class="n">fJ per MAC</th><th class="n">TOPS/W</th></tr></thead>
+<tbody><tr><td>H100, FP8 dense, chip peak</td><td class="n">707</td><td class="n">2.83</td></tr><tr><td>B200, FP8 dense, chip peak</td><td class="n">444</td><td class="n">4.50</td></tr><tr><td>B200, FP4 dense, chip peak</td><td class="n">222</td><td class="n">9.00</td></tr><tr><td>B300, FP4 dense, chip peak</td><td class="n">157</td><td class="n">12.7</td></tr><tr><td>TPU v4, bf16, chip peak</td><td class="n">1,236</td><td class="n">1.62</td></tr><tr><td>TPU v7 Ironwood, FP8, chip peak</td><td class="n">470</td><td class="n">4.25</td></tr><tr><td>TSMC 3 nm digital CIM, INT8, measured (VLSI 2025)</td><td class="n">16.1</td><td class="n">125</td></tr><tr><td>TSMC 3 nm digital CIM, INT12, measured (ISSCC 2024)</td><td class="n">61.5</td><td class="n">32.5</td></tr><tr class="ref"><td>This study: digital tree, INT4 × 8 b, array model</td><td class="n">21.9</td><td class="n">91.5</td></tr><tr class="ref"><td>This study: analog c01, 4,096 rows, array model</td><td class="n">1.03</td><td class="n">1,940</td></tr></tbody></table></div>
+<div class="find"><p><b>Three levels, each roughly 10× apart.</b> A measured macro runs at 16 fJ per MAC, a GPU or TPU at datasheet peak at 160 to 1,200, and a GPU server on a real workload at 700 to 2,200. A comparison is only fair inside one level.</p>
+<p class="note">Chip rows are datasheet peak arithmetic divided by chip power. The two rows from this study are array models, the level of the macro rows.</p></div>
+</div>
+
+<h3 class="sub">4. Energy per token on Llama-70B shapes</h3>
+<p class="note">Chat mix (512-token prompt, 294 generated, output tokens counted), batch 64, 8 TB/s of stacked memory per accelerator. Arithmetic from this study's layer projection; weight and cache traffic at an assumed 3 pJ per bit; attention products on a digital INT8 tree.</p>
+<div class="tk">
+<p class="tkleg"><span><i class="k t1"></i>Linear-layer arithmetic</span> <span><i class="k t2"></i>Weight traffic</span> <span><i class="k t3"></i>Attention arithmetic (too small to draw)</span> <span><i class="k t4"></i>Key/value cache traffic</span><br>mJ per output token, bars to one scale</p>
+<div class="brow"><div class="bn">Digital ASIC, 8-bit weights</div><div class="bb"><i class="t1" style="width:21.33%" data-t="Digital ASIC, 8-bit weights: linear-layer arithmetic 7.74 mJ"></i><i class="t2" style="width:71.29%" data-t="Digital ASIC, 8-bit weights: weight traffic 25.86 mJ"></i><i class="t4" style="width:7.21%" data-t="Digital ASIC, 8-bit weights: key/value cache traffic 2.61 mJ"></i></div><div class="bv">36.3</div></div><div class="brow"><div class="bn">Digital ASIC, 4-bit weights</div><div class="bb"><i class="t1" style="width:11.36%" data-t="Digital ASIC, 4-bit weights: linear-layer arithmetic 4.12 mJ"></i><i class="t2" style="width:35.65%" data-t="Digital ASIC, 4-bit weights: weight traffic 12.93 mJ"></i><i class="t4" style="width:7.21%" data-t="Digital ASIC, 4-bit weights: key/value cache traffic 2.61 mJ"></i></div><div class="bv">19.7</div></div><div class="brow"><div class="bn">Analog c01, weights streamed</div><div class="bb"><i class="t1" style="width:0.53%" data-t="Analog c01, weights streamed: linear-layer arithmetic 0.19 mJ"></i><i class="t2" style="width:35.66%" data-t="Analog c01, weights streamed: weight traffic 12.93 mJ"></i><i class="t4" style="width:7.21%" data-t="Analog c01, weights streamed: key/value cache traffic 2.61 mJ"></i></div><div class="bv">15.8</div></div><div class="brow"><div class="bn">Analog c04, base resident + streamed border</div><div class="bb"><i class="t1" style="width:0.58%" data-t="Analog c04, base resident + streamed border: linear-layer arithmetic 0.21 mJ"></i><i class="t2" style="width:1.11%" data-t="Analog c04, base resident + streamed border: weight traffic 0.40 mJ"></i><i class="t4" style="width:7.21%" data-t="Analog c04, base resident + streamed border: key/value cache traffic 2.61 mJ"></i></div><div class="bv">3.29</div></div><div class="brow"><div class="bn">Analog c01, all weights resident</div><div class="bb"><i class="t1" style="width:0.53%" data-t="Analog c01, all weights resident: linear-layer arithmetic 0.19 mJ"></i><i class="t4" style="width:7.21%" data-t="Analog c01, all weights resident: key/value cache traffic 2.61 mJ"></i></div><div class="bv">2.87</div></div>
+</div>
+<div class="scroll" style="margin-top:18px"><table><thead><tr><th>Accelerator</th><th class="n">Arithmetic</th><th class="n">Weights</th><th class="n">Attention</th><th class="n">Cache</th><th class="n">Sum, mJ</th><th class="n">With overheads, mJ</th><th class="n">vs 8× B200 measured</th></tr></thead>
+<tbody><tr><td>Digital ASIC, 8-bit weights</td><td class="n">7.74</td><td class="n">25.86</td><td class="n">0.06</td><td class="n">2.61</td><td class="n">36.3</td><td class="n">81.6</td><td class="n">1.9× less</td></tr><tr><td>Digital ASIC, 4-bit weights</td><td class="n">4.12</td><td class="n">12.93</td><td class="n">0.06</td><td class="n">2.61</td><td class="n">19.7</td><td class="n">44.4</td><td class="n">3.6× less</td></tr><tr><td>Analog c01, weights streamed</td><td class="n">0.19</td><td class="n">12.93</td><td class="n">0.06</td><td class="n">2.61</td><td class="n">15.8</td><td class="n">35.6</td><td class="n">4.5× less</td></tr><tr><td>Analog c04, base resident + streamed border</td><td class="n">0.21</td><td class="n">0.40</td><td class="n">0.06</td><td class="n">2.61</td><td class="n">3.29</td><td class="n">7.40</td><td class="n">21.4× less</td></tr><tr><td>Analog c01, all weights resident</td><td class="n">0.19</td><td class="n">0.00</td><td class="n">0.06</td><td class="n">2.61</td><td class="n">2.87</td><td class="n">6.45</td><td class="n">24.6× less</td></tr><tr class="ref"><td>8× B200 server, measured at rated power</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">159</td><td class="n">1×</td></tr></tbody></table></div>
+<p class="note">"With overheads" multiplies by 2.25 for clocks, control, host, power conversion and cooling. That factor is assumed, not derived. Under pessimistic analog assumptions the streamed sum is 16.0 mJ.</p>
+
+<h3 class="sub">5. Tokens per second per accelerator</h3>
+<p class="note">Bound by memory bandwidth alone: weights once per pass, the cache once per generated token. Compute, scheduling and latency limits are not modelled, so these are ceilings.</p>
+<div class="scroll"><table><thead><tr><th>Accelerator, 8 TB/s of memory</th><th class="n">Batch 1</th><th class="n">Batch 64</th><th class="n">Batch 256</th><th class="n">Batch 1,024</th><th class="n">Prefill-heavy mix, batch 64</th><th class="n">Array area at batch 64</th></tr></thead>
+<tbody><tr><td>Digital ASIC, 8-bit weights</td><td class="n">116</td><td class="n">6,744</td><td class="n">21,149</td><td class="n">45,382</td><td class="n">94,859</td><td class="n">16 mm²</td></tr><tr><td>Digital ASIC, 4-bit weights</td><td class="n">231</td><td class="n">12,353</td><td class="n">32,839</td><td class="n">56,095</td><td class="n">152,347</td><td class="n">15 mm²</td></tr><tr><td>Analog c01, weights streamed</td><td class="n">231</td><td class="n">12,353</td><td class="n">32,839</td><td class="n">56,095</td><td class="n">152,347</td><td class="n">112 mm² (6.6 arrays)</td></tr><tr><td>Analog c04, base resident + streamed border</td><td class="n">6,744</td><td class="n">63,601</td><td class="n">70,697</td><td class="n">72,725</td><td class="n">368,974</td><td class="n">35,000 mm², resident</td></tr><tr><td>Analog c01, all weights resident</td><td class="n">73,428</td><td class="n">73,428</td><td class="n">73,428</td><td class="n">73,428</td><td class="n">386,712</td><td class="n">35,000 mm², resident</td></tr><tr class="ref"><td>H100, measured, 3.35 TB/s</td><td class="n" colspan="4">3,066 at batch ≥ 63</td><td class="n">–</td><td class="n">–</td></tr><tr class="ref"><td>B200, measured, 8 TB/s</td><td class="n" colspan="4">11,264 at batch ≥ 49</td><td class="n">–</td><td class="n">–</td></tr><tr class="ref"><td>Sohu, vendor claim, 6 TB/s</td><td class="n" colspan="4">–</td><td class="n">62,500</td><td class="n">–</td></tr></tbody></table></div>
+<p class="note">Chat columns count output tokens; the prefill-heavy column is 2,048 in and 128 out with every token counted, the mix of Etched's claim. Batch 1 is the speed one user sees, before sampling and host overheads.</p>
+
+<h3 class="sub">6. Keeping the weights in the array: the saving, and four checks of it</h3>
+<p>At batch 64 on the chat mix, resident weights take a token from 15.80 to 2.87 mJ, a saving of 82 % (5.51×), and raise the ceiling from 12,353 to 73,428 tokens per second (5.94×). The saving is the weight-traffic term and nothing else.</p>
+<div class="scroll"><table><thead><tr><th>Term</th><th>Count per output token</th><th class="n">Weights fetched, mJ</th><th class="n">Weights resident, mJ</th></tr></thead>
+<tbody><tr><td>Linear-layer arithmetic</td><td>1.88 × 10¹¹ MAC at 1.03 fJ</td><td class="n">0.193</td><td class="n">0.193</td></tr><tr><td>Weight traffic</td><td>4.31 × 10⁹ bits at 3 pJ, plus the array write</td><td class="n">12.934</td><td class="n">0.000</td></tr><tr><td>Attention arithmetic</td><td>1.45 × 10⁹ MAC at 41 fJ</td><td class="n">0.060</td><td class="n">0.060</td></tr><tr><td>Key/value cache traffic</td><td>8.72 × 10⁸ bits at 3 pJ</td><td class="n">2.615</td><td class="n">2.615</td></tr><tr><td><b>Sum</b></td><td></td><td class="n"><b>15.80</b></td><td class="n"><b>2.87</b></td></tr></tbody></table></div>
+<div class="grid2" style="margin-top:18px">
+<div>
+<ol class="steps">
+<li><b>Counted a second way.</b> A separate script walks the batch step by step, 561 matrices over 295 steps, and adds up every bit moved and every multiply. It gives 15.798 and 2.864 mJ (5.52×) and 5.95× the tokens per second, within 0.15 % of the closed form.</li>
+<li><b>Executed in the Verilog-A tile.</b> With the fetch counted (<code style="white-space:nowrap">-D REUSE=175 -D EFETCH=3e-12</code>) the c01 tile costs 81.24 fJ per MAC; resident it costs 12.63. The difference, 68.61 fJ, equals the closed form (68.61), and times 1.88 × 10¹¹ MAC per token it is 12.92 mJ, the weight term above. Output SNR is identical in both runs.</li>
+<li><b>The ratio is a ratio of traffic.</b> Both gains tend to 1 + weight bits ÷ cache bits = 5.94. The token-rate gain equals it exactly and contains no energy constant. The energy gain is 4.8× to 5.7× for memory at 1 to 6 pJ per bit.</li>
+<li><b>The analog assumptions barely enter.</b> Doubling the array energy moves the ratio from 5.51× to 5.22×.</li>
+</ol>
+<p class="note">Checks 1 to 3 prove the arithmetic and that the three models agree. They do not prove the constants: memory energy per bit and the array's energy per MAC need silicon. Leakage of the 275 billion resident bits, at an assumed 10 pW each, is 2.7 W, or 0.6 µJ per token at full rate.</p>
+</div>
+<div>
+<p class="note" style="margin:0 0 4px">mJ per output token with weights fetched and resident, the gain from residency in energy and in tokens per second, and the energy gain over a digital 4-bit ASIC that fetches its weights</p>
+<div class="scroll"><table><thead><tr><th class="n">Batch</th><th class="n">Fetched</th><th class="n">Resident</th><th class="n">Energy</th><th class="n">Tokens/s</th><th class="n">vs digital</th></tr></thead>
+<tbody><tr><td class="n">1</td><td class="n">831</td><td class="n">2.87</td><td class="n">290×</td><td class="n">317×</td><td class="n">291×</td></tr><tr><td class="n">8</td><td class="n">106</td><td class="n">2.87</td><td class="n">37.1×</td><td class="n">40.6×</td><td class="n">38.5×</td></tr><tr><td class="n">64</td><td class="n">15.8</td><td class="n">2.87</td><td class="n">5.51×</td><td class="n">5.94×</td><td class="n">6.88×</td></tr><tr><td class="n">256</td><td class="n">6.10</td><td class="n">2.87</td><td class="n">2.13×</td><td class="n">2.24×</td><td class="n">3.50×</td></tr><tr><td class="n">1,024</td><td class="n">3.68</td><td class="n">2.87</td><td class="n">1.28×</td><td class="n">1.31×</td><td class="n">2.65×</td></tr><tr><td class="n">4,096</td><td class="n">3.07</td><td class="n">2.87</td><td class="n">1.07×</td><td class="n">1.08×</td><td class="n">2.44×</td></tr></tbody></table></div>
+<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Batch 64, one thing changed</th><th class="n">Fetched</th><th class="n">Resident</th><th class="n">Energy</th><th class="n">Tokens/s</th></tr></thead>
+<tbody><tr><td>As stated</td><td class="n">15.8</td><td class="n">2.87</td><td class="n">5.51×</td><td class="n">5.94×</td></tr><tr><td>Array energy x2 (pessimistic)</td><td class="n">16.0</td><td class="n">3.06</td><td class="n">5.22×</td><td class="n">5.94×</td></tr><tr><td>128-token prompt</td><td class="n">14.1</td><td class="n">1.21</td><td class="n">11.67×</td><td class="n">12.81×</td></tr><tr><td>2,048-token prompt</td><td class="n">22.7</td><td class="n">9.76</td><td class="n">2.33×</td><td class="n">2.49×</td></tr><tr><td>4-bit key/value cache</td><td class="n">14.5</td><td class="n">1.56</td><td class="n">9.29×</td><td class="n">10.89×</td></tr><tr><td>Memory at 1 pJ per bit</td><td class="n">5.44</td><td class="n">1.12</td><td class="n">4.84×</td><td class="n">5.94×</td></tr><tr><td>Memory at 6 pJ per bit</td><td class="n">31.3</td><td class="n">5.48</td><td class="n">5.72×</td><td class="n">5.94×</td></tr></tbody></table></div>
+<p class="note">The gain is large where batches are small and prompts short, and it fades at large batch because the fetch is already shared by many tokens. Removing the cache traffic as well would leave 0.25 mJ per token (63× below fetched); that is a bound, no tile here does it.</p>
+</div></div>
+
+<h3 class="sub">7. The same claim in Verilog-A: 1:1 against H100 and A100</h3>
+<p><code>tb/tb_llm_1to1.va</code> runs a reference GPU and a design side by side through one Llama 2 70B batch. Both are the same accelerator block (<code>lib/llm_accel.va</code>) on the same memory model (<code>lib/hbm_mem.va</code>), with the GPU's bandwidth, 3 pJ per bit and the GPU's peak multiply rate. Only bits per weight, the fraction of weights fetched per step and energy per operation differ (<code>lib/llm_views.vh</code>). The memory counts every bit it reads and writes; energy is measured at four supply pins and checked against the testbench's own count of the schedule. All 29 runs pass all 13 checks.</p>
+<div class="scroll"><table><thead><tr><th>Batch 64, chat mix</th><th class="n">HBM, mJ per token</th><th class="n">Compute, mJ</th><th class="n">Total, mJ</th><th class="n">Gbit moved per token</th><th class="n">Tokens/s</th><th class="n">Energy vs H100</th></tr></thead>
+<tbody><tr class="ref"><td>H100 SXM, FP8 (reference)</td><td class="n">28.47</td><td class="n">118.86</td><td class="n">147.33</td><td class="n">9.49</td><td class="n">2,108</td><td class="n">1×</td></tr><tr class="ref"><td>A100 SXM, INT8 (its own memory and rate)</td><td class="n">28.47</td><td class="n">213.59</td><td class="n">242.06</td><td class="n">9.49</td><td class="n">1,036</td><td class="n">1.64× more</td></tr><tr><td>H100 fetching 4-bit weights (control)</td><td class="n">15.54</td><td class="n">118.86</td><td class="n">134.40</td><td class="n">5.18</td><td class="n">3,184</td><td class="n">1.1× less</td></tr><tr><td>Digital 4-bit ASIC, streamed</td><td class="n">15.54</td><td class="n">4.18</td><td class="n">19.72</td><td class="n">5.18</td><td class="n">3,184</td><td class="n">7.5× less</td></tr><tr><td>Analog c01, weights streamed</td><td class="n">15.54</td><td class="n">0.26</td><td class="n">15.80</td><td class="n">5.18</td><td class="n">3,184</td><td class="n">9.3× less</td></tr><tr><td>Analog c04, base resident</td><td class="n">3.01</td><td class="n">0.27</td><td class="n">3.29</td><td class="n">1.00</td><td class="n">5,213</td><td class="n">44.8× less</td></tr><tr><td>Analog c01, all resident</td><td class="n">2.61</td><td class="n">0.25</td><td class="n">2.86</td><td class="n">0.87</td><td class="n">5,213</td><td class="n">51.5× less</td></tr></tbody></table></div>
+<div class="grid2" style="margin-top:18px">
+<div class="find">
+<p><b>On a GPU, HBM traffic is only 19 % of the token energy.</b> The H100 spends 28.5 mJ per token moving data from HBM and 118.9 mJ in the chip. The control run proves it: the same H100 fetching 4-bit weights moves 1.83× less data and saves only 1.10× energy.</p>
+<p><b>The step from streamed to resident is the claimed saving.</b> From analog streamed to all weights resident, energy falls 5.5× and HBM traffic 6.0×. That matches the closed form, now measured at supply pins in Verilog-A.</p>
+<p><b>Against the GPU the gain is 51× (H100) and 85× (A100).</b> HBM energy falls 10.9×; the rest is the GPU's energy per multiply, which includes all of its on-chip data movement. Tokens per second rise only 2.47×, because prefill is held at the H100's multiply rate in this 1:1 setup.</p>
+</div>
+<div><p class="note" style="margin:0 0 4px">H100 against resident designs, by batch</p>
+<div class="scroll"><table><thead><tr><th class="n">Batch</th><th class="n">H100, mJ</th><th class="n">c04, mJ</th><th class="n">c01 resident, mJ</th><th class="n">Gain, c01</th><th class="n">Tokens/s, c01</th></tr></thead>
+<tbody><tr><td class="n">1</td><td class="n">1,776</td><td class="n">28.8</td><td class="n">2.86</td><td class="n">620×</td><td class="n">107.72×</td></tr><tr><td class="n">8</td><td class="n">328</td><td class="n">6.12</td><td class="n">2.86</td><td class="n">115×</td><td class="n">14.17×</td></tr><tr><td class="n">64</td><td class="n">147</td><td class="n">3.29</td><td class="n">2.86</td><td class="n">51.5×</td><td class="n">2.47×</td></tr><tr><td class="n">256</td><td class="n">128</td><td class="n">2.98</td><td class="n">2.86</td><td class="n">44.7×</td><td class="n">1.22×</td></tr><tr><td class="n">1,024</td><td class="n">123</td><td class="n">2.91</td><td class="n">2.86</td><td class="n">43.0×</td><td class="n">1.00×</td></tr></tbody></table></div>
+<p class="note">At 1 pJ per bit the gain over H100 is 123×, at 6 pJ it is 29×. The testbench's designs match the earlier step-by-step count within 0.001 %. The H100 model gives 2,108 tokens/s at batch 64; MLPerf measured 3,066 per GPU at larger batch. GPU static power while waiting on memory is not charged, which favours the GPU.</p></div>
+</div>
+
+<div class="grid2" style="margin-top:26px">
+<div class="find"><h3 class="sub" style="margin-top:0">What the benchmark says</h3>
+<p><b>Replacing only the array buys little.</b> Arithmetic energy falls 21×, token energy 1.2× at batch 64 and 2.1× at batch 1,024, and tokens per second do not move. Both are set by fetching weights. The analog arrays compute 2 % of the time and are being rewritten the rest, so they need 112 mm² where a digital tree needs 15.</p>
+<p><b>Resident weights move both numbers.</b> With the base in the array and a streamed low-rank border, the same memory serves 5.1× the tokens at batch 64 and 29× at batch 1, at 6× less energy than a 4-bit digital ASIC.</p>
+<p><b>The price is silicon.</b> 35,000 mm² of cells, about 62 dies, is the smallest machine that holds 70 billion SRAM-backed weights. A denser resident cell (mask-programmed base weights, gain cells, flash) is the lever, and none is modelled here.</p>
+</div>
+<div class="find"><h3 class="sub" style="margin-top:0">&nbsp;</h3>
+<p><b>What remains is the cache.</b> With weights resident, key/value traffic is 91 % of the token energy and sets the token rate. Attention in memory is the next architecture step.</p>
+<p><b>Against GPUs.</b> An 8× B200 server measures 159 mJ per output token at rated power. With the assumed overhead the projection is 35.6 mJ streamed, 7.40 mJ with a resident base. A 4-bit digital ASIC under the same assumptions is 44.4 mJ, so most of the streamed gain comes from being a 4-bit ASIC and not from being analog.</p>
+<p><b>What is still missing.</b> A real LLM through the format, the tile compiled by VerA, a layout-based cell area, and measured memory energy.</p>
+</div></div>
+<p class="src">Reference figures: <a href="https://developer.nvidia.com/blog/nvidia-blackwell-platform-sets-new-llm-inference-records-in-mlperf-inference-v4-1">NVIDIA, MLPerf Inference v4.1</a> · <a href="https://techcommunity.microsoft.com/blog/azurehighperformancecomputingblog/-/4399253">Microsoft Azure, GB200 run</a> · <a href="https://mlcommons.org/?p=303">MLCommons, Llama 2 70B benchmark</a> · <a href="https://spectrum.ieee.org/nvidia-blackwell">IEEE Spectrum, B200 memory</a> · <a href="https://www.theregister.com/2024/06/26/etched_asic_ai/">The Register, Etched Sohu</a>. All in <code>sim/ml_bench.py</code>.</p>
+</div></section>
+
+<section class="band" id="law"><div class="in grid2">
+<div class="find"><h2>What sets the result</h2>
+<p><b>Energy per MAC = cell + row drive ÷ columns + conversion ÷ rows.</b> The cell term is tiny (0.02 fJ), so periphery decides. The executed tile follows this model within 1 %: 38.6, 13.2, 6.6 and 5.0 fJ per MAC at 16, 64, 256 and 1,024 rows.</p>
+<p><b>Tall stops paying near 1 fJ.</b> The line swing shrinks as 1/√rows, so the comparator has to get quieter and its energy grows with rows. With a fixed 300 µV comparator the 1,024-row tile drops to 27 dB and 71 % of codes within ±1.5 LSB.</p>
+<p><b>Output SNR does not depend on rows.</b> It is set by capacitance per cell: 33 to 36 dB from 16 to 1,024 rows in the executed tile. Each extra bit costs 4× the capacitance or 4 averaged conversions, which is why the format must ask for as few output bits as the model tolerates.</p>
+</div>
+<div class="find"><h2>What to do next</h2>
+<p><b>Take TALL-SEG (c01) to schematic first.</b> It uses only SRAM, metal capacitors and SAR converters, and it carries the whole energy and area case.</p>
+<p><b>Decide the weight-reuse model with the software team before sizing the chip.</b> At 256 vectors per weight load, fetching weights costs 47.9 fJ per MAC against 1.03 for the compute. BASE + BORDER (c04) brings that to 2.59.</p>
+<p><b>Run a real LLM through the format.</b> A small trained transformer now runs on the hardware models (<a href="#ml">ML benchmark</a>). A 70B model has not, and published work is still the evidence at that size.</p>
+<p class="note">Every projected number rests on the assumptions listed under the layer table. They are array-level: no clocking, control, normalisation, softmax or memory interface. The ML benchmark adds memory traffic and attention at first order.</p>
+</div></div></section>
+
+<section class="band alt" id="data"><div class="in">
+<h2>The data change</h2>
+<p>Six software decisions, each matched to what the array does cheaply. Together they make every dot product a sum of many similar terms with a known spread.</p>
+<ol class="steps">
+<li><b>Rotate the basis.</b> One Hadamard rotation, fused into the weights, spreads outlier channels over all inputs. On the synthetic data the activation crest factor falls from 16 to 3.2 and analog output SNR rises by 21 dB. Without it the array is unusable (8 dB where digital keeps 28).</li>
+<li><b>One scale per output column, kept digital.</b> Every column then has the same spread, so all converters share one range. An optional power-of-two exponent per block of rows is a shift after each segment's conversion.</li>
+<li><b>Weights as 4-bit sign-magnitude mantissas.</b> One bank of binary capacitors per cell, no bit slicing, no extra conversions.</li>
+<li><b>Activations as sign and magnitude on a complementary wire pair.</b> Row energy follows the magnitude, and the column line carries no common-mode charge.</li>
+<li><b>Outputs on a ±4 σ range.</b> The converter LSB grows as √rows, so 8 bits serve any row count.</li>
+<li><b>Precision as a run-time knob.</b> Averaging 4 conversions gave +1.9 dB in the executed 64-row tile, where static errors remain, and about +5 dB where thermal noise dominates.</li>
+</ol>
+<div class="scroll"><table><thead><tr><th>Format for one 1,024-input layer (synthetic data)</th><th class="n">As trained: digital, dB</th><th class="n">As trained: analog, dB</th><th class="n">Rotated: digital, dB</th><th class="n">Rotated: analog, dB</th><th class="n">Rotated: analog, 4× averaged</th></tr></thead>
+<tbody><tr><td>INT8 weights, INT8 activations (digital reference)</td><td class="n">28.1</td><td class="n">7.7</td><td class="n">41.0</td><td class="n">28.7</td><td class="n">33.5</td></tr><tr><td>INT4 weights, one scale per column</td><td class="n">13.5</td><td class="n">9.9</td><td class="n">20.2</td><td class="n">20.0</td><td class="n">20.1</td></tr><tr><td>INT4 mantissa + exponent per 64-row block (format Q)</td><td class="n">13.6</td><td class="n">10.7</td><td class="n">20.3</td><td class="n">19.9</td><td class="n">20.2</td></tr><tr><td>FP4 (E2M1) weights, one scale per column</td><td class="n">16.5</td><td class="n">9.6</td><td class="n">20.4</td><td class="n">20.0</td><td class="n">20.3</td></tr><tr><td>Log codes for weights and activations (format L)</td><td class="n">7.6</td><td class="n">6.9</td><td class="n">17.4</td><td class="n">17.3</td><td class="n">17.3</td></tr><tr><td>Ternary weights</td><td class="n">5.0</td><td class="n">4.8</td><td class="n">8.3</td><td class="n">8.2</td><td class="n">8.2</td></tr><tr><td>INT4 block weights, INT4 activations</td><td class="n">6.8</td><td class="n">6.4</td><td class="n">17.5</td><td class="n">17.4</td><td class="n">17.5</td></tr></tbody></table></div>
+<p class="note">Output SNR against exact arithmetic. "Analog" adds the TALL-SEG thermal noise at 1.15 fF per cell and an 8-bit converter. Data are synthetic stand-ins with four outlier channels, not a real model. Rotated INT4 weights keep 20.2 dB in exact digital arithmetic and 20.0 dB on the analog array: at this format the analog noise is invisible. Ternary needs a natively trained model.</p>
+<p class="src">Published support, not re-run here: QuaRot (NeurIPS 2024) reports 4-bit weights, activations and KV cache on Llama-2-70B within 0.47 perplexity; IBM's Analog Foundation Models (NeurIPS 2025) adapt LLMs to analog noise at the quality of 4-bit-weight, 8-bit-activation baselines; NVFP4 puts 4-bit elements with block scales into production on Blackwell.</p>
+</div></section>
+
+<section class="band" id="reuse"><div class="in">
+<h2>Weight reuse decides the system result</h2>
+<p>A 1 fJ MAC is cheaper than moving its weight. Fetching one 4-bit weight from stacked memory costs about 12,000 fJ at an assumed 3 pJ per bit, so the number of vectors computed per weight load matters more than the array.</p>
+<div class="grid2">
+<div><p class="note" style="margin:0 0 4px">fJ per MAC, including weight fetch and write</p><div class="scroll"><table><thead><tr><th class="n">Vectors per load</th><th class="n">TALL-SEG</th><th class="n">BASE + BORDER</th><th class="n">Digital INT4</th><th class="n">Digital INT8</th></tr></thead>
+<tbody><tr><td class="n">1</td><td class="n">12,007</td><td class="n">376</td><td class="n">12,022</td><td class="n">24,041</td></tr><tr><td class="n">16</td><td class="n">751</td><td class="n">24.6</td><td class="n">772</td><td class="n">1,541</td></tr><tr><td class="n">256</td><td class="n">47.9</td><td class="n">2.59</td><td class="n">68.7</td><td class="n">135</td></tr><tr><td class="n">4,096</td><td class="n">3.96</td><td class="n">1.22</td><td class="n">24.8</td><td class="n">46.9</td></tr><tr><td class="n">65,536</td><td class="n">1.21</td><td class="n">1.13</td><td class="n">22.0</td><td class="n">41.4</td></tr><tr><td class="n">resident</td><td class="n">1.03</td><td class="n">1.13</td><td class="n">21.9</td><td class="n">41.1</td></tr></tbody></table></div></div>
+<div class="find">
+<p><b>Per token of a 70-billion-weight model, array level:</b> 72 µJ with resident weights; 3.4 mJ when every weight is fetched once per 256 vectors; 0.18 mJ with a resident base and a rank-64 border; 9.4 mJ for digital INT8 at the same reuse.</p>
+<p><b>Residency has a price.</b> 70 billion cells at 0.5 µm² are 35,000 mm², about 62 reticle-size dies. Tying layers or serving smaller models is what makes a resident base fit.</p>
+<p class="note">The border carries 3 % of the numbers of a full 4096 × 4096 matrix at rank 64. The fetch energy is an assumption; vendors do not publish it.</p>
+</div></div>
+<div class="scroll" style="margin-top:26px"><table class="stack"><thead><tr><th>What is reused</th><th>Where it happens in ML</th><th>Uses per write</th><th>Change to the architecture</th></tr></thead><tbody>
+<tr><td>A layer's weights across tokens and sequences</td><td>Every model. Prefill: batch × tokens. Decode: batch only</td><td>10² to 10⁵</td><td>Weight-stationary SRAM-backed cells; the load is amortised (<code>n_reuse</code> in c01)</td></tr>
+<tr><td>One block of layers across depth</td><td>Tied or recursive transformers, with a small per-loop adapter</td><td>× loops</td><td>Resident base array used in a loop, rewritable low-rank border per loop (c04)</td></tr>
+<tr><td>A base model across fine-tunes</td><td>Serving many LoRA adapters of one base</td><td>Unbounded for the base</td><td>Same hardware: base resident, border swapped per tenant</td></tr>
+<tr><td>The network across solver steps</td><td>Diffusion steps, iterative refinement</td><td>steps × batch</td><td>Resident weights; no change to the tile</td></tr>
+<tr><td>Keys and values across later tokens</td><td>Attention with a KV cache: written once, read by every later query</td><td>Remaining context</td><td>Column-append write port: keys and values stored as columns of the array (gain-cell prior art, Leroux et al. 2025). Not modelled here</td></tr>
+<tr><td>One input vector across matrices</td><td>Q, K and V projections; the two up-projections of a gated FFN</td><td>2 to 3</td><td>Concatenate the matrices as columns on shared rows: one row drive serves them all</td></tr>
+<tr><td>A conversion's weights across repeats</td><td>Layers that need more precision</td><td><code>n_avg</code></td><td>Averaging knob in c01</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band alt" id="formats"><div class="in">
+<h2>Number formats: what each one turns the arithmetic into</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Format</th><th>What changes</th><th>In the analog array</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>Sign-magnitude binary</td><td>Multiply = capacitance × voltage; energy follows magnitude</td><td>Binary capacitor bank, complementary rows</td><td>Use (format Q). Offset or two-line coding leaves a common-mode that grows with rows</td></tr>
+<tr><td>Block floating point (MXFP4, NVFP4 scales)</td><td>One exponent or scale per block</td><td>A digital shift after each segment's conversion: free</td><td>Use for heavy-tailed data; adds nothing once the basis is rotated</td></tr>
+<tr><td>FP4 element (E2M1)</td><td>Eight magnitudes from 0.5 to 6, relative precision</td><td>Four binary capacitors and a decode at write time</td><td>+3 dB over INT4 on as-trained weights, equal after rotation</td></tr>
+<tr><td>Logarithmic</td><td>Multiply = add; accumulation needs an antilog</td><td>Add in time, antilog from an RC ramp, one unit capacitor (c03)</td><td>Works and removes the row DAC; no energy gain; 4-bit codes keep 17 dB</td></tr>
+<tr><td>Ternary, binary</td><td>Multiply = select</td><td>One unit capacitor per cell</td><td>Needs a natively trained model. Digital gets about 5× cheaper too, so the analog area lead shrinks</td></tr>
+<tr><td>Redundant digits</td><td>No carry chain; early digits may be wrong and corrected later</td><td>Redundant SAR: only the last 3 of 8 decisions need the quiet comparator. Dithered averaging</td><td>Use in the converter: it sets the 1 fJ floor</td></tr>
+<tr><td>Residue (RNS)</td><td>Carry-free modular digits</td><td>Phase wraps give the modulo for free</td><td>Reject here: every residue must be exact, and this regime is 5 to 6 noisy bits</td></tr>
+<tr><td>Unary, PWM, stochastic</td><td>Value = time or count</td><td>Pulse-width rows</td><td>2^B slots per vector: costs throughput past 4 bits</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="new"><div class="in">
+<h2>The co-designed architectures, executed</h2>
+<p class="note">16 configurations of the new views, run by executing each tile's Verilog-A. Ideal checks must be bit-true against the format's golden; typical checks allow ±1.5 LSB. SNR is over 192 results per configuration (80 at 1,024 rows).</p>
+<div class="scroll"><table><thead><tr><th>Tile</th><th>Configuration</th><th class="n">Ideal ok</th><th class="n">Typical ok</th><th class="n">Output SNR, dB</th><th class="n">±1.5 LSB</th><th class="n">fJ per MAC</th><th class="n">Issue, ns</th></tr></thead>
+<tbody><tr><td>c01_tall_seg</td><td>K = 16</td><td class="n">36/36</td><td class="n">36/36</td><td class="n">35.6</td><td class="n">100.0 %</td><td class="n">38.6</td><td class="n">1.00</td></tr><tr><td>c01_tall_seg</td><td>K = 64</td><td class="n">36/36</td><td class="n">36/36</td><td class="n">35.4</td><td class="n">100.0 %</td><td class="n">13.1</td><td class="n">1.00</td></tr><tr><td>c01_tall_seg</td><td>K = 256</td><td class="n">36/36</td><td class="n">35/36</td><td class="n">36.2</td><td class="n">100.0 %</td><td class="n">6.60</td><td class="n">1.00</td></tr><tr><td>c01_tall_seg</td><td>K = 1024</td><td class="n">36/36</td><td class="n">36/36</td><td class="n">33.1</td><td class="n">100.0 %</td><td class="n">4.97</td><td class="n">1.00</td></tr><tr><td>c01_tall_seg</td><td>K = 1024, 300 µV comparator</td><td class="n">36/36</td><td class="n">26/36</td><td class="n">27.3</td><td class="n">71.2 %</td><td class="n">4.22</td><td class="n">1.00</td></tr><tr><td>c01_tall_seg</td><td>K = 256 in 4 segments of 64</td><td class="n">36/36</td><td class="n">35/36</td><td class="n">34.0</td><td class="n">99.5 %</td><td class="n">13.1</td><td class="n">1.00</td></tr><tr><td>c01_tall_seg</td><td>K = 64, block exponents 0..2 per 16 rows</td><td class="n">36/36</td><td class="n">35/36</td><td class="n">35.3</td><td class="n">99.0 %</td><td class="n">38.6</td><td class="n">1.00</td></tr><tr><td>c01_tall_seg</td><td>K = 64, 4 conversions averaged</td><td class="n">36/36</td><td class="n">36/36</td><td class="n">37.3</td><td class="n">100.0 %</td><td class="n">52.3</td><td class="n">4.00</td></tr><tr><td>c01_tall_seg</td><td>K = 64, weights reloaded every vector</td><td class="n">36/36</td><td class="n">36/36</td><td class="n">35.4</td><td class="n">100.0 %</td><td class="n">19.1</td><td class="n">1.00</td></tr><tr><td>c03_log_ramp</td><td>K = 64, log codes</td><td class="n">36/36</td><td class="n">36/36</td><td class="n">32.7</td><td class="n">93.2 %</td><td class="n">8.87</td><td class="n">1.00</td></tr><tr><td>c03_log_ramp</td><td>K = 256, log codes</td><td class="n">36/36</td><td class="n">34/36</td><td class="n">30.6</td><td class="n">90.1 %</td><td class="n">2.55</td><td class="n">1.00</td></tr><tr><td>c04_lora_border</td><td>K = 64, base + rank-2 border</td><td class="n">36/36</td><td class="n">36/36</td><td class="n">34.1</td><td class="n">99.0 %</td><td class="n">18.0</td><td class="n">1.00</td></tr><tr><td>c04_lora_border</td><td>K = 256, base + rank-2 border</td><td class="n">36/36</td><td class="n">36/36</td><td class="n">34.3</td><td class="n">97.4 %</td><td class="n">8.11</td><td class="n">1.00</td></tr><tr><td>d01_dig_tree</td><td>K = 64, digital</td><td class="n">36/36</td><td class="n">36/36</td><td class="n">40.5</td><td class="n">100.0 %</td><td class="n">13.3</td><td class="n">0.50</td></tr><tr><td>d01_dig_tree</td><td>K = 256, digital</td><td class="n">36/36</td><td class="n">36/36</td><td class="n">41.8</td><td class="n">100.0 %</td><td class="n">13.1</td><td class="n">0.50</td></tr><tr><td>d01_dig_tree</td><td>K = 64, block exponents, digital</td><td class="n">36/36</td><td class="n">36/36</td><td class="n">41.6</td><td class="n">100.0 %</td><td class="n">13.3</td><td class="n">0.50</td></tr></tbody></table></div>
+<p class="note">Reloading weights every vector adds 6.0 fJ per MAC of write energy alone at 64 rows, before any fetch.</p>
+<div class="cards" style="margin-top:28px"><article class="card" id="c01_tall_seg">
+<div class="ch"><h3>TALL-SEG: tall segmented charge array</h3><p class="fam">Co-designed · data format Q · <code>arch/c01_tall_seg.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1016 214" width="1016" height="214" role="img" aria-label="Block diagram of TALL-SEG: tall segmented charge array"><defs><marker id="ah-c01_tall_seg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="66" class="bt">x[i]</text><text x="78.0" y="83" class="bs">sign + magnitude</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Row DAC</text><text x="250.0" y="83" class="bs">+|x|, −|x| wires</text><rect class="acc" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Cell array</text><text x="422.0" y="83" class="bs">|m| caps, one line</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">SAR per segment</text><text x="594.0" y="83" class="bs">vs dummy line</text><rect class="acc" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">Shift-add</text><text x="766.0" y="83" class="bs">× 2^e per block</text><rect class="io" x="876" y="44" width="124" height="52" rx="26.0"/><text x="938.0" y="66" class="bt">y[j]</text><text x="938.0" y="83" class="bs">±4 σ range</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-c01_tall_seg)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-c01_tall_seg)"/><text x="336.0" y="63.0" class="el">±V_x</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-c01_tall_seg)"/><text x="508.0" y="63.0" class="el">dV</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-c01_tall_seg)"/><text x="680.0" y="63.0" class="el">q</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-c01_tall_seg)"/><rect class="blk" x="360" y="130" width="124" height="52" rx="6"/><text x="422.0" y="152" class="bt">SRAM weight load</text><text x="422.0" y="169" class="bs">used n_reuse times</text><line x1="422.0" y1="130" x2="422.0" y2="98" class="wire" marker-end="url(#ah-c01_tall_seg)"/><text x="431.0" y="119" class="els">m, e</text></svg></div>
+<p>The array built for the data change. Activations are sign-magnitude and drive a complementary pair of row wires; each cell holds |m| unit capacitors on one column line, so the line carries the signed sum and no common-mode charge. One SAR converts each segment against a dummy line; the block exponent is a digital shift after the conversion. Averaging conversions trades time for precision per layer, and weights are SRAM-backed and reused across vectors.</p>
+<p class="eq"><code>p = Σ_i m_ij·x_i per segment → q = round(dV/(v_unit·lsb)) → y_j = Σ_g 2^e_gj·lsb·q_g</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>One conversion per column per segment: its cost divides by the rows it covers</li><li>Output SNR holds at 33 to 36 dB from 16 to 1,024 rows, as the thermal argument predicts</li><li>Block exponents cost no analog hardware; INT4 mantissas need no bit-slicing</li><li>Standard parts only: SRAM, metal capacitors, SAR</li></ul></div>
+<div><h4>Cons</h4><ul><li>Past about 500 rows per conversion the comparator must get quieter, so energy per MAC stops falling near 1 fJ</li><li>Line swing shrinks as 1/√rows: a 300 µV comparator fails at 1,024 rows (71 % of codes within ±1.5 LSB)</li><li>Needs data without outliers: rotation, per-column scales, ±4 σ output range</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks, 64 rows</dt><dd>36/36 · 36/36</dd></div>
+<div><dt>Output SNR, 64 rows</dt><dd>35.4 dB</dd></div>
+<div><dt>Executed, 64 × 4</dt><dd>13.1 fJ per MAC</dd></div>
+<div><dt>Projected, 4096 × 4096</dt><dd>1.03 fJ per MAC</dd></div>
+<div><dt>Projected efficiency</dt><dd>1,940 TOPS/W</dd></div>
+<div><dt>Projected density</dt><dd>2,024 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: Verma / EnCharge charge arrays; MXFP4 and NVFP4 block scaling; QuaRot statistics.</p>
+</article><article class="card" id="c04_lora_border">
+<div class="ch"><h3>BASE + BORDER: resident weights with a low-rank rewritable edge</h3><p class="fam">Co-designed · weight reuse · <code>arch/c04_lora_border.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1016 214" width="1016" height="214" role="img" aria-label="Block diagram of BASE + BORDER: resident weights with a low-rank rewritable edge"><defs><marker id="ah-c04_lora_border" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Row DAC</text><text x="250.0" y="83" class="bs">±|x| wires</text><rect class="acc" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Resident base</text><text x="422.0" y="83" class="bs">never rewritten</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="75" class="bt">SAR per column</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">Merge</text><text x="766.0" y="83" class="bs">base + U·h</text><rect class="io" x="876" y="44" width="124" height="52" rx="26.0"/><text x="938.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-c04_lora_border)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-c04_lora_border)"/><text x="336.0" y="63.0" class="el">±V_x</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-c04_lora_border)"/><text x="508.0" y="63.0" class="el">dV</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-c04_lora_border)"/><text x="680.0" y="63.0" class="el">q</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-c04_lora_border)"/><rect class="acc" x="188" y="130" width="124" height="52" rx="6"/><text x="250.0" y="152" class="bt">Border columns</text><text x="250.0" y="169" class="bs">V, rank r, rewritable</text><rect class="blk" x="360" y="130" width="124" height="52" rx="6"/><text x="422.0" y="152" class="bt">SAR ×r</text><text x="422.0" y="169" class="bs">h codes</text><line x1="312" y1="156.0" x2="358" y2="156.0" class="wire" marker-end="url(#ah-c04_lora_border)"/><rect class="blk" x="532" y="130" width="124" height="52" rx="6"/><text x="594.0" y="152" class="bt">U table</text><text x="594.0" y="169" class="bs">digital</text><line x1="484" y1="156.0" x2="530" y2="156.0" class="wire" marker-end="url(#ah-c04_lora_border)"/><path d="M250.0,96 V128" class="wire2" marker-end="url(#ah-c04_lora_border)"/><path d="M656,156.0 H766.0 V98" class="wire2" marker-end="url(#ah-c04_lora_border)"/><text x="773.0" y="148.0" class="els">U·h</text></svg></div>
+<p>Weights are split by how often they change. The base matrix, shared by every layer of a tied model and by every fine-tune, sits in the TALL-SEG array and is never rewritten in service. A few extra columns on the same rows hold V and compute h = V·x in the same charge share; a small digital table holds U and adds U·h to every output. Switching layer or tenant rewrites only the border.</p>
+<p class="eq"><code>W = W_base + U·V:  y_j = round((lsb_b·ADC(Σ m_ij x_i) + lsb_h·Σ_r U_jr·ADC(Σ V_ri x_i)) / YLSB)</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Weight traffic falls to 3 % of a full reload at rank 64 on a 4096×4096 layer</li><li>At 256 vectors per load: 2.6 fJ per MAC all-in, against 48 for reloading the full matrix</li><li>Border costs 1.6 % more columns and one digital add per rank and output</li><li>Bit-true in ideal mode; 34 dB output SNR at 64 and 256 rows</li></ul></div>
+<div><h4>Cons</h4><ul><li>The model must be trained or converted to base + low rank</li><li>A resident 70-billion-weight base needs about 35,000 mm² of cells at 0.5 µm²: layer tying or smaller models</li><li>Rank adds latency in the digital expansion</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks, 64 rows</dt><dd>36/36 · 36/36</dd></div>
+<div><dt>Output SNR, 64 rows</dt><dd>34.1 dB</dd></div>
+<div><dt>Executed, 64 × 4</dt><dd>18.0 fJ per MAC</dd></div>
+<div><dt>Projected, 4096 × 4096</dt><dd>1.13 fJ per MAC</dd></div>
+<div><dt>Projected efficiency</dt><dd>1,777 TOPS/W</dd></div>
+<div><dt>Projected density</dt><dd>1,993 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: LoRA; Relaxed Recursive Transformers (tied layers + layer-wise LoRA); multi-adapter serving; HT-AIMC lora_sidecar.</p>
+</article><article class="card" id="c03_log_ramp">
+<div class="ch"><h3>LOG-RAMP: multiply by adding times</h3><p class="fam">Co-designed · data format L (logarithmic) · <code>arch/c03_log_ramp.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1016 214" width="1016" height="214" role="img" aria-label="Block diagram of LOG-RAMP: multiply by adding times"><defs><marker id="ah-c03_log_ramp" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="66" class="bt">x code</text><text x="78.0" y="83" class="bs">sign + exponent</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Strobe timer</text><text x="250.0" y="83" class="bs">time = exponent</text><rect class="acc" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Cell</text><text x="422.0" y="83" class="bs">tap by q_w, 1 cap</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">Charge share</text><text x="594.0" y="83" class="bs">one line</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">SAR ×2</text><text x="766.0" y="83" class="bs">8 b</text><rect class="io" x="876" y="44" width="124" height="52" rx="26.0"/><text x="938.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-c03_log_ramp)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-c03_log_ramp)"/><text x="336.0" y="63.0" class="el">edge</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-c03_log_ramp)"/><text x="508.0" y="63.0" class="el">|x|·|w|</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-c03_log_ramp)"/><text x="680.0" y="63.0" class="el">dV</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-c03_log_ramp)"/><rect class="acc" x="360" y="130" width="124" height="52" rx="6"/><text x="422.0" y="152" class="bt">RC ramp, 7 taps</text><text x="422.0" y="169" class="bs">both polarities</text><line x1="422.0" y1="130" x2="422.0" y2="98" class="wire" marker-end="url(#ah-c03_log_ramp)"/><text x="431.0" y="119" class="els">antilog</text></svg></div>
+<p>A logarithmic format turns the multiply into an add of exponents. This tile does the add in time and takes the antilog from an RC decay: a global ramp falls one half-octave per step, each row fires a digital strobe at a time set by its exponent, and each cell samples the ramp tap selected by its weight exponent onto one unit capacitor. The sampled voltage is the product. Accumulation is ordinary charge sharing.</p>
+<p class="eq"><code>sample = v_ref·2^(−((7−q_x)+(7−q_w))/2) = v_ref·|x|·|w|;  dV_j = c_u·Σ_i ±sample / C_line</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>No row DAC and no analog row settling: rows carry one digital edge</li><li>Unit capacitors only: no weighted capacitors to match</li><li>Bit-true in ideal mode; 31 to 33 dB output SNR at the typical corner</li><li>Same thermal floor and area class as TALL-SEG</li></ul></div>
+<div><h4>Cons</h4><ul><li>4-bit log codes for both operands keep 17.4 dB of format SQNR: equal to INT4 for both, 3 dB below INT4 weights with 8-bit activations</li><li>No energy win: strobe and tap wires cost what the DAC cost</li><li>14 analog tap wires per column and picosecond strobe skew (1 ps per row modelled)</li><li>Newest idea here: no silicon prior art for the full scheme</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks, 64 rows</dt><dd>36/36 · 36/36</dd></div>
+<div><dt>Output SNR, 64 rows</dt><dd>32.7 dB</dd></div>
+<div><dt>Executed, 64 × 4</dt><dd>8.87 fJ per MAC</dd></div>
+<div><dt>Projected, 4096 × 4096</dt><dd>1.03 fJ per MAC</dd></div>
+<div><dt>Projected efficiency</dt><dd>1,951 TOPS/W</dd></div>
+<div><dt>Projected density</dt><dd>2,876 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: Logarithmic number systems; RC-decay log and antilog converters; TIMELY time interfaces; FP4 E2M1 as a semi-log code.</p>
+</article><article class="card" id="d01_dig_tree">
+<div class="ch"><h3>Digital adder tree on the same format</h3><p class="fam">Baseline · digital, data format Q · <code>arch/d01_dig_tree.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 844 128" width="844" height="128" role="img" aria-label="Block diagram of Digital adder tree on the same format"><defs><marker id="ah-d01_dig_tree" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="66" class="bt">x[i]</text><text x="78.0" y="83" class="bs">sign + magnitude</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Multipliers</text><text x="250.0" y="83" class="bs">4 b × 4 b per weight</text><rect class="acc" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Adder tree</text><text x="422.0" y="83" class="bs">pipelined, exact</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">Round</text><text x="594.0" y="83" class="bs">÷ YLSB, saturate</text><rect class="io" x="704" y="44" width="124" height="52" rx="26.0"/><text x="766.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-d01_dig_tree)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-d01_dig_tree)"/><text x="336.0" y="63.0" class="el">x·w</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-d01_dig_tree)"/><text x="508.0" y="63.0" class="el">Σ</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-d01_dig_tree)"/></svg></div>
+<p>The fair rival: the same numbers computed exactly by one small multiplier per weight and a pipelined adder tree per column. Its energy and area come from a transistor count per MAC, calibrated to TSMC&#x27;s measured 3 nm digital compute-in-memory macro.</p>
+<p class="eq"><code>y_j = Σ_i x_i·w_ij exactly → round(y_j / YLSB)</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Exact at any row count: no calibration, no noise budget</li><li>Also benefits from low-bit formats: a ternary MAC is about a fifth of an INT8 one</li><li>2 GHz pipeline regardless of rows</li></ul></div>
+<div><h4>Cons</h4><ul><li>Energy per MAC is flat in rows: about 22 fJ at 0.8 V for INT4 × 8-bit</li><li>About 13 µm² per MAC at 3 nm-class density</li><li>Voltage scaling trades speed for energy: 8.5 fJ at 0.5 V but 5× slower</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks, 64 rows</dt><dd>36/36 · 36/36</dd></div>
+<div><dt>Output SNR, 64 rows</dt><dd>40.5 dB</dd></div>
+<div><dt>Executed, 64 × 4</dt><dd>13.3 fJ per MAC</dd></div>
+<div><dt>Projected, 4096 × 4096</dt><dd>21.9 fJ per MAC</dd></div>
+<div><dt>Projected efficiency</dt><dd>91.5 TOPS/W</dd></div>
+<div><dt>Projected density</dt><dd>304 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: TSMC 3 nm digital CIM macros (ISSCC 2024, VLSI 2025); adder-tree DCIM; TPU MXU.</p>
+</article></div>
+</div></section>
+
+<section class="band alt" id="layer"><div class="in">
+<h2>One 4096 × 4096 layer, INT4 weights, 8-bit activations</h2>
+<div class="scroll"><table><thead><tr><th>Option</th><th class="n">fJ per MAC</th><th class="n">TOPS/W</th><th class="n">µm² per MAC</th><th class="n">TOPS/mm²</th><th>Precision</th></tr></thead>
+<tbody><tr class=""><td>c01 tall array, 512 rows per conversion</td><td class="n">1.99</td><td class="n">1,007</td><td class="n">2.36</td><td class="n">849</td><td>27 dB thermal, at 20 dB format SQNR</td></tr><tr class=""><td>c01 tall array, 2048 rows per conversion</td><td class="n">1.17</td><td class="n">1,713</td><td class="n">1.18</td><td class="n">1,690</td><td>27 dB thermal, at 20 dB format SQNR</td></tr><tr class=""><td>c01 tall array, 4096 rows per conversion</td><td class="n">1.03</td><td class="n">1,940</td><td class="n">0.99</td><td class="n">2,024</td><td>27 dB thermal, at 20 dB format SQNR</td></tr><tr class=""><td>c03 log-ramp array, 4096 rows per conversion</td><td class="n">1.03</td><td class="n">1,951</td><td class="n">0.70</td><td class="n">2,876</td><td>27 dB thermal, at 17 dB format SQNR</td></tr><tr class=""><td>c04 base + rank-64 border, 4096 rows per conversion</td><td class="n">1.13</td><td class="n">1,777</td><td class="n">1.00</td><td class="n">1,993</td><td>27 dB thermal, at 20 dB format SQNR</td></tr><tr class=""><td>c01 tall array, 4096 rows per conversion (pessimistic)</td><td class="n">2.06</td><td class="n">970</td><td class="n">2.18</td><td class="n">613</td><td>27 dB thermal, at 20 dB format SQNR</td></tr><tr class="dgr"><td>Digital adder tree, INT4 x 8 b, 0.8 V, 2 GHz</td><td class="n">21.9</td><td class="n">91.5</td><td class="n">13.2</td><td class="n">304</td><td>exact</td></tr><tr class="dgr"><td>Digital adder tree, INT4 x 8 b, 0.5 V, 0.4 GHz</td><td class="n">8.54</td><td class="n">234</td><td class="n">13.2</td><td class="n">60.8</td><td>exact</td></tr><tr class="dgr"><td>Digital adder tree, INT8 x 8 b, 0.8 V, 2 GHz</td><td class="n">41.1</td><td class="n">48.7</td><td class="n">24.7</td><td class="n">162</td><td>exact</td></tr><tr class="dgr"><td>Digital adder tree, ternary x 8 b, 0.8 V, 2 GHz</td><td class="n">8.91</td><td class="n">224</td><td class="n">5.36</td><td class="n">746</td><td>exact</td></tr><tr class="dgr"><td>TSMC 3 nm digital CIM, INT8, measured (VLSI 2025)</td><td class="n">16.1</td><td class="n">125</td><td class="n">–</td><td class="n">90.2</td><td>TOPS/W at 0.5 V, TOPS/mm2 at 1.1 V</td></tr><tr class="dgr"><td>TSMC 3 nm digital CIM, INT12, measured (ISSCC 2024)</td><td class="n">61.5</td><td class="n">32.5</td><td class="n">–</td><td class="n">55.0</td><td>measured</td></tr></tbody></table></div>
+<p class="note">Assumptions. Analog, nominal: 0.5 µm² cell (4 SRAM bits, switches, 1.05 fF of metal capacitor above), 400 µm² per 8-bit SAR with two per column, one vector per ns, comparator noise at half the line noise for 3 of 8 decisions. Pessimistic: 1.2 µm² cell, 800 µm² converter, 2× energy, 1.5 ns. Digital: 1,448 transistors per INT4 × 8-bit MAC, 110 million transistors per mm², 15 aJ per transistor at 0.8 V, which reproduces TSMC's measured INT8 macro within 2× on both axes. Against the 0.5 V digital point the energy lead is 8×. All in <code>sim/scale_codesign.py</code>.</p>
+</div></section>
+
+<section class="band" id="fix"><div class="in">
+<h2>Corrections to round one</h2>
+<ol class="steps">
+<li><b>The digital baseline was too weak.</b> Round one compared against a 1 GHz, 25 fJ, 80 µm² processing element. The new digital view (d01) is calibrated to TSMC's measured 3 nm macro, and all headline ratios now use it.</li>
+<li><b>The time-domain chain (n03) cannot be wave-pipelined as fast as claimed.</b> One row's data serves all columns, and edges reach it at data-dependent times. With that limit its socket throughput is 0.116 TOPS, not 0.250, and its 256 × 256 projection is 29.7 TOPS, not 64.</li>
+<li><b>Two-line columns do not scale to tall arrays.</b> Executing the first version of c04 at 256 rows passed only 12 of 36 typical checks: each line carried a common-mode charge that grows with rows, and a 0.9 % line mismatch turned it into error. The co-designed tiles now use complementary rows and one signal line.</li>
+<li><b>A bug in my own checker.</b> Its preprocessor substituted macro arguments one after another instead of at once. It was found by the same failing run and fixed; all 18 round-one tiles were re-run and remain bit-true.</li>
+</ol>
+</div></section>
+
+<section class="band first" id="baseline"><div class="in">
+<h2 class="part">Round one: 18 architectures at 4-bit × 4-bit</h2>
+<p class="lead">The original comparison, kept for reference: each architecture as a tile behind the same 16 × 4 socket, ranked by projected throughput at 256 × 256 against the round-one digital baseline (dashed line). CASP led that table.</p>
+<div class="figs">
+<div><b>225 TOPS</b><span>CASP, vs 131 digital</span></div>
+<div><b>282 TOPS/W</b><span>CASP, vs 79.8 digital</span></div>
+<div><b>191 TOPS/mm²</b><span>CASP, vs 25.0 digital</span></div>
+<div><b>0.41 LSB</b><span>CASP error beyond quantiser</span></div>
+</div>
+<div class="scroll"><table class="lg"><thead><tr><th>Architecture</th><th>Throughput, log scale, 0.1 to 400</th><th class="n">TOPS</th><th class="n">TOPS/W</th><th class="n">TOPS/mm²</th><th class="n">within ±1.5 LSB</th></tr></thead>
+<tbody><tr class="me"><td class="nm"><a href="#n08_casp"><span class="lf">CASP</span><span class="ls">n08_casp</span></a><span class="tg new">new</span></td>
+<td class="barc"><div class="bar"><i style="width:93.0%"></i></div></td>
+<td class="n">225</td><td class="n">282</td><td class="n">191</td><td class="n">100.0 %</td></tr><tr class=""><td class="nm"><a href="#n01_ascpa"><span class="lf">ASCPA</span><span class="ls">n01_ascpa</span></a><span class="tg new">new</span></td>
+<td class="barc"><div class="bar"><i style="width:86.5%"></i></div></td>
+<td class="n">131</td><td class="n">429</td><td class="n">117</td><td class="n">99.6 %</td></tr><tr class="ref"><td class="nm"><a href="#a10_sa_ref"><span class="lf">Digital weight-stationary systolic array</span><span class="ls">a10_sa_ref</span></a><span class="tg digital">digital</span></td>
+<td class="barc"><div class="bar"><i style="width:86.5%"></i></div></td>
+<td class="n">131</td><td class="n">79.8</td><td class="n">25.0</td><td class="n">100.0 %</td></tr><tr class=""><td class="nm"><a href="#n04_hybrid_msb"><span class="lf">Digital MSB / analog LSB, sparse ADC</span><span class="ls">n04_hybrid_msb</span></a><span class="tg new">new</span></td>
+<td class="barc"><div class="bar"><i style="width:79.8%"></i></div></td>
+<td class="n">74.9</td><td class="n">323</td><td class="n">148</td><td class="n">99.6 %</td></tr><tr class=""><td class="nm"><a href="#n07_cap_bp_pipe"><span class="lf">Charge domain, bit-parallel, pipelined SAR</span><span class="ls">n07_cap_bp_pipe</span></a><span class="tg new">new</span></td>
+<td class="barc"><div class="bar"><i style="width:78.2%"></i></div></td>
+<td class="n">65.5</td><td class="n">585</td><td class="n">157</td><td class="n">99.7 %</td></tr><tr class=""><td class="nm"><a href="#n03_tdac"><span class="lf">Time-domain accumulation chain</span><span class="ls">n03_tdac</span></a><span class="tg new">new</span></td>
+<td class="barc"><div class="bar"><i style="width:68.6%"></i></div></td>
+<td class="n">29.7</td><td class="n">599</td><td class="n">93.5</td><td class="n">91.4 %</td></tr><tr class=""><td class="nm"><a href="#a08_pwm_time"><span class="lf">TIMELY-style PWM inputs, integrator + TDC</span><span class="ls">a08_pwm_time</span></a><span class="tg existing">existing</span></td>
+<td class="barc"><div class="bar"><i style="width:61.0%"></i></div></td>
+<td class="n">15.8</td><td class="n">1,177</td><td class="n">115</td><td class="n">85.3 %</td></tr><tr class=""><td class="nm"><a href="#a05_cap_sram"><span class="lf">Charge-domain SRAM + capacitors, bit-serial</span><span class="ls">a05_cap_sram</span></a><span class="tg existing">existing</span></td>
+<td class="barc"><div class="bar"><i style="width:58.8%"></i></div></td>
+<td class="n">13.1</td><td class="n">148</td><td class="n">37.1</td><td class="n">88.6 %</td></tr><tr class=""><td class="nm"><a href="#n02_pingpong"><span class="lf">Ping-pong S&amp;H, one fast ADC per tile</span><span class="ls">n02_pingpong</span></a><span class="tg new">new</span></td>
+<td class="barc"><div class="bar"><i style="width:57.4%"></i></div></td>
+<td class="n">11.7</td><td class="n">318</td><td class="n">40.4</td><td class="n">84.0 %</td></tr><tr class=""><td class="nm"><a href="#n06_abft"><span class="lf">Checksum-guarded hot ADC</span><span class="ls">n06_abft</span></a><span class="tg new">new</span></td>
+<td class="barc"><div class="bar"><i style="width:55.6%"></i></div></td>
+<td class="n">10.1</td><td class="n">380</td><td class="n">29.5</td><td class="n">80.0 %</td></tr><tr class=""><td class="nm"><a href="#a01_xbar_tia"><span class="lf">Resistive crossbar, TIA + SAR per column</span><span class="ls">a01_xbar_tia</span></a><span class="tg existing">existing</span></td>
+<td class="barc"><div class="bar"><i style="width:55.4%"></i></div></td>
+<td class="n">9.89</td><td class="n">390</td><td class="n">29.0</td><td class="n">85.5 %</td></tr><tr class=""><td class="nm"><a href="#a06_vmode_rram"><span class="lf">NeuRRAM</span><span class="ls">a06_vmode_rram</span></a><span class="tg existing">existing</span></td>
+<td class="barc"><div class="bar"><i style="width:44.5%"></i></div></td>
+<td class="n">4.01</td><td class="n">305</td><td class="n">71.2</td><td class="n">69.3 %</td></tr><tr class=""><td class="nm"><a href="#n05_os_accum"><span class="lf">Output-stationary analog integrator</span><span class="ls">n05_os_accum</span></a><span class="tg new">new</span></td>
+<td class="barc"><div class="bar"><i style="width:37.9%"></i></div></td>
+<td class="n">2.32</td><td class="n">155</td><td class="n">6.81</td><td class="n">84.6 %</td></tr><tr class=""><td class="nm"><a href="#a09_gain_cell"><span class="lf">2T eDRAM gain cell, bit-serial</span><span class="ls">a09_gain_cell</span></a><span class="tg existing">existing</span></td>
+<td class="barc"><div class="bar"><i style="width:34.5%"></i></div></td>
+<td class="n">1.75</td><td class="n">59.4</td><td class="n">5.94</td><td class="n">73.3 %</td></tr><tr class=""><td class="nm"><a href="#a03_xbar_cco"><span class="lf">HERMES</span><span class="ls">a03_xbar_cco</span></a><span class="tg existing">existing</span></td>
+<td class="barc"><div class="bar"><i style="width:34.1%"></i></div></td>
+<td class="n">1.70</td><td class="n">86.2</td><td class="n">15.2</td><td class="n">86.4 %</td></tr><tr class=""><td class="nm"><a href="#a07_mram_rsum"><span class="lf">Samsung</span><span class="ls">a07_mram_rsum</span></a><span class="tg existing">existing</span></td>
+<td class="barc"><div class="bar"><i style="width:24.0%"></i></div></td>
+<td class="n">0.73</td><td class="n">89.0</td><td class="n">1.44</td><td class="n">100.0 %</td></tr><tr class=""><td class="nm"><a href="#a02_xbar_isaac"><span class="lf">ISAAC</span><span class="ls">a02_xbar_isaac</span></a><span class="tg existing">existing</span></td>
+<td class="barc"><div class="bar"><i style="width:14.0%"></i></div></td>
+<td class="n">0.32</td><td class="n">145</td><td class="n">9.95</td><td class="n">72.9 %</td></tr><tr class=""><td class="nm"><a href="#a04_flash_subvt"><span class="lf">Mythic</span><span class="ls">a04_flash_subvt</span></a><span class="tg existing">existing</span></td>
+<td class="barc"><div class="bar"><i style="width:12.9%"></i></div></td>
+<td class="n">0.29</td><td class="n">220</td><td class="n">0.99</td><td class="n">43.5 %</td></tr></tbody></table></div>
+<p class="cap">256×256 numbers are first-order projections from each tile's own parameters, with placeholder 16 nm-class areas. Accuracy comes from executing each tile's Verilog-A on 960 socket results at the typical corner.</p>
+</div></section>
+
+<section class="band" id="findings"><div class="in grid2">
+<div class="find"><h2>What round one showed</h2>
+<p><b>Conversions per MAC decide throughput.</b> Every bit-serial tile (ISAAC, Mythic flash, bit-serial charge SRAM, NeuRRAM, gain cell, MRAM) converts four times per output. At 256 rows each plane also needs a 12-bit ADC to stay exact. These tiles sit at the bottom of the table whatever their device.</p>
+<p><b>Pipelining the reduction is what beats the systolic array.</b> ASCPA and CASP pass charge packets from stage to stage like a systolic partial-sum bus, so the tile accepts a new vector every hop and converts once at the end. At the socket CASP already reaches 0.219 TOPS against 0.128 for the round-one digital baseline.</p>
+<p><b>Accuracy follows the storage element, not the readout.</b> Charge-domain tiles that convert once per output stay at 0.4 to 0.5 LSB of error beyond the quantiser; the bit-serial charge tile reaches 0.9 LSB because shift-add multiplies its plane ADC noise. Resistive NVM tiles sit at 1.1 to 1.6 LSB from programming error and drift spread. Sub-threshold flash reaches 2.7 LSB at 2 mV of V_T error.</p>
+</div>
+<div class="find"><h2>How round two changes the reading</h2>
+<p><b>The lever is rows per conversion, not the pipeline.</b> At 16 rows every tile is dominated by its converters. The co-designed array reaches the same accuracy class with one conversion per 4,096 rows.</p>
+<p><b>Charge passing remains the option for vector rate.</b> CASP and ASCPA accept a vector every hop, but each hop is an active transfer of the whole line charge, about 0.75 fJ per MAC in the model, close to the passive array's total.</p>
+<p><b>Device conclusions stand.</b> Capacitor arrays keep 0.4 to 0.5 LSB of error; resistive and flash arrays do not reach it at these spreads.</p>
+</div></div></section>
+
+<section class="band alt" id="verify"><div class="in">
+<h2>How every tile was verified</h2>
+<p>VerA is a Zig program and needs Zig master on the path. This workspace cannot download Zig, Nix packages or PyPI wheels, so <code>vera</code> itself could not be built or run here. Instead the library follows VerA v0.23.0's documentation and the VAMS conformance suite's fixtures, both cloned and read, and each tile was checked in four steps:</p>
+<ol class="pipe">
+<li><b>Preprocess and parse</b>`include, `define with arguments, `ifdef / `elsif, every module, port, parameter and array</li>
+<li><b>Lint</b>Undeclared names, analog operators in events or run-time loops (LRM 4.5.15), bus access by variable index (E0352), contributions in events, missing <code>from</code> ranges</li>
+<li><b>Execute the event code</b>Each tile's own initial_step and start-event Verilog-A, with Verilog integer rules and the IEEE 1364 random stream (it matches the suite's reference digits exactly)</li>
+<li><b>Replay the testbench</b>The same handshake on the 50 ps grid, three activation streams, ideal and typical, plus 960 typical-corner results per round-one tile</li>
+</ol>
+<p class="note">Not covered without VerA: its finiteness proofs (W0650), the continuous half's numerics (transition edges, ddt, the idt energy meter) and OSDI export. Run <code>./run_all.sh</code> on a machine with VerA. An ideal run must print no <code>ok=0</code>; any one there is a model bug.</p>
+</div></section>
+
+<section class="band" id="socket"><div class="in">
+<h2>Round one: 16×4 socket results</h2>
+<p class="note">Checks: 12 codes × 3 streams. Error is rms beyond the 0.29 LSB of an ideal quantiser, over 960 results per tile. Latency is start to done; issue interval is start to rdy.</p>
+<div class="scroll"><table><thead><tr><th>Tile</th><th class="n">Ideal ok</th><th class="n">Typical ok</th><th class="n">Error, LSB</th><th class="n">±1.5 LSB</th><th class="n">Latency, ns</th><th class="n">Issue, ns</th><th class="n">pJ / MVM</th><th class="n">TOPS</th><th class="n">TOPS/W</th></tr></thead>
+<tbody><tr><td><a href="#n08_casp">n08_casp</a></td><td class="n">36/36</td><td class="n">36/36</td>
+<td class="n">0.41</td><td class="n">100.0 %</td><td class="n">3.35</td><td class="n">0.58</td>
+<td class="n">2.82</td><td class="n">0.219</td><td class="n">45.4</td></tr><tr><td><a href="#n01_ascpa">n01_ascpa</a></td><td class="n">36/36</td><td class="n">35/36</td>
+<td class="n">0.47</td><td class="n">99.6 %</td><td class="n">4.00</td><td class="n">1.00</td>
+<td class="n">2.85</td><td class="n">0.128</td><td class="n">44.9</td></tr><tr><td><a href="#n03_tdac">n03_tdac</a></td><td class="n">36/36</td><td class="n">31/36</td>
+<td class="n">0.89</td><td class="n">91.4 %</td><td class="n">1.80</td><td class="n">1.10</td>
+<td class="n">0.37</td><td class="n">0.116</td><td class="n">349</td></tr><tr><td><a href="#n04_hybrid_msb">n04_hybrid_msb</a></td><td class="n">36/36</td><td class="n">36/36</td>
+<td class="n">0.46</td><td class="n">99.6 %</td><td class="n">2.55</td><td class="n">1.75</td>
+<td class="n">2.29</td><td class="n">0.073</td><td class="n">55.9</td></tr><tr><td><a href="#n07_cap_bp_pipe">n07_cap_bp_pipe</a></td><td class="n">36/36</td><td class="n">36/36</td>
+<td class="n">0.47</td><td class="n">99.7 %</td><td class="n">2.50</td><td class="n">2.00</td>
+<td class="n">2.53</td><td class="n">0.064</td><td class="n">50.6</td></tr><tr><td><a href="#a10_sa_ref">a10_sa_ref</a></td><td class="n">36/36</td><td class="n">36/36</td>
+<td class="n">0.10</td><td class="n">100.0 %</td><td class="n">20.0</td><td class="n">1.00</td>
+<td class="n">1.80</td><td class="n">0.128</td><td class="n">71.1</td></tr><tr><td><a href="#a01_xbar_tia">a01_xbar_tia</a></td><td class="n">36/36</td><td class="n">36/36</td>
+<td class="n">1.14</td><td class="n">85.5 %</td><td class="n">3.50</td><td class="n">3.50</td>
+<td class="n">2.60</td><td class="n">0.037</td><td class="n">49.2</td></tr><tr><td><a href="#n02_pingpong">n02_pingpong</a></td><td class="n">36/36</td><td class="n">33/36</td>
+<td class="n">1.16</td><td class="n">84.0 %</td><td class="n">5.50</td><td class="n">4.00</td>
+<td class="n">3.79</td><td class="n">0.032</td><td class="n">33.8</td></tr><tr><td><a href="#n06_abft">n06_abft</a></td><td class="n">36/36</td><td class="n">33/36</td>
+<td class="n">1.30</td><td class="n">80.0 %</td><td class="n">3.10</td><td class="n">3.10</td>
+<td class="n">4.27</td><td class="n">0.041</td><td class="n">30.0</td></tr><tr><td><a href="#n05_os_accum">n05_os_accum</a></td><td class="n">36/36</td><td class="n">35/36</td>
+<td class="n">1.15</td><td class="n">84.6 %</td><td class="n">5.40</td><td class="n">5.40</td>
+<td class="n">2.98</td><td class="n">0.024</td><td class="n">42.9</td></tr><tr><td><a href="#a08_pwm_time">a08_pwm_time</a></td><td class="n">36/36</td><td class="n">35/36</td>
+<td class="n">1.17</td><td class="n">85.3 %</td><td class="n">8.32</td><td class="n">8.32</td>
+<td class="n">1.47</td><td class="n">0.015</td><td class="n">87.1</td></tr><tr><td><a href="#a05_cap_sram">a05_cap_sram</a></td><td class="n">36/36</td><td class="n">32/36</td>
+<td class="n">0.92</td><td class="n">88.6 %</td><td class="n">10.0</td><td class="n">10.0</td>
+<td class="n">9.25</td><td class="n">0.013</td><td class="n">13.8</td></tr><tr><td><a href="#a06_vmode_rram">a06_vmode_rram</a></td><td class="n">36/36</td><td class="n">17/36</td>
+<td class="n">1.62</td><td class="n">69.3 %</td><td class="n">32.7</td><td class="n">32.7</td>
+<td class="n">3.56</td><td class="n">0.004</td><td class="n">35.9</td></tr><tr><td><a href="#a03_xbar_cco">a03_xbar_cco</a></td><td class="n">36/36</td><td class="n">36/36</td>
+<td class="n">1.09</td><td class="n">86.4 %</td><td class="n">77.3</td><td class="n">77.3</td>
+<td class="n">16.0</td><td class="n">0.002</td><td class="n">8.00</td></tr><tr><td><a href="#a02_xbar_isaac">a02_xbar_isaac</a></td><td class="n">36/36</td><td class="n">27/36</td>
+<td class="n">1.51</td><td class="n">72.9 %</td><td class="n">13.9</td><td class="n">13.9</td>
+<td class="n">9.34</td><td class="n">0.009</td><td class="n">13.7</td></tr><tr><td><a href="#a09_gain_cell">a09_gain_cell</a></td><td class="n">36/36</td><td class="n">28/36</td>
+<td class="n">1.39</td><td class="n">73.3 %</td><td class="n">16.2</td><td class="n">16.2</td>
+<td class="n">9.21</td><td class="n">0.008</td><td class="n">13.9</td></tr><tr><td><a href="#a07_mram_rsum">a07_mram_rsum</a></td><td class="n">36/36</td><td class="n">36/36</td>
+<td class="n">0.10</td><td class="n">100.0 %</td><td class="n">12.7</td><td class="n">12.7</td>
+<td class="n">4.59</td><td class="n">0.010</td><td class="n">27.9</td></tr><tr><td><a href="#a04_flash_subvt">a04_flash_subvt</a></td><td class="n">36/36</td><td class="n">7/36</td>
+<td class="n">2.66</td><td class="n">43.5 %</td><td class="n">60.4</td><td class="n">60.4</td>
+<td class="n">9.01</td><td class="n">0.002</td><td class="n">14.2</td></tr></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="scale"><div class="in">
+<h2>Round one: projected to a 256×256 MVM</h2>
+<p class="note">Same equations as each tile's header, with bitline time constants growing with rows, 16-row stages for ASCPA and CASP, and the bit-serial plane ADCs kept at 8 bits. Coral notes mark what breaks at this size.</p>
+<div class="scroll"><table><thead><tr><th>Tile</th><th class="n">TOPS</th><th class="n">TOPS/W</th><th class="n">mm²</th><th class="n">TOPS/mm²</th><th class="n">fJ / MAC</th><th class="n">Conv / MAC</th><th class="n">Latency, ns</th><th>Scaling flags</th></tr></thead>
+<tbody><tr><td><a href="#n08_casp">n08_casp</a></td><td class="n">225</td><td class="n">282</td>
+<td class="n">1.174</td><td class="n">191</td><td class="n">7.08</td><td class="n">0.0039</td>
+<td class="n">7.55</td><td class="fl">–</td></tr><tr><td><a href="#n01_ascpa">n01_ascpa</a></td><td class="n">131</td><td class="n">429</td>
+<td class="n">1.118</td><td class="n">117</td><td class="n">4.67</td><td class="n">0.0039</td>
+<td class="n">10.0</td><td class="fl">–</td></tr><tr><td><a href="#n03_tdac">n03_tdac</a></td><td class="n">29.7</td><td class="n">599</td>
+<td class="n">0.317</td><td class="n">93.5</td><td class="n">3.34</td><td class="n">0.0039</td>
+<td class="n">27.4</td><td class="fl">–</td></tr><tr><td><a href="#n04_hybrid_msb">n04_hybrid_msb</a></td><td class="n">74.9</td><td class="n">323</td>
+<td class="n">0.506</td><td class="n">148</td><td class="n">6.19</td><td class="n">0.0035</td>
+<td class="n">2.55</td><td class="fl">–</td></tr><tr><td><a href="#n07_cap_bp_pipe">n07_cap_bp_pipe</a></td><td class="n">65.5</td><td class="n">585</td>
+<td class="n">0.417</td><td class="n">157</td><td class="n">3.42</td><td class="n">0.0039</td>
+<td class="n">2.50</td><td class="fl">–</td></tr><tr><td><a href="#a10_sa_ref">a10_sa_ref</a></td><td class="n">131</td><td class="n">79.8</td>
+<td class="n">5.243</td><td class="n">25.0</td><td class="n">25.1</td><td class="n">0.0000</td>
+<td class="n">512</td><td class="fl">–</td></tr><tr><td><a href="#a01_xbar_tia">a01_xbar_tia</a></td><td class="n">9.89</td><td class="n">390</td>
+<td class="n">0.341</td><td class="n">29.0</td><td class="n">5.13</td><td class="n">0.0039</td>
+<td class="n">13.3</td><td class="fl">IR drop 17 % at 256 rows</td></tr><tr><td><a href="#n02_pingpong">n02_pingpong</a></td><td class="n">11.7</td><td class="n">318</td>
+<td class="n">0.288</td><td class="n">40.4</td><td class="n">6.29</td><td class="n">0.0039</td>
+<td class="n">15.3</td><td class="fl">IR drop 17 % at 256 rows</td></tr><tr><td><a href="#n06_abft">n06_abft</a></td><td class="n">10.1</td><td class="n">380</td>
+<td class="n">0.343</td><td class="n">29.5</td><td class="n">5.27</td><td class="n">0.0039</td>
+<td class="n">13.0</td><td class="fl">IR drop 17 % at 256 rows</td></tr><tr><td><a href="#n05_os_accum">n05_os_accum</a></td><td class="n">2.32</td><td class="n">155</td>
+<td class="n">0.341</td><td class="n">6.81</td><td class="n">12.9</td><td class="n">0.0039</td>
+<td class="n">56.4</td><td class="fl">–</td></tr><tr><td><a href="#a08_pwm_time">a08_pwm_time</a></td><td class="n">15.8</td><td class="n">1,177</td>
+<td class="n">0.137</td><td class="n">115</td><td class="n">1.70</td><td class="n">0.0039</td>
+<td class="n">8.32</td><td class="fl">IR drop 17 % at 256 rows</td></tr><tr><td><a href="#a05_cap_sram">a05_cap_sram</a></td><td class="n">13.1</td><td class="n">148</td>
+<td class="n">0.353</td><td class="n">37.1</td><td class="n">13.5</td><td class="n">0.0156</td>
+<td class="n">10.0</td><td class="fl">plane ADC needs 12 b at 256 rows</td></tr><tr><td><a href="#a06_vmode_rram">a06_vmode_rram</a></td><td class="n">4.01</td><td class="n">305</td>
+<td class="n">0.056</td><td class="n">71.2</td><td class="n">6.55</td><td class="n">0.0156</td>
+<td class="n">32.7</td><td class="fl">plane ADC needs 12 b at 256 rows; 94 µV per product unit at 256 rows</td></tr><tr><td><a href="#a03_xbar_cco">a03_xbar_cco</a></td><td class="n">1.70</td><td class="n">86.2</td>
+<td class="n">0.111</td><td class="n">15.2</td><td class="n">23.2</td><td class="n">0.0039</td>
+<td class="n">77.3</td><td class="fl">IR drop 17 % at 256 rows</td></tr><tr><td><a href="#a02_xbar_isaac">a02_xbar_isaac</a></td><td class="n">0.32</td><td class="n">145</td>
+<td class="n">0.032</td><td class="n">9.95</td><td class="n">13.8</td><td class="n">0.0156</td>
+<td class="n">411</td><td class="fl">IR drop 17 % at 256 rows; plane ADC needs 12 b at 256 rows</td></tr><tr><td><a href="#a09_gain_cell">a09_gain_cell</a></td><td class="n">1.75</td><td class="n">59.4</td>
+<td class="n">0.295</td><td class="n">5.94</td><td class="n">33.7</td><td class="n">0.0156</td>
+<td class="n">74.7</td><td class="fl">plane ADC needs 12 b at 256 rows</td></tr><tr><td><a href="#a07_mram_rsum">a07_mram_rsum</a></td><td class="n">0.73</td><td class="n">89.0</td>
+<td class="n">0.509</td><td class="n">1.44</td><td class="n">22.5</td><td class="n">0.0938</td>
+<td class="n">179</td><td class="fl">–</td></tr><tr><td><a href="#a04_flash_subvt">a04_flash_subvt</a></td><td class="n">0.29</td><td class="n">220</td>
+<td class="n">0.294</td><td class="n">0.99</td><td class="n">9.08</td><td class="n">0.0156</td>
+<td class="n">450</td><td class="fl">plane ADC needs 12 b at 256 rows</td></tr></tbody></table></div>
+</div></section>
+
+<section class="band" id="budget"><div class="in">
+<h2>Round one: where each tile's error comes from</h2>
+<p class="note">Error beyond the quantiser, rms LSB, at the typical corner. Each effect was switched to its neutral value alone (Lesson 4), and its share is the variance it removed. The four largest are shown.</p>
+<div class="brow"><div class="bn"><a href="#a10_sa_ref">a10_sa_ref</a></div><div class="bb"><i class="s9" style="width:1.5%"></i></div>
+<div class="bv">0.10</div><div class="bl">quantisation only</div></div><div class="brow"><div class="bn"><a href="#a07_mram_rsum">a07_mram_rsum</a></div><div class="bb"><i class="s9" style="width:1.5%"></i></div>
+<div class="bv">0.10</div><div class="bl">quantisation only</div></div><div class="brow"><div class="bn"><a href="#n08_casp">n08_casp</a></div><div class="bb"><i class="s0" style="width:6.8%" title="sigma_adc 0.26 LSB"></i><i class="s1" style="width:4.5%" title="sigma_ci 0.21 LSB"></i><i class="s2" style="width:3.7%" title="sigma_os 0.19 LSB"></i><i class="s3" style="width:0.5%" title="sigma_alpha 0.07 LSB"></i></div>
+<div class="bv">0.41</div><div class="bl"><span class="k s0"></span>sigma_adc 0.26 <span class="k s1"></span>sigma_ci 0.21 <span class="k s2"></span>sigma_os 0.19 <span class="k s3"></span>sigma_alpha 0.07</div></div><div class="brow"><div class="bn"><a href="#n04_hybrid_msb">n04_hybrid_msb</a></div><div class="bb"><i class="s0" style="width:6.3%" title="sigma_cp 0.37 LSB"></i><i class="s1" style="width:4.6%" title="sigma_os 0.31 LSB"></i><i class="s2" style="width:3.3%" title="sigma_adc 0.27 LSB"></i><i class="s3" style="width:2.5%" title="ktc_on 0.23 LSB"></i></div>
+<div class="bv">0.46</div><div class="bl"><span class="k s0"></span>sigma_cp 0.37 <span class="k s1"></span>sigma_os 0.31 <span class="k s2"></span>sigma_adc 0.27 <span class="k s3"></span>ktc_on 0.23</div></div><div class="brow"><div class="bn"><a href="#n01_ascpa">n01_ascpa</a></div><div class="bb"><i class="s0" style="width:4.0%" title="sigma_ci 0.27 LSB"></i><i class="s1" style="width:3.8%" title="sigma_adc 0.27 LSB"></i><i class="s2" style="width:2.7%" title="sigma_alpha 0.22 LSB"></i><i class="s3" style="width:2.6%" title="sigma_os 0.22 LSB"></i></div>
+<div class="bv">0.47</div><div class="bl"><span class="k s0"></span>sigma_ci 0.27 <span class="k s1"></span>sigma_adc 0.27 <span class="k s2"></span>sigma_alpha 0.22 <span class="k s3"></span>sigma_os 0.22</div></div><div class="brow"><div class="bn"><a href="#n07_cap_bp_pipe">n07_cap_bp_pipe</a></div><div class="bb"><i class="s0" style="width:8.3%" title="sigma_cp 0.34 LSB"></i><i class="s1" style="width:3.8%" title="ktc_on 0.23 LSB"></i><i class="s2" style="width:3.6%" title="sigma_adc 0.22 LSB"></i><i class="s3" style="width:1.9%" title="sigma_os 0.16 LSB"></i></div>
+<div class="bv">0.47</div><div class="bl"><span class="k s0"></span>sigma_cp 0.34 <span class="k s1"></span>ktc_on 0.23 <span class="k s2"></span>sigma_adc 0.22 <span class="k s3"></span>sigma_os 0.16</div></div><div class="brow"><div class="bn"><a href="#n03_tdac">n03_tdac</a></div><div class="bb"><i class="s0" style="width:25.8%" title="sigma_tl 0.85 LSB"></i><i class="s1" style="width:4.7%" title="sigma_tdc 0.36 LSB"></i><i class="s2" style="width:2.8%" title="sigma_j 0.28 LSB"></i><i class="s3" style="width:0.1%" title="kn 0.05 LSB"></i></div>
+<div class="bv">0.89</div><div class="bl"><span class="k s0"></span>sigma_tl 0.85 <span class="k s1"></span>sigma_tdc 0.36 <span class="k s2"></span>sigma_j 0.28 <span class="k s3"></span>kn 0.05</div></div><div class="brow"><div class="bn"><a href="#a05_cap_sram">a05_cap_sram</a></div><div class="bb"><i class="s0" style="width:18.4%" title="sigma_os 0.76 LSB"></i><i class="s1" style="width:16.4%" title="sigma_adc 0.72 LSB"></i></div>
+<div class="bv">0.92</div><div class="bl"><span class="k s0"></span>sigma_os 0.76 <span class="k s1"></span>sigma_adc 0.72</div></div><div class="brow"><div class="bn"><a href="#a03_xbar_cco">a03_xbar_cco</a></div><div class="bb"><i class="s0" style="width:20.7%" title="sigma_g 0.86 LSB"></i><i class="s1" style="width:12.7%" title="sigma_nu 0.67 LSB"></i><i class="s2" style="width:4.5%" title="sigma_cco 0.40 LSB"></i><i class="s3" style="width:1.1%" title="g_min 0.20 LSB"></i></div>
+<div class="bv">1.09</div><div class="bl"><span class="k s0"></span>sigma_g 0.86 <span class="k s1"></span>sigma_nu 0.67 <span class="k s2"></span>sigma_cco 0.40 <span class="k s3"></span>g_min 0.20</div></div><div class="brow"><div class="bn"><a href="#a01_xbar_tia">a01_xbar_tia</a></div><div class="bb"><i class="s0" style="width:20.0%" title="sigma_g 0.77 LSB"></i><i class="s1" style="width:13.0%" title="sigma_nu 0.62 LSB"></i><i class="s2" style="width:5.4%" title="rn 0.40 LSB"></i><i class="s3" style="width:3.4%" title="sigma_adc 0.32 LSB"></i></div>
+<div class="bv">1.14</div><div class="bl"><span class="k s0"></span>sigma_g 0.77 <span class="k s1"></span>sigma_nu 0.62 <span class="k s2"></span>rn 0.40 <span class="k s3"></span>sigma_adc 0.32</div></div><div class="brow"><div class="bn"><a href="#n05_os_accum">n05_os_accum</a></div><div class="bb"><i class="s0" style="width:24.1%" title="sigma_g 0.80 LSB"></i><i class="s1" style="width:14.2%" title="sigma_nu 0.62 LSB"></i><i class="s2" style="width:3.8%" title="rn 0.32 LSB"></i><i class="s3" style="width:0.6%" title="g_min 0.13 LSB"></i></div>
+<div class="bv">1.15</div><div class="bl"><span class="k s0"></span>sigma_g 0.80 <span class="k s1"></span>sigma_nu 0.62 <span class="k s2"></span>rn 0.32 <span class="k s3"></span>g_min 0.13</div></div><div class="brow"><div class="bn"><a href="#n02_pingpong">n02_pingpong</a></div><div class="bb"><i class="s0" style="width:15.6%" title="sigma_g 0.80 LSB"></i><i class="s1" style="width:14.1%" title="sigma_nu 0.76 LSB"></i><i class="s2" style="width:4.6%" title="rn 0.43 LSB"></i><i class="s3" style="width:2.7%" title="sigma_adc 0.33 LSB"></i></div>
+<div class="bv">1.16</div><div class="bl"><span class="k s0"></span>sigma_g 0.80 <span class="k s1"></span>sigma_nu 0.76 <span class="k s2"></span>rn 0.43 <span class="k s3"></span>sigma_adc 0.33</div></div><div class="brow"><div class="bn"><a href="#a08_pwm_time">a08_pwm_time</a></div><div class="bb"><i class="s0" style="width:19.2%" title="sigma_g 0.84 LSB"></i><i class="s1" style="width:14.6%" title="sigma_nu 0.74 LSB"></i><i class="s2" style="width:5.7%" title="sigma_os 0.46 LSB"></i><i class="s3" style="width:1.7%" title="sigma_tdc 0.25 LSB"></i></div>
+<div class="bv">1.17</div><div class="bl"><span class="k s0"></span>sigma_g 0.84 <span class="k s1"></span>sigma_nu 0.74 <span class="k s2"></span>sigma_os 0.46 <span class="k s3"></span>sigma_tdc 0.25</div></div><div class="brow"><div class="bn"><a href="#n06_abft">n06_abft</a></div><div class="bb"><i class="s0" style="width:17.6%" title="sigma_g 0.86 LSB"></i><i class="s1" style="width:16.1%" title="sigma_nu 0.83 LSB"></i><i class="s2" style="width:4.4%" title="sigma_os 0.43 LSB"></i><i class="s3" style="width:4.3%" title="sigma_fast 0.43 LSB"></i></div>
+<div class="bv">1.30</div><div class="bl"><span class="k s0"></span>sigma_g 0.86 <span class="k s1"></span>sigma_nu 0.83 <span class="k s2"></span>sigma_os 0.43 <span class="k s3"></span>sigma_fast 0.43</div></div><div class="brow"><div class="bn"><a href="#a09_gain_cell">a09_gain_cell</a></div><div class="bb"><i class="s0" style="width:25.2%" title="sigma_vt 0.86 LSB"></i><i class="s1" style="width:15.7%" title="sigma_adc 0.67 LSB"></i><i class="s2" style="width:7.1%" title="sigma_os 0.45 LSB"></i><i class="s3" style="width:3.9%" title="rn 0.34 LSB"></i></div>
+<div class="bv">1.39</div><div class="bl"><span class="k s0"></span>sigma_vt 0.86 <span class="k s1"></span>sigma_adc 0.67 <span class="k s2"></span>sigma_os 0.45 <span class="k s3"></span>rn 0.34</div></div><div class="brow"><div class="bn"><a href="#a02_xbar_isaac">a02_xbar_isaac</a></div><div class="bb"><i class="s0" style="width:20.0%" title="sigma_os 0.87 LSB"></i><i class="s1" style="width:14.4%" title="sigma_g 0.74 LSB"></i><i class="s2" style="width:13.2%" title="sigma_nu 0.71 LSB"></i><i class="s3" style="width:6.8%" title="sigma_adc 0.51 LSB"></i></div>
+<div class="bv">1.51</div><div class="bl"><span class="k s0"></span>sigma_os 0.87 <span class="k s1"></span>sigma_g 0.74 <span class="k s2"></span>sigma_nu 0.71 <span class="k s3"></span>sigma_adc 0.51</div></div><div class="brow"><div class="bn"><a href="#a06_vmode_rram">a06_vmode_rram</a></div><div class="bb"><i class="s0" style="width:37.3%" title="sigma_g 1.26 LSB"></i><i class="s1" style="width:19.0%" title="sigma_os 0.90 LSB"></i><i class="s2" style="width:4.6%" title="sigma_cmp 0.44 LSB"></i></div>
+<div class="bv">1.62</div><div class="bl"><span class="k s0"></span>sigma_g 1.26 <span class="k s1"></span>sigma_os 0.90 <span class="k s2"></span>sigma_cmp 0.44</div></div><div class="brow"><div class="bn"><a href="#a04_flash_subvt">a04_flash_subvt</a></div><div class="bb"><i class="s0" style="width:77.2%" title="sigma_vt 2.33 LSB"></i><i class="s1" style="width:22.8%" title="sigma_os 1.27 LSB"></i></div>
+<div class="bv">2.66</div><div class="bl"><span class="k s0"></span>sigma_vt 2.33 <span class="k s1"></span>sigma_os 1.27</div></div>
+</div></section>
+
+<section class="band alt" id="catalogue"><div class="in">
+<h2>Round one: the 18 architectures</h2>
+<p class="note">Ordered by projected throughput class. The highlighted block is what makes each one different. Dashed lanes are side paths: digital MSB, reference calibration, refresh.</p>
+<div class="cards"><article class="card" id="n08_casp">
+<div class="ch"><h3>CASP: Calibrated Analog Systolic Pipeline (new)</h3><p class="fam">Proposed here · combined · <code>arch/n08_casp.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1188 300" width="1188" height="300" role="img" aria-label="Block diagram of CASP: Calibrated Analog Systolic Pipeline (new)"><defs><marker id="ah-n08_casp" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Row DAC</text><text x="250.0" y="83" class="bs">4 b</text><rect class="acc" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Stage 1</text><text x="422.0" y="83" class="bs">LSB caps</text><rect class="acc" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">Stage n</text><text x="594.0" y="83" class="bs">prescaled α</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">7-b SAR ×3</text><text x="766.0" y="83" class="bs">interleaved</text><rect class="blk" x="876" y="44" width="124" height="52" rx="6"/><text x="938.0" y="66" class="bt">Merge</text><text x="938.0" y="83" class="bs">y_d/4 + code_a</text><rect class="io" x="1048" y="44" width="124" height="52" rx="26.0"/><text x="1110.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-n08_casp)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-n08_casp)"/><text x="336.0" y="63.0" class="el">V_x</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-n08_casp)"/><text x="508.0" y="63.0" class="el">Q·α</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-n08_casp)"/><text x="680.0" y="63.0" class="el">Q</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-n08_casp)"/><text x="852.0" y="63.0" class="el">code_a</text><line x1="1000" y1="70.0" x2="1046" y2="70.0" class="wire" marker-end="url(#ah-n08_casp)"/><rect class="blk" x="532" y="130" width="124" height="52" rx="6"/><text x="594.0" y="152" class="bt">AND + adder tree</text><text x="594.0" y="169" class="bs">bit 2, exact</text><path d="M78.0,96 V156.0 H530" class="wire2" marker-end="url(#ah-n08_casp)"/><path d="M656,156.0 H938.0 V98" class="wire2" marker-end="url(#ah-n08_casp)"/><text x="945.0" y="148.0" class="els">y_d</text><rect class="acc" x="360" y="216" width="124" height="52" rx="6"/><text x="422.0" y="238" class="bt">Reference chain</text><text x="422.0" y="255" class="bs">w = +1 every row</text><rect class="blk" x="532" y="216" width="124" height="52" rx="6"/><text x="594.0" y="238" class="bt">9-b SAR</text><text x="594.0" y="255" class="bs">every 4th vector</text><line x1="484" y1="242.0" x2="530" y2="242.0" class="wire" marker-end="url(#ah-n08_casp)"/><path d="M250.0,96 V242.0 H358" class="wire2" marker-end="url(#ah-n08_casp)"/><path d="M656,242.0 H766.0 V98" class="wire2" marker-end="url(#ah-n08_casp)"/><text x="773.0" y="234.0" class="els">g_cal</text></svg></div>
+<p>The proposal this study converged on. The weight MSB runs in exact digital logic; the two LSBs travel as charge packets through systolic stages with prescaled capacitors; a reference column with known weights runs beside the data, and its ratio recalibrates the ADC reference in the background; three interleaved 7-bit ADCs per column keep up with the hop rate.</p>
+<p class="eq"><code>code = y_d/4 + round(g_cal·(Q⁺−Q⁻)/4); g_cal ← (1−μ)·g_cal + μ·Σx / Q_ref</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Highest projected throughput: 225 TOPS at 256×256, 1.7× the digital systolic array</li><li>0.41 LSB excess, 100 % of socket checks within ±1.5 LSB</li><li>Reference calibration removes common α drift that ASCPA cannot</li><li>7-bit ADCs: lower energy per conversion than 8-bit designs</li></ul></div>
+<div><h4>Cons</h4><ul><li>Area of packet capacitors and three ADCs per column (1.2 mm² projected)</li><li>Most complex tile: digital lane, charge chain and calibration loop</li><li>Energy per MAC (7 fJ) above the pure charge-domain pipeline</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 36/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>0.41 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>3.35 / 0.58 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>225 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>282 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>191 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: Combines n04 (digital MSB), n01 (charge passing), a reference column with background calibration, interleaved 7-bit ADCs.</p>
+</article><article class="card" id="n01_ascpa">
+<div class="ch"><h3>ASCPA: analog systolic charge passing</h3><p class="fam">Proposed · charge domain · <code>arch/n01_ascpa.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1188 128" width="1188" height="128" role="img" aria-label="Block diagram of ASCPA: analog systolic charge passing"><defs><marker id="ah-n01_ascpa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Row DAC</text><text x="250.0" y="83" class="bs">4 b</text><rect class="acc" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Stage 1</text><text x="422.0" y="83" class="bs">rows 0–3, +P₁</text><rect class="acc" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">Stage 2</text><text x="594.0" y="83" class="bs">+P₂</text><rect class="acc" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">Stage n</text><text x="766.0" y="83" class="bs">+P_n</text><rect class="blk" x="876" y="44" width="124" height="52" rx="6"/><text x="938.0" y="66" class="bt">SAR ×2 IL</text><text x="938.0" y="83" class="bs">8 b</text><rect class="io" x="1048" y="44" width="124" height="52" rx="26.0"/><text x="1110.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-n01_ascpa)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-n01_ascpa)"/><text x="336.0" y="63.0" class="el">V_x</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-n01_ascpa)"/><text x="508.0" y="63.0" class="el">Q·α</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-n01_ascpa)"/><text x="680.0" y="63.0" class="el">Q·α</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-n01_ascpa)"/><text x="852.0" y="63.0" class="el">Q</text><line x1="1000" y1="70.0" x2="1046" y2="70.0" class="wire" marker-end="url(#ah-n01_ascpa)"/></svg></div>
+<p>The reduction dimension is cut into stages of a few rows. Each stage adds its charge-domain partial sum to a charge packet that hops to the next stage, exactly like a systolic partial-sum bus, and only the end of the chain converts. Every stage works on a different vector, so the tile accepts a new vector every hop.</p>
+<p class="eq"><code>Q ← α·(Q + α^−hops·P_s) + kT/C, s = 1..n_st; one SAR per column at the end</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>A new vector every max(hop, conversion / interleave): 1 ns, 3.5× the throughput of a01 at 16×4</li><li>One conversion per output after the whole reduction</li><li>Prescaling stage capacitors by α^−hops cancels the nominal transfer loss</li><li>Error 0.47 LSB, 99.6 % of codes within ±1.5 LSB</li></ul></div>
+<div><h4>Cons</h4><ul><li>Packet capacitors and switches per stage per line cost area (1.1 mm² at 256×256)</li><li>Common α drift is not cancelled by prescaling</li><li>Charge injection per hop accumulates (tied with ADC noise as the largest error term)</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 35/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>0.47 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>4.00 / 1.00 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>131 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>429 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>117 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: Close prior art: CASCADE (MICRO 2019), TIMELY analog buffers, YOCO 2.0; TPU partial-sum bus.</p>
+</article><article class="card" id="n03_tdac">
+<div class="ch"><h3>Time-domain accumulation chain</h3><p class="fam">Proposed · time domain · <code>arch/n03_tdac.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1016 128" width="1016" height="128" role="img" aria-label="Block diagram of Time-domain accumulation chain"><defs><marker id="ah-n03_tdac" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="66" class="bt">x[i], w</text><text x="78.0" y="83" class="bs">delay codes</text><rect class="acc" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Stage 1</text><text x="250.0" y="83" class="bs">τ0 + τ·x·w</text><rect class="acc" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="75" class="bt">Stage 2</text><rect class="acc" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="75" class="bt">Stage NR</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">TDC ×2 IL</text><text x="766.0" y="83" class="bs">Δt⁺ − Δt⁻</text><rect class="io" x="876" y="44" width="124" height="52" rx="26.0"/><text x="938.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-n03_tdac)"/><text x="164.0" y="63.0" class="el">edge</text><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-n03_tdac)"/><text x="336.0" y="63.0" class="el">edge</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-n03_tdac)"/><text x="508.0" y="63.0" class="el">edge</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-n03_tdac)"/><text x="680.0" y="63.0" class="el">Δt</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-n03_tdac)"/></svg></div>
+<p>Each row is a programmable delay stage. An edge launched at the top of each column picks up τ0 + τ_lsb·x·w; a positive and a negative line race, and one TDC measures the difference. Edges are wavefronts marching through the stages, with no charge, current or voltage ADC. One row&#x27;s data serves every column, so the next vector must wait out the spread of edge arrivals, which grows as √rows.</p>
+<p class="eq"><code>Δt_j = Σ_i τ_lsb·x_i·(w⁺ − w⁻)_ij + jitter; TDC LSB = 4·τ_lsb</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Lowest socket energy: 0.37 pJ per MVM, 349 TOPS/W</li><li>Fully digital-process friendly: delay cells and TDCs</li><li>Static line offsets calibrate out</li></ul></div>
+<div><h4>Cons</h4><ul><li>Edge-arrival spread across columns caps the vector rate: 1.1 ns at 16 rows, 4.4 ns at 256</li><li>Delay-cell gain mismatch (2 %) is the dominant error: 0.9 LSB excess, 91 % within ±1.5 LSB</li><li>Jitter grows as √K; the cell is a small multiplier, area is a guess</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 31/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>0.89 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>1.80 / 1.10 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>29.7 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>599 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>93.5 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: Close prior art: TIMELY time interfaces, delay-line MAC macros, Samsung MRAM TDC.</p>
+</article><article class="card" id="n04_hybrid_msb">
+<div class="ch"><h3>Digital MSB / analog LSB, sparse ADC</h3><p class="fam">Proposed · hybrid · <code>arch/n04_hybrid_msb.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1188 214" width="1188" height="214" role="img" aria-label="Block diagram of Digital MSB / analog LSB, sparse ADC"><defs><marker id="ah-n04_hybrid_msb" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Row DAC</text><text x="250.0" y="83" class="bs">4 b</text><rect class="blk" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Cap array</text><text x="422.0" y="83" class="bs">bits 1..0</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">Coarse comp</text><text x="594.0" y="83" class="bs">skip if small</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">SAR ×NC</text><text x="766.0" y="83" class="bs">7 b</text><rect class="acc" x="876" y="44" width="124" height="52" rx="6"/><text x="938.0" y="66" class="bt">Merge</text><text x="938.0" y="83" class="bs">y_d/4 + code_a</text><rect class="io" x="1048" y="44" width="124" height="52" rx="26.0"/><text x="1110.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-n04_hybrid_msb)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-n04_hybrid_msb)"/><text x="336.0" y="63.0" class="el">V_x</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-n04_hybrid_msb)"/><text x="508.0" y="63.0" class="el">dV</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-n04_hybrid_msb)"/><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-n04_hybrid_msb)"/><text x="852.0" y="63.0" class="el">code_a</text><line x1="1000" y1="70.0" x2="1046" y2="70.0" class="wire" marker-end="url(#ah-n04_hybrid_msb)"/><rect class="acc" x="188" y="130" width="124" height="52" rx="6"/><text x="250.0" y="152" class="bt">AND + adder tree</text><text x="250.0" y="169" class="bs">bit 2, exact</text><path d="M78.0,96 V156.0 H186" class="wire2" marker-end="url(#ah-n04_hybrid_msb)"/><path d="M312,156.0 H938.0 V98" class="wire2" marker-end="url(#ah-n04_hybrid_msb)"/><text x="945.0" y="148.0" class="els">y_d</text></svg></div>
+<p>The weight MSB is computed by digital AND and adder trees and is exact; only the two LSBs ride in the charge domain, so every analog error is scaled by 3/7 and the ADC needs 7 bits. A coarse comparator skips conversions too small to change the code.</p>
+<p class="eq"><code>|w| = 4m₂ + 2m₁ + m₀: y = Σ x·s·4m₂ (digital, exact) + Σ x·s·(2m₁+m₀) (charge)</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Analog error halves: 0.46 LSB excess, 99.6 % within ±1.5 LSB</li><li>Fewer ADC bits: faster and cheaper conversion</li><li>Skipped conversions save energy on sparse partials</li></ul></div>
+<div><h4>Cons</h4><ul><li>Digital adder tree per output adds area and 4 fJ per MAC</li><li>Two datapaths to verify and align</li><li>Conversion still bounds throughput (1.75 ns issue)</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 36/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>0.46 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>2.55 / 1.75 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>74.9 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>323 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>148 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: Close prior art: digital CIM (TSMC), Newton adaptive ADC, RAELLA, HT-AIMC sign early exit.</p>
+</article><article class="card" id="n07_cap_bp_pipe">
+<div class="ch"><h3>Charge domain, bit-parallel, pipelined SAR</h3><p class="fam">Research rank 1 · charge domain · <code>arch/n07_cap_bp_pipe.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1016 128" width="1016" height="128" role="img" aria-label="Block diagram of Charge domain, bit-parallel, pipelined SAR"><defs><marker id="ah-n07_cap_bp_pipe" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Row DAC</text><text x="250.0" y="83" class="bs">4 b</text><rect class="acc" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Cap array</text><text x="422.0" y="83" class="bs">bank A | B</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">Charge share</text><text x="594.0" y="83" class="bs">C_line</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">SAR ×NC</text><text x="766.0" y="83" class="bs">8 b, pipelined</text><rect class="io" x="876" y="44" width="124" height="52" rx="26.0"/><text x="938.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-n07_cap_bp_pipe)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-n07_cap_bp_pipe)"/><text x="336.0" y="63.0" class="el">V_x</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-n07_cap_bp_pipe)"/><text x="508.0" y="63.0" class="el">Q</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-n07_cap_bp_pipe)"/><text x="680.0" y="63.0" class="el">dV</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-n07_cap_bp_pipe)"/></svg></div>
+<p>The charge-domain array driven by 4-bit row DACs (bit-parallel), one conversion per column per vector, and two capacitor banks so the next vector computes while this one converts.</p>
+<p class="eq"><code>dV_j = Vdd·c_u·Σ_i (x_i/15)·(C⁺−C⁻)_ij / C_line; two banks overlap compute and convert</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Best energy and density balance projected: 585 TOPS/W, 157 TOPS/mm² at 256×256</li><li>0.47 LSB excess, 99.7 % within ±1.5 LSB</li><li>No drift, no IR drop, standard CMOS</li></ul></div>
+<div><h4>Cons</h4><ul><li>Throughput bounded by one SAR per column (2 ns issue)</li><li>Two capacitor banks double the cell area</li><li>Row DAC accuracy enters directly</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 36/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>0.47 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>2.50 / 2.00 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>65.5 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>585 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>157 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: Verma / EnCharge multi-bit inputs, YOCO 2.0 switched-capacitor MAC, pipelined SAR CIM macros.</p>
+</article><article class="card" id="a10_sa_ref">
+<div class="ch"><h3>Digital weight-stationary systolic array</h3><p class="fam">Baseline · digital · <code>arch/a10_sa_ref.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 844 128" width="844" height="128" role="img" aria-label="Block diagram of Digital weight-stationary systolic array"><defs><marker id="ah-a10_sa_ref" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Skew regs</text><text x="250.0" y="83" class="bs">stagger rows</text><rect class="acc" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">PE array</text><text x="422.0" y="83" class="bs">MAC, psum ↓</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="75" class="bt">Deskew</text><rect class="io" x="704" y="44" width="124" height="52" rx="26.0"/><text x="766.0" y="66" class="bt">y[j]</text><text x="766.0" y="83" class="bs">exact</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-a10_sa_ref)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-a10_sa_ref)"/><text x="336.0" y="63.0" class="el">x →</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-a10_sa_ref)"/><text x="508.0" y="63.0" class="el">psum</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-a10_sa_ref)"/></svg></div>
+<p>The reference every analog tile has to beat. NR × NC MAC processing elements; activations flow right, partial sums flow down. Bit-exact, one vector per 1 ns clock, latency NR + NC cycles.</p>
+<p class="eq"><code>y_j = Σ_i x_i·w_ij exactly; one vector per clock once the pipe is full</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Bit-exact: no calibration, no drift, no error budget</li><li>One vector per clock regardless of K</li><li>Scales with the process node</li></ul></div>
+<div><h4>Cons</h4><ul><li>25 fJ per MAC including registers: about 80 TOPS/W</li><li>One PE per weight: 5.2 mm² at 256×256 with the placeholder PE area</li><li>Weights must be loaded; latency grows as K + N</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 36/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>0.10 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>20.0 / 1.00 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>131 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>79.8 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>25.0 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: TPU-style MXU; HT-AIMC sa_top / sa_pe / sa_edge.</p>
+</article><article class="card" id="a01_xbar_tia">
+<div class="ch"><h3>Resistive crossbar, TIA + SAR per column</h3><p class="fam">Existing · current domain · <code>arch/a01_xbar_tia.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1016 128" width="1016" height="128" role="img" aria-label="Block diagram of Resistive crossbar, TIA + SAR per column"><defs><marker id="ah-a01_xbar_tia" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="66" class="bt">x[i]</text><text x="78.0" y="83" class="bs">4-bit codes</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Row DAC</text><text x="250.0" y="83" class="bs">amplitude, 4 b</text><rect class="acc" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Crossbar</text><text x="422.0" y="83" class="bs">G⁺/G⁻ pairs</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">TIA ×NC</text><text x="594.0" y="83" class="bs">I → V</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">SAR ×NC</text><text x="766.0" y="83" class="bs">8 b</text><rect class="io" x="876" y="44" width="124" height="52" rx="26.0"/><text x="938.0" y="66" class="bt">y[j]</text><text x="938.0" y="83" class="bs">8-bit code</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-a01_xbar_tia)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-a01_xbar_tia)"/><text x="336.0" y="63.0" class="el">V_i</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-a01_xbar_tia)"/><text x="508.0" y="63.0" class="el">I_j</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-a01_xbar_tia)"/><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-a01_xbar_tia)"/></svg></div>
+<p>The textbook analog MVM. Every row is driven at once by a 4-bit amplitude DAC, Ohm and Kirchhoff do the multiply-accumulate on the bitline, and each column has its own TIA and SAR. One conversion per column per vector.</p>
+<p class="eq"><code>I_j = Σ_i (G⁺−G⁻)_ij · v_rd·x_i/15 → TIA → 8-bit SAR, LSB = 4 y-units</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>One conversion per output: the lowest conversions per MAC of any NVM design</li><li>Dense non-volatile weights, no weight traffic</li><li>Simple timing: DAC, settle, convert</li></ul></div>
+<div><h4>Cons</h4><ul><li>Device spread dominates: programming error and drift spread give 1.1 LSB of excess error at 16 rows</li><li>IR drop reaches 17 % at 256 rows with 2 Ω per cell: needs segmenting or compensation</li><li>TIA static power costs as much energy as the ADC</li><li>Not pipelined: issue interval = settle + convert</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 36/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>1.14 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>3.50 / 3.50 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>9.89 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>390 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>29.0 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: ISAAC / PUMA cells, TetraMem MLC RRAM, IBM HERMES PCM pairs. Scaling flags: IR drop 17 % at 256 rows.</p>
+</article><article class="card" id="n02_pingpong">
+<div class="ch"><h3>Ping-pong S&amp;H, one fast ADC per tile</h3><p class="fam">Proposed · current domain · <code>arch/n02_pingpong.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1188 128" width="1188" height="128" role="img" aria-label="Block diagram of Ping-pong S&amp;H, one fast ADC per tile"><defs><marker id="ah-n02_pingpong" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="75" class="bt">Row DAC</text><rect class="blk" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Crossbar</text><text x="422.0" y="83" class="bs">G⁺/G⁻</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="75" class="bt">TIA ×NC</text><rect class="acc" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">S&amp;H A | B</text><text x="766.0" y="83" class="bs">ping-pong</text><rect class="blk" x="876" y="44" width="124" height="52" rx="6"/><text x="938.0" y="66" class="bt">Fast ADC</text><text x="938.0" y="83" class="bs">1 per tile</text><rect class="io" x="1048" y="44" width="124" height="52" rx="26.0"/><text x="1110.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-n02_pingpong)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-n02_pingpong)"/><text x="336.0" y="63.0" class="el">V_i</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-n02_pingpong)"/><text x="508.0" y="63.0" class="el">I</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-n02_pingpong)"/><text x="680.0" y="63.0" class="el">V</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-n02_pingpong)"/><text x="852.0" y="63.0" class="el">mux</text><line x1="1000" y1="70.0" x2="1046" y2="70.0" class="wire" marker-end="url(#ah-n02_pingpong)"/></svg></div>
+<p>The a01 crossbar with one fast shared ADC and two sample-and-hold banks per column: while the ADC walks through vector n, the array reads vector n + 1 into the other bank.</p>
+<p class="eq"><code>t_iss = max(t_read, NC·t_conv) instead of t_read + NC·t_conv</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>4× fewer ADCs than a01 at the same accuracy</li><li>Throughput set by the slower of read and convert</li><li>40 TOPS/mm² projected vs 29 for a01</li></ul></div>
+<div><h4>Cons</h4><ul><li>Still ADC-bound at NC × t_conv per vector</li><li>Hold droop and S&amp;H kT/C on the last columns</li><li>Same device spread and IR drop as a01</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 33/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>1.16 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>5.50 / 4.00 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>11.7 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>318 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>40.4 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: ISAAC overlapped read; pipelined SAR banks. Scaling flags: IR drop 17 % at 256 rows.</p>
+</article><article class="card" id="n06_abft">
+<div class="ch"><h3>Checksum-guarded hot ADC</h3><p class="fam">Proposed · current domain + ABFT · <code>arch/n06_abft.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1188 128" width="1188" height="128" role="img" aria-label="Block diagram of Checksum-guarded hot ADC"><defs><marker id="ah-n06_abft" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="75" class="bt">Row DAC</text><rect class="blk" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Crossbar</text><text x="422.0" y="83" class="bs">+ checksum col</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="75" class="bt">TIA ×(NC+1)</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">Fast ADC</text><text x="766.0" y="83" class="bs">150 ps/bit</text><rect class="acc" x="876" y="44" width="124" height="52" rx="6"/><text x="938.0" y="66" class="bt">Checksum test</text><text x="938.0" y="83" class="bs">|c_c − Σc_j| ≤ 3</text><rect class="io" x="1048" y="44" width="124" height="52" rx="26.0"/><text x="1110.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-n06_abft)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-n06_abft)"/><text x="336.0" y="63.0" class="el">V_i</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-n06_abft)"/><text x="508.0" y="63.0" class="el">I</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-n06_abft)"/><text x="680.0" y="63.0" class="el">V</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-n06_abft)"/><text x="852.0" y="63.0" class="el">codes</text><line x1="1000" y1="70.0" x2="1046" y2="70.0" class="wire" marker-end="url(#ah-n06_abft)"/><text x="1024.0" y="63.0" class="el">ok</text><path d="M938.0,44 C938.0,14 766.0,14 766.0,42" class="loop" marker-end="url(#ah-n06_abft)"/><text x="852.0" y="18" class="ll">mismatch: reconvert at 250 ps/bit</text></svg></div>
+<p>The a01 crossbar plus one checksum column. ADCs first run fast (150 ps per bit, more noise, rare bit errors); when the checksum disagrees with the column sum, every column is converted again at the safe speed.</p>
+<p class="eq"><code>w_c = Σ_j w_j; accept if |c_c − Σ c_j| ≤ 3, else reconvert at the safe speed</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Catches column-local faults: bit errors, noise bursts, stuck cells</li><li>Faster on average than a01 (3.1 ns vs 3.5 ns)</li><li>Detection costs one extra column and ADC</li></ul></div>
+<div><h4>Cons</h4><ul><li>Cannot see gain errors common to all columns</li><li>Retries make latency data-dependent</li><li>Device spread untouched: 1.3 LSB excess</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 33/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>1.30 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>3.10 / 3.10 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>10.1 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>380 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>29.5 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: Algorithm-based fault tolerance (Huang &amp; Abraham 1984); HT-AIMC checksum column + abft_check. Scaling flags: IR drop 17 % at 256 rows.</p>
+</article><article class="card" id="n05_os_accum">
+<div class="ch"><h3>Output-stationary analog integrator</h3><p class="fam">Proposed · current domain · <code>arch/n05_os_accum.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1016 128" width="1016" height="128" role="img" aria-label="Block diagram of Output-stationary analog integrator"><defs><marker id="ah-n05_os_accum" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="75" class="bt">Row DAC</text><rect class="blk" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Sub-array g</text><text x="422.0" y="83" class="bs">4 rows each</text><rect class="acc" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">Integrator</text><text x="594.0" y="83" class="bs">holds partial sum</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">SAR ×NC</text><text x="766.0" y="83" class="bs">8 b</text><rect class="io" x="876" y="44" width="124" height="52" rx="26.0"/><text x="938.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-n05_os_accum)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-n05_os_accum)"/><text x="336.0" y="63.0" class="el">V_i</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-n05_os_accum)"/><text x="508.0" y="63.0" class="el">I_g</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-n05_os_accum)"/><text x="680.0" y="63.0" class="el">v</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-n05_os_accum)"/><path d="M594.0,44 C594.0,14 422.0,14 422.0,42" class="loop" marker-end="url(#ah-n05_os_accum)"/><text x="508.0" y="18" class="ll">for each group g = 1..n_grp</text></svg></div>
+<p>Short sub-arrays take turns on one integrator per column; the integrator is the output-stationary PE that holds the partial sum, and only the final sum is converted. Short bitlines keep IR drop negligible.</p>
+<p class="eq"><code>v ← v·(1−leak) + (I⁺−I⁻)_g / i_unit for each sub-array g; convert once</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>IR drop at 256 rows falls from 17 % to under 1 % (4-row segments)</li><li>One conversion after the whole reduction</li><li>Same NVM density as a01</li></ul></div>
+<div><h4>Cons</h4><ul><li>Sequential groups: 5.4 ns at 16×4 and 56 ns at 256 rows</li><li>Integrator leak and swing limit</li><li>Device spread unchanged: 1.15 LSB excess</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 35/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>1.15 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>5.40 / 5.40 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>2.32 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>155 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>6.81 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: Close prior art: charge-sharing weighted accumulator (arXiv 2026, 1023 TOPS/W), SC partial-sum CIM.</p>
+</article><article class="card" id="a08_pwm_time">
+<div class="ch"><h3>TIMELY-style PWM inputs, integrator + TDC</h3><p class="fam">Existing · time domain · <code>arch/a08_pwm_time.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1016 128" width="1016" height="128" role="img" aria-label="Block diagram of TIMELY-style PWM inputs, integrator + TDC"><defs><marker id="ah-a08_pwm_time" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">DTC</text><text x="250.0" y="83" class="bs">pulse x·t_pwm</text><rect class="blk" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Crossbar</text><text x="422.0" y="83" class="bs">G⁺/G⁻</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">Integrator</text><text x="594.0" y="83" class="bs">Q on C_int</text><rect class="acc" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">VTC + TDC</text><text x="766.0" y="83" class="bs">8 b, 20 ps</text><rect class="io" x="876" y="44" width="124" height="52" rx="26.0"/><text x="938.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-a08_pwm_time)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-a08_pwm_time)"/><text x="336.0" y="63.0" class="el">pulse</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-a08_pwm_time)"/><text x="508.0" y="63.0" class="el">I</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-a08_pwm_time)"/><text x="680.0" y="63.0" class="el">V</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-a08_pwm_time)"/></svg></div>
+<p>Inputs become pulse widths (DTC), column currents integrate on a capacitor, and the voltage is converted to time and measured by a TDC. No voltage DAC and no SAR; time does the scaling.</p>
+<p class="eq"><code>Q_j = Σ_i (G⁺−G⁻)·v_rd·x_i·t_pwm; V = Q/C → VTC → TDC (2^8·20 ps)</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Cheap interfaces: DTC and TDC instead of DAC and SAR</li><li>High projected efficiency: 1177 TOPS/W at 256×256</li><li>One conversion per output</li></ul></div>
+<div><h4>Cons</h4><ul><li>Same device spread as any crossbar: 1.2 LSB excess</li><li>Pulse-width mismatch and jitter add per row</li><li>IR drop identical to a01; TDC full range grows as 2^B</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 35/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>1.17 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>8.32 / 8.32 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>15.8 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>1,177 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>115 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: TIMELY (ISCA 2020): DTC/TDC interfaces, analog local buffers. Scaling flags: IR drop 17 % at 256 rows.</p>
+</article><article class="card" id="a05_cap_sram">
+<div class="ch"><h3>Charge-domain SRAM + capacitors, bit-serial</h3><p class="fam">Existing · charge domain · <code>arch/a05_cap_sram.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1188 128" width="1188" height="128" role="img" aria-label="Block diagram of Charge-domain SRAM + capacitors, bit-serial"><defs><marker id="ah-a05_cap_sram" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Bit slicer</text><text x="250.0" y="83" class="bs">4 planes</text><rect class="acc" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">SRAM + caps</text><text x="422.0" y="83" class="bs">|w|·C_u per cell</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">Charge share</text><text x="594.0" y="83" class="bs">C_line</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">SAR ×NC</text><text x="766.0" y="83" class="bs">8 b per plane</text><rect class="blk" x="876" y="44" width="124" height="52" rx="6"/><text x="938.0" y="75" class="bt">Shift-add</text><rect class="io" x="1048" y="44" width="124" height="52" rx="26.0"/><text x="1110.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-a05_cap_sram)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-a05_cap_sram)"/><text x="336.0" y="63.0" class="el">bit_b</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-a05_cap_sram)"/><text x="508.0" y="63.0" class="el">Q</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-a05_cap_sram)"/><text x="680.0" y="63.0" class="el">dV</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-a05_cap_sram)"/><text x="852.0" y="63.0" class="el">p_bj</text><line x1="1000" y1="70.0" x2="1046" y2="70.0" class="wire" marker-end="url(#ah-a05_cap_sram)"/><path d="M938.0,44 C938.0,14 250.0,14 250.0,42" class="loop" marker-end="url(#ah-a05_cap_sram)"/><text x="594.0" y="18" class="ll">repeat for 4 bit planes</text></svg></div>
+<p>Each SRAM cell holds a weight and drives |w| unit metal capacitors to Vdd when its input bit is 1; the line charge-shares and a SAR converts each plane. Capacitor matching, not device physics, sets the accuracy.</p>
+<p class="eq"><code>dV_j = Vdd·c_u·Σ_i bit_b(x_i)·(C⁺−C⁻)_ij / C_line, then SAR per plane</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Capacitors match to 0.3 %: array error is negligible</li><li>Standard CMOS, fast SRAM writes, no drift</li><li>Linear: no IR drop, kT/C small on a large line</li></ul></div>
+<div><h4>Cons</h4><ul><li>Bit-serial: 4 planes × NC conversions, 10 ns per 16×4 MVM</li><li>Plane ADC offset and noise amplified by shift-add: nearly all of its 0.9 LSB excess</li><li>SRAM + capacitor cell is ~30× larger than a 1T1R device</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 32/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>0.92 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>10.0 / 10.0 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>13.1 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>148 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>37.1 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: Valavi / Verma (JSSC 2019, 866 TOPS/W binary), EnCharge AI EN100 (16 nm). Scaling flags: plane ADC needs 12 b at 256 rows.</p>
+</article><article class="card" id="a06_vmode_rram">
+<div class="ch"><h3>NeuRRAM: voltage-mode sensing</h3><p class="fam">Existing · voltage domain · <code>arch/a06_vmode_rram.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1188 128" width="1188" height="128" role="img" aria-label="Block diagram of NeuRRAM: voltage-mode sensing"><defs><marker id="ah-a06_vmode_rram" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Bit slicer</text><text x="250.0" y="83" class="bs">4 planes</text><rect class="blk" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="75" class="bt">±v row pairs</text><rect class="acc" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">RRAM pairs</text><text x="594.0" y="83" class="bs">bitline floats</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">I&amp;F neuron</text><text x="766.0" y="83" class="bs">SA threshold</text><rect class="blk" x="876" y="44" width="124" height="52" rx="6"/><text x="938.0" y="75" class="bt">Shift-add</text><rect class="io" x="1048" y="44" width="124" height="52" rx="26.0"/><text x="1110.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-a06_vmode_rram)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-a06_vmode_rram)"/><text x="336.0" y="63.0" class="el">bit_b</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-a06_vmode_rram)"/><text x="508.0" y="63.0" class="el">±v</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-a06_vmode_rram)"/><text x="680.0" y="63.0" class="el">V_BL</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-a06_vmode_rram)"/><text x="852.0" y="63.0" class="el">p_bj</text><line x1="1000" y1="70.0" x2="1046" y2="70.0" class="wire" marker-end="url(#ah-a06_vmode_rram)"/><path d="M938.0,44 C938.0,14 250.0,14 250.0,42" class="loop" marker-end="url(#ah-a06_vmode_rram)"/><text x="594.0" y="18" class="ll">repeat for 4 bit planes</text></svg></div>
+<p>Rows are driven to +v and −v, the bitline floats, and it settles to the conductance-weighted average. No current needs sinking, so every row and column runs at once; an integrate-and-fire neuron with a successive-approximation threshold converts.</p>
+<p class="eq"><code>V_BL = Σ_i bit·(G⁺−G⁻)·v_rd / Σ_i (G⁺+G⁻); complementary pairs keep Σ G constant</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>All rows on at once with no TIA</li><li>Neuron 100× smaller than a 130 nm ADC</li><li>Normalisation keeps the line inside the rails</li></ul></div>
+<div><h4>Cons</h4><ul><li>Signal shrinks as 1/K: 94 µV per product unit at 256 rows, below a 0.3 mV comparator noise</li><li>Device spread enters both numerator and denominator: 1.6 LSB excess</li><li>Bit-serial with a slow neuron: 33 ns per 16×4 MVM</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 17/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>1.62 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>32.7 / 32.7 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>4.01 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>305 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>71.2 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: NeuRRAM (Wan et al., Nature 2022, 48 cores, 130 nm RRAM). Scaling flags: plane ADC needs 12 b at 256 rows; 94 µV per product unit at 256 rows.</p>
+</article><article class="card" id="a03_xbar_cco">
+<div class="ch"><h3>HERMES: PWM inputs, CCO counter per column</h3><p class="fam">Existing · frequency domain · <code>arch/a03_xbar_cco.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1016 128" width="1016" height="128" role="img" aria-label="Block diagram of HERMES: PWM inputs, CCO counter per column"><defs><marker id="ah-a03_xbar_cco" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">PWM driver</text><text x="250.0" y="83" class="bs">on for x·t_pwm</text><rect class="blk" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Crossbar</text><text x="422.0" y="83" class="bs">PCM pairs</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">Mirror</text><text x="594.0" y="83" class="bs">I⁺ − I⁻</text><rect class="acc" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">CCO + counter</text><text x="766.0" y="83" class="bs">2^8 × 300 ps</text><rect class="io" x="876" y="44" width="124" height="52" rx="26.0"/><text x="938.0" y="66" class="bt">y[j]</text><text x="938.0" y="83" class="bs">count</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-a03_xbar_cco)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-a03_xbar_cco)"/><text x="336.0" y="63.0" class="el">pulse</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-a03_xbar_cco)"/><text x="508.0" y="63.0" class="el">I⁺, I⁻</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-a03_xbar_cco)"/><text x="680.0" y="63.0" class="el">I_diff</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-a03_xbar_cco)"/></svg></div>
+<p>Each row is on for x·t_pwm; a current mirror subtracts G⁻ from G⁺ and drives one current-controlled oscillator per column, whose counter over a fixed window is the digital output. The ADC is a counter, so it is small and linear.</p>
+<p class="eq"><code>count_j = round(k·Σ_q t_pwm·(I⁺−I⁻)_q), window T_w = 2^8 · 300 ps</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Compact, linear ADC: area per column far below a SAR</li><li>No voltage DAC: PWM inputs</li><li>Measured silicon: 63 TOPS peak at 14 nm with 256 ADCs per core</li></ul></div>
+<div><h4>Cons</h4><ul><li>Throughput set by the counting window: 77 ns per 8-bit MVM</li><li>CCO power over the whole window dominates energy (16 pJ per 16×4 MVM)</li><li>Same device spread as any crossbar (1.1 LSB excess)</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 36/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>1.09 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>77.3 / 77.3 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>1.70 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>86.2 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>15.2 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: IBM HERMES (Nature Electronics 2023; JSSC 2022 linearised CCO, 300 ps/LSB). Scaling flags: IR drop 17 % at 256 rows.</p>
+</article><article class="card" id="a02_xbar_isaac">
+<div class="ch"><h3>ISAAC: bit-serial crossbar, one shared ADC</h3><p class="fam">Existing · current domain · <code>arch/a02_xbar_isaac.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1360 128" width="1360" height="128" role="img" aria-label="Block diagram of ISAAC: bit-serial crossbar, one shared ADC"><defs><marker id="ah-a02_xbar_isaac" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="66" class="bt">x[i]</text><text x="78.0" y="83" class="bs">4-bit codes</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Bit slicer</text><text x="250.0" y="83" class="bs">4 planes</text><rect class="blk" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">1-b drivers</text><text x="422.0" y="83" class="bs">v_rd or 0</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">Crossbar</text><text x="594.0" y="83" class="bs">G⁺/G⁻</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">S&amp;H ×NC</text><text x="766.0" y="83" class="bs">hold plane</text><rect class="acc" x="876" y="44" width="124" height="52" rx="6"/><text x="938.0" y="66" class="bt">Shared ADC</text><text x="938.0" y="83" class="bs">1 per tile</text><rect class="blk" x="1048" y="44" width="124" height="52" rx="6"/><text x="1110.0" y="66" class="bt">Shift-add</text><text x="1110.0" y="83" class="bs">Σ 2^b p_b</text><rect class="io" x="1220" y="44" width="124" height="52" rx="26.0"/><text x="1282.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-a02_xbar_isaac)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-a02_xbar_isaac)"/><text x="336.0" y="63.0" class="el">bit_b</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-a02_xbar_isaac)"/><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-a02_xbar_isaac)"/><text x="680.0" y="63.0" class="el">I_j</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-a02_xbar_isaac)"/><text x="852.0" y="63.0" class="el">mux</text><line x1="1000" y1="70.0" x2="1046" y2="70.0" class="wire" marker-end="url(#ah-a02_xbar_isaac)"/><text x="1024.0" y="63.0" class="el">p_bj</text><line x1="1172" y1="70.0" x2="1218" y2="70.0" class="wire" marker-end="url(#ah-a02_xbar_isaac)"/><path d="M1110.0,44 C1110.0,14 250.0,14 250.0,42" class="loop" marker-end="url(#ah-a02_xbar_isaac)"/><text x="680.0" y="18" class="ll">repeat for 4 bit planes</text></svg></div>
+<p>1-bit row drivers avoid DACs; each input bit plane is read, held on a sample-and-hold and digitised by one fast ADC multiplexed over all columns, then shifted and added. Reading plane b+1 overlaps converting plane b.</p>
+<p class="eq"><code>plane b: p_bj = Σ_i bit_b(x_i)·w_ij → shared 1.28 GS/s ADC → y_j = Σ_b 2^b p_bj</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>No multi-bit DAC: 1-bit drivers are tiny</li><li>One ADC per 128 columns saves area</li><li>Exact planes in ideal mode: digital recombination is clean</li></ul></div>
+<div><h4>Cons</h4><ul><li>4 planes × NC conversions on one ADC: 13.9 ns per 16×4 MVM, slowest current-domain tile</li><li>Shift-add amplifies plane ADC offset and noise: 1.5 LSB excess</li><li>An exact plane at 256 rows needs a 12-bit ADC; with 8 bits the planes clip</li><li>ADC is 58 % of tile power in the original paper</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 27/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>1.51 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>13.9 / 13.9 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>0.32 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>145 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>9.95 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: ISAAC (ISCA 2016), PUMA (ASPLOS 2019), Newton (IEEE Micro 2018). Scaling flags: IR drop 17 % at 256 rows; plane ADC needs 12 b at 256 rows.</p>
+</article><article class="card" id="a09_gain_cell">
+<div class="ch"><h3>2T eDRAM gain cell, bit-serial</h3><p class="fam">Existing · current domain (volatile) · <code>arch/a09_gain_cell.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1188 214" width="1188" height="214" role="img" aria-label="Block diagram of 2T eDRAM gain cell, bit-serial"><defs><marker id="ah-a09_gain_cell" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Bit slicer</text><text x="250.0" y="83" class="bs">4 planes</text><rect class="blk" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="75" class="bt">RWL drivers</text><rect class="acc" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">Gain cells</text><text x="594.0" y="83" class="bs">I = k(V_sn−V_T)²</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">SAR ×NC</text><text x="766.0" y="83" class="bs">8 b per plane</text><rect class="blk" x="876" y="44" width="124" height="52" rx="6"/><text x="938.0" y="75" class="bt">Shift-add</text><rect class="io" x="1048" y="44" width="124" height="52" rx="26.0"/><text x="1110.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-a09_gain_cell)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-a09_gain_cell)"/><text x="336.0" y="63.0" class="el">bit_b</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-a09_gain_cell)"/><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-a09_gain_cell)"/><text x="680.0" y="63.0" class="el">I</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-a09_gain_cell)"/><text x="852.0" y="63.0" class="el">p_bj</text><line x1="1000" y1="70.0" x2="1046" y2="70.0" class="wire" marker-end="url(#ah-a09_gain_cell)"/><path d="M938.0,44 C938.0,14 250.0,14 250.0,42" class="loop" marker-end="url(#ah-a09_gain_cell)"/><text x="594.0" y="18" class="ll">repeat for 4 bit planes</text><rect class="blk" x="532" y="130" width="124" height="52" rx="6"/><text x="594.0" y="152" class="bt">Write DAC</text><text x="594.0" y="169" class="bs">refresh every 100 µs</text><line x1="594.0" y1="130" x2="594.0" y2="98" class="wire" marker-end="url(#ah-a09_gain_cell)"/><text x="603.0" y="119" class="els">V_sn</text></svg></div>
+<p>A write DAC stores each weight as a voltage on a storage node; the read transistor turns it into a current. Logic-compatible and rewritable at SRAM speed, but volatile.</p>
+<p class="eq"><code>V_sn = V_T + sqrt(i_lsb·|w|/k); I = k·(V_sn − V_T)², leak dV/dt = −droop</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Logic process, fast writes: weights can change per layer</li><li>Analog weight in one 2T cell, denser than SRAM + caps</li><li>Retention is a parameter you can trade against refresh energy</li></ul></div>
+<div><h4>Cons</h4><ul><li>V_T mismatch hits small weights hardest (square law): 1.4 LSB excess</li><li>Refresh energy and droop</li><li>Bit-serial: 16 ns per 16×4 MVM</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 28/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>1.39 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>16.2 / 16.2 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>1.75 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>59.4 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>5.94 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: Gain-cell / eDRAM CIM macros (ISSCC); HT-AIMC gain_cell_array + write_dac. Scaling flags: plane ADC needs 12 b at 256 rows.</p>
+</article><article class="card" id="a07_mram_rsum">
+<div class="ch"><h3>Samsung: MRAM resistance sum + TDC</h3><p class="fam">Existing · resistance / time domain · <code>arch/a07_mram_rsum.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1188 128" width="1188" height="128" role="img" aria-label="Block diagram of Samsung: MRAM resistance sum + TDC"><defs><marker id="ah-a07_mram_rsum" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Bit slicer</text><text x="250.0" y="83" class="bs">4 planes</text><rect class="acc" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">MTJ strings</text><text x="422.0" y="83" class="bs">6 per output</text><rect class="blk" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">RC discharge</text><text x="594.0" y="83" class="bs">t = R·C·ln2</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">TDC</text><text x="766.0" y="83" class="bs">popcount</text><rect class="blk" x="876" y="44" width="124" height="52" rx="6"/><text x="938.0" y="66" class="bt">Weighted add</text><text x="938.0" y="83" class="bs">2^b·2^m</text><rect class="io" x="1048" y="44" width="124" height="52" rx="26.0"/><text x="1110.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-a07_mram_rsum)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-a07_mram_rsum)"/><text x="336.0" y="63.0" class="el">bit_b</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-a07_mram_rsum)"/><text x="508.0" y="63.0" class="el">R</text><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-a07_mram_rsum)"/><text x="680.0" y="63.0" class="el">t</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-a07_mram_rsum)"/><text x="852.0" y="63.0" class="el">cnt</text><line x1="1000" y1="70.0" x2="1046" y2="70.0" class="wire" marker-end="url(#ah-a07_mram_rsum)"/><path d="M938.0,44 C938.0,14 250.0,14 250.0,42" class="loop" marker-end="url(#ah-a07_mram_rsum)"/><text x="594.0" y="18" class="ll">repeat for 4 planes</text></svg></div>
+<p>MTJs are binary, so the array sums resistance in series strings instead of currents, and a TDC reads each string&#x27;s RC discharge as a popcount. A 4-bit × 4-bit product needs 6 strings per output and 4 input planes.</p>
+<p class="eq"><code>R_string = Σ_i R_L + (R_H−R_L)·bit·bit; t = R·C·ln2 → TDC popcount</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Digital-like robustness: popcounts survive 3 % resistance spread (0.1 LSB excess)</li><li>Low-current series sensing suits low-resistance MTJs</li><li>Non-volatile, fast and endurant writes</li></ul></div>
+<div><h4>Cons</h4><ul><li>24 string reads per output per vector: 0.09 conversions per MAC</li><li>String length bounded by TDC range and TMR: slow (12.7 ns at 16×4, 179 ns at 256 rows)</li><li>Lowest projected TOPS/mm² of the analog set</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 36/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>0.10 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>12.7 / 12.7 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>0.73 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>89.0 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>1.44 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: Jung et al., Nature 2022 (28 nm STT-MRAM, 64×64, TDC readout).</p>
+</article><article class="card" id="a04_flash_subvt">
+<div class="ch"><h3>Mythic: NOR flash in sub-threshold</h3><p class="fam">Existing · current domain · <code>arch/a04_flash_subvt.va</code></p></div>
+<div class="scroll dg"><svg viewBox="0 0 1188 128" width="1188" height="128" role="img" aria-label="Block diagram of Mythic: NOR flash in sub-threshold"><defs><marker id="ah-a04_flash_subvt" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="io" x="16" y="44" width="124" height="52" rx="26.0"/><text x="78.0" y="75" class="bt">x[i]</text><rect class="blk" x="188" y="44" width="124" height="52" rx="6"/><text x="250.0" y="66" class="bt">Bit slicer</text><text x="250.0" y="83" class="bs">4 planes</text><rect class="blk" x="360" y="44" width="124" height="52" rx="6"/><text x="422.0" y="66" class="bt">Gate drivers</text><text x="422.0" y="83" class="bs">V_GS on/off</text><rect class="acc" x="532" y="44" width="124" height="52" rx="6"/><text x="594.0" y="66" class="bt">NOR flash</text><text x="594.0" y="83" class="bs">sub-V_T cells</text><rect class="blk" x="704" y="44" width="124" height="52" rx="6"/><text x="766.0" y="66" class="bt">SAR ×NC</text><text x="766.0" y="83" class="bs">8 b per plane</text><rect class="blk" x="876" y="44" width="124" height="52" rx="6"/><text x="938.0" y="75" class="bt">Shift-add</text><rect class="io" x="1048" y="44" width="124" height="52" rx="26.0"/><text x="1110.0" y="75" class="bt">y[j]</text><line x1="140" y1="70.0" x2="186" y2="70.0" class="wire" marker-end="url(#ah-a04_flash_subvt)"/><line x1="312" y1="70.0" x2="358" y2="70.0" class="wire" marker-end="url(#ah-a04_flash_subvt)"/><text x="336.0" y="63.0" class="el">bit_b</text><line x1="484" y1="70.0" x2="530" y2="70.0" class="wire" marker-end="url(#ah-a04_flash_subvt)"/><line x1="656" y1="70.0" x2="702" y2="70.0" class="wire" marker-end="url(#ah-a04_flash_subvt)"/><text x="680.0" y="63.0" class="el">nA</text><line x1="828" y1="70.0" x2="874" y2="70.0" class="wire" marker-end="url(#ah-a04_flash_subvt)"/><text x="852.0" y="63.0" class="el">p_bj</text><line x1="1000" y1="70.0" x2="1046" y2="70.0" class="wire" marker-end="url(#ah-a04_flash_subvt)"/><path d="M938.0,44 C938.0,14 250.0,14 250.0,42" class="loop" marker-end="url(#ah-a04_flash_subvt)"/><text x="594.0" y="18" class="ll">repeat for 4 bit planes</text></svg></div>
+<p>Weights are programmed threshold voltages of flash cells biased in sub-threshold, so a few nA per cell and very high density. Inputs are bit-serial on the gates; each plane is converted per column and shift-added.</p>
+<p class="eq"><code>I_cell = i0·exp((V_GS−V_T)/(n·U_T)); V_T programmed so I(T0) = i_lsb·|w|</code></p>
+<div class="pc"><div><h4>Pros</h4><ul><li>Highest density: 80 M weights per chip in the M1076</li><li>nA cell currents, tiny array energy</li><li>Mature embedded-flash process</li></ul></div>
+<div><h4>Cons</h4><ul><li>Exponential sensitivity: 2 mV of V_T error is 2.3 LSB of error, 44 % of codes within ±1.5 LSB</li><li>Temperature needs calibration (exponent changes with U_T)</li><li>nA currents settle slowly: 60 ns per 16×4 MVM</li><li>Bit-serial: 4 conversions per output</li></ul></div></div>
+<dl class="kv">
+<div><dt>Ideal / typical checks</dt><dd>36/36 · 7/36</dd></div>
+<div><dt>Error beyond quantiser</dt><dd>2.66 LSB rms</dd></div>
+<div><dt>16×4 latency / issue</dt><dd>60.4 / 60.4 ns</dd></div>
+<div><dt>256×256 throughput</dt><dd>0.29 TOPS</dd></div>
+<div><dt>256×256 efficiency</dt><dd>220 TOPS/W</dd></div>
+<div><dt>256×256 density</dt><dd>0.99 TOPS/mm²</dd></div>
+</dl>
+<p class="lin">Lineage: Mythic M1076 / M1108 analog compute engine (40 nm eFlash, 8-bit ADC); next-gen 3D-stacked chiplet. Scaling flags: plane ADC needs 12 b at 256 rows.</p>
+</article></div>
+</div></section>
+
+<section class="band" id="run"><div class="in grid2">
+<div><h2>Run it with VerA</h2>
+<pre>./run_all.sh                    # every view, ideal and typical
+./run_all.sh C01_TALL_SEG       # one view; c01, c03, c04, d01 pick their data format
+
+# one run by hand, 256 rows in 4 segments with block exponents
+vera --run -I lib -I arch -I tb -D ARCH_C01_TALL_SEG -D NR=256 -D BLK=64 \
+     -D EMAX=2 -D ESCL=2.6 tb/tb_aimc_tile.va
+vera --run -I lib -I tb tb/tb_aimc_bias.va
+
+# without VerA: the checks behind this page
+python3 sim/lint_all.py      &amp;&amp;  python3 sim/run_mirror.py
+python3 sim/run_codesign.py  &amp;&amp;  python3 sim/formats.py
+python3 sim/scale.py &amp;&amp; python3 sim/scale_codesign.py &amp;&amp; python3 sim/report.py
+
+# ML benchmark: a trained layer through a tile, as trained and rotated
+vera --run -I lib -I arch -I tb -D FMT_ML -D ARCH_C01_TALL_SEG tb/tb_ml_layer.va
+vera --run -I lib -I arch -I tb -D FMT_ML -D ML_ROT -D ARCH_C01_TALL_SEG tb/tb_ml_layer.va
+vera --run -I lib -I arch -I tb -D FMT_ML -D ARCH_D01_DIG_TREE tb/tb_ml_layer.va
+python3 sim/ml_model.py &amp;&amp; python3 sim/run_ml.py &amp;&amp; python3 sim/ml_bench.py
+
+# weights fetched from memory at batch 64, then resident: the difference is the saving
+vera --run -I lib -I arch -I tb -D FMT_ML -D REUSE=175 -D EFETCH=3e-12 -D ARCH_C01_TALL_SEG tb/tb_ml_layer.va
+vera --run -I lib -I arch -I tb -D FMT_ML -D REUSE=1000000000 -D ARCH_C01_TALL_SEG tb/tb_ml_layer.va
+python3 sim/prove_resident.py
+
+# 1:1 with HBM traffic measured: a GPU and a design on identical memory models
+vera --run -I lib -I tb -D DUT_C01R tb/tb_llm_1to1.va
+vera --run -I lib -I tb -D REF_A100 -D DUT_C04 tb/tb_llm_1to1.va
+python3 sim/run_llm.py</pre>
+<p class="note">Each run prints one <code>mvm … ok=</code> line per code and a <code>metric</code> line with latency, issue interval, pJ per MVM, TOPS and TOPS/W. The ML testbench prints its checks and one <code>ml</code> line with SNR, effective bits, fJ per MAC and mJ per token.</p></div>
+<div><h2>What is in the folder</h2>
+<pre>lib/   aimc_defs.vh        socket size, data formats A, Q, L, test hashes
+       aimc_socket_*.vh    pins, bias, queue, done / rdy, supply current
+       xbar_*.vh           shared resistive crossbar with IR drop
+       aimc_bias.va        bias generator, one wire per consumer
+       hbm_mem.va          HBM: weight image, key/value cache, bits and energy
+       llm_accel.va        LLM accelerator at transaction level; llm_views.vh = GPUs and designs
+arch/  a01 … a10           round one: existing architectures + digital baseline
+       n01 … n08           round one: proposed architectures, n08 = CASP
+       c01, c03, c04       co-designed: tall array, log ramp, base + border
+       d01                 digital adder tree on the co-designed format
+tb/    tb_aimc_tile.va     the one testbench (views.vh picks the tile)
+       tb_ml_layer.va      ML testbench: a trained layer, SNR, J per token
+       ml_data*.vh         the trained layer's codes, as trained and rotated
+       tb_llm_1to1.va      a GPU and a design on one LLM batch, HBM traffic measured
+       tb_aimc_bias.va     block testbench of the bias generator
+sim/   vamini.py, vrng.py  parser, linter, executor, IEEE 1364 RNG
+       run_mirror, run_codesign, formats, scale, scale_codesign, report
+       ml_model            trains the transformer, accuracy on hardware models
+       run_ml, ml_bench    tile on the trained layer; token energy and rate
+       prove_resident      the resident-weight saving, checked four ways
+       run_llm             runs tb_llm_1to1 on its own grid: 10 pairs, batch and memory sweeps</pre>
+<p class="note">Every tile uses the style guide's contract: same name and pins as its future .SUBCKT, supply, bias and enable pins, every voltage referenced to vss, one parameter per effect with a neutral value, cross for thresholds and transition for outputs. Model checks live in the testbench.</p></div>
+</div></section>
+<script>{new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})}</script>
+<div id="tip" role="status"></div>
+<script>{const t=document.getElementById('tip');document.addEventListener('pointermove',e=>{const m=e.target.closest&&e.target.closest('.tk .bb i');if(!m){t.style.display='none';return}t.textContent=m.dataset.t;t.style.display='block';t.style.left=Math.min(e.clientX+12,innerWidth-250)+'px';t.style.top=(e.clientY+14)+'px'});document.addEventListener('pointerleave',()=>t.style.display='none')}</script>
+</body></html>

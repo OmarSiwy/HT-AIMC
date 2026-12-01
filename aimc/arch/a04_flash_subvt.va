@@ -1,0 +1,109 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view a04_flash_subvt
+// Mythic-style NOR-flash array in sub-threshold: the weight is a programmed V_T,
+// the cell current is exponential in gate overdrive. Bit-serial gate inputs,
+// differential cell pairs, one SAR ADC per column per input bit plane.
+// Lineage: Mythic M1076 / M1108 analog compute engine (40 nm eFlash, 8-bit ADC).
+//
+//   programmed at T0:  I_cell(T0) = i_lsb * |w|          (w = 0: erased, i_off)
+//   at T:              ln(I / i0) = ln(I(T0) / i0) * U_T0 / U_T + kvt (T - T0) / (n_sub U_T)
+//   calibration:       I_eff = I(T0) * (I(T) / I(T0))^(1 - tcomp)
+//   V_T error:         * exp(sigma_vt * n / (n_sub U_T))
+//   plane b: p[b][j] = sum_i bit_b(x[i]) (I+ - I-) / i_lsb,  code[j] = round(sum_b 2^b p[b][j] / YLSB)
+//   t_lat = 4 (t_dac + n_tau tau_bl + nbit t_bit),  t_iss = t_lat
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+
+  parameter real    i_lsb     = 2n              from (0:inf);   // A, cell current per weight unit at T0
+  parameter real    i0        = 0.1n            from (0:inf);   // A, sub-threshold current at V_GS = V_T
+  parameter real    i_off     = `NI(20p, 0)     from [0:inf);   // A, erased cell current
+  parameter real    n_sub     = 1.4             from [1:inf);   // sub-threshold slope factor
+  parameter real    kvt       = `NI(1m, 0)      from [0:inf);   // V/K, V_T temperature coefficient
+  parameter real    tcomp     = `NI(0.9, 1)     from [0:1];     // fraction of the T error removed by calibration
+  parameter real    sigma_vt  = `NI(2m, 0)      from [0:inf);   // V, V_T program-verify error
+  parameter real    rn        = `NI(0.01, 0)    from [0:inf);   // read noise, sigma I / I per cell
+  parameter real    vd        = 0.1             from (0:inf);   // V, bitline drain bias
+  parameter real    t_dac     = 100p            from (0:inf);   // s, gate driver
+  parameter real    tau_bl    = 2n              from (0:inf);   // s, bitline time constant at nA currents
+  parameter real    n_tau     = 6.5             from (0:inf);   // settling budget, in tau
+  parameter real    settle_on = `NI(1, 0)       from [0:1];     // 1: keep the exp(-n_tau) gain error
+  parameter integer nbit      = 8               from [1:12];    // ADC bits, LSB = one product unit
+  parameter real    t_bit     = 250p            from (0:inf);   // s per SAR bit cycle
+  parameter real    sigma_os  = `NI(0.2, 0)     from [0:inf);   // ADC offset per column, LSB
+  parameter real    sigma_adc = `NI(0.25, 0)    from [0:inf);   // ADC noise per conversion, LSB rms
+  parameter real    e_dac     = 2f              from [0:inf);   // J per gate drive
+  parameter real    e_sa      = 5f              from [0:inf);   // J per digital shift-add
+
+  real    cp_i[0:`NW-1], cn_i[0:`NW-1];   // A, effective cell currents at this temperature
+  real    adc_os[0:`NC-1], ut0, ut, ip0, ipt, ivar, sp, sn, u, t_pl;
+  integer acc[0:`NC-1], cp, amax, nones;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+    @(initial_step) begin
+      ut0 = `P_K * 300.15 / `P_Q;
+      ut  = `P_K * $temperature / `P_Q;
+      for (m = 0; m < `NW; m = m + 1) begin
+        // positive device
+        ip0     = (wq[m] > 0) ? i_lsb * wq[m] : i_off + 1e-18;
+        ipt     = i0 * exp(ln(ip0 / i0) * ut0 / ut + kvt * ($temperature - 300.15) / (n_sub * ut));
+        cp_i[m] = ((wq[m] > 0) || (i_off > 0))
+                ? ip0 * pow(ipt / ip0, 1 - tcomp) * exp(sigma_vt * $rdist_normal(s, 0, 1) / (n_sub * ut))
+                : 0;
+        // negative device
+        ip0     = (wq[m] < 0) ? -i_lsb * wq[m] : i_off + 1e-18;
+        ipt     = i0 * exp(ln(ip0 / i0) * ut0 / ut + kvt * ($temperature - 300.15) / (n_sub * ut));
+        cn_i[m] = ((wq[m] < 0) || (i_off > 0))
+                ? ip0 * pow(ipt / ip0, 1 - tcomp) * exp(sigma_vt * $rdist_normal(s, 0, 1) / (n_sub * ut))
+                : 0;
+      end
+      for (j = 0; j < `NC; j = j + 1)
+        adc_os[j] = sigma_os * $rdist_normal(s, 0, 1);
+      amax = (1 << (nbit - 1)) - 1;
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      t_pl = t_dac + n_tau * tau_bl;
+      e_op = 0;
+      for (j = 0; j < `NC; j = j + 1)
+        acc[j] = 0;
+      for (b = 0; b < 4; b = b + 1) begin
+        nones = 0;
+        for (i = 0; i < `NR; i = i + 1)
+          nones = nones + ((xc[i] >> b) & 1);
+        for (j = 0; j < `NC; j = j + 1) begin
+          sp = 0;
+          sn = 0;
+          ivar = 0;
+          for (i = 0; i < `NR; i = i + 1)
+            if (((xc[i] >> b) & 1) == 1) begin
+              sp   = sp + cp_i[i * `NC + j];
+              sn   = sn + cn_i[i * `NC + j];
+              ivar = ivar + rn * rn * (cp_i[i * `NC + j] * cp_i[i * `NC + j]
+                                     + cn_i[i * `NC + j] * cn_i[i * `NC + j]);
+            end
+          u  = (sp - sn + sqrt(ivar) * $rdist_normal(s, 0, 1)) / i_lsb
+               * (1 - settle_on * exp(-n_tau));
+          cp = floor(u + adc_os[j] + sigma_adc * $rdist_normal(s, 0, 1) + 0.5);
+          if (cp > amax)      cp = amax;
+          if (cp < -amax - 1) cp = -amax - 1;
+          acc[j] = acc[j] + cp * (1 << b);
+          e_op   = e_op + (sp + sn) * vd * t_pl;
+        end
+        e_op = e_op + nones * e_dac;
+      end
+      for (j = 0; j < `NC; j = j + 1)
+        code[j] = floor(acc[j] / `YLSB + 0.5);
+      t_lat = 4 * (t_pl + nbit * t_bit);
+      t_iss = t_lat;
+      e_op  = e_op + 4 * `NC * (`E_ADC(nbit, vdd_nom) + e_sa);
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

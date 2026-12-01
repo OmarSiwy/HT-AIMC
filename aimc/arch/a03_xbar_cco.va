@@ -1,0 +1,75 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view a03_xbar_cco
+// HERMES-style PCM / RRAM crossbar: PWM row inputs, column currents subtracted
+// by a mirror (I+ - I-) into one current-controlled oscillator per column,
+// counted over a fixed window. The CCO is the ADC (frequency domain).
+// Lineage: IBM HERMES (Nature Electronics 2023; JSSC 2022, linearized CCO ADC, 300 ps/LSB).
+//
+//   row i on for x[i] * t_pwm, t_pwm = T_w / XMAX,  T_w = 2^nbit * t_cco
+//   slice q (0..XMAX-1): rows with x[i] > q conduct, I_q = I+ - I-   (xbar_mvm.vh per slice)
+//   count[j] = round(k_cnt * sum_q t_pwm * I_q * (1 - a_cco * I_q / i_fs))   (f0 * T_w is removed exactly)
+//   k_cnt = 1 / (YLSB * q_unit),  q_unit = (g_max / WMAX) * v_rd * t_pwm
+//   t_lat = T_w + t_rst,  t_iss = t_lat
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+`include "xbar_cells_decl.vh"
+
+  parameter real    v_rd      = 0.2             from (0:inf);   // V, row voltage while a PWM pulse is on
+  parameter integer nbit      = 8               from [1:12];    // CCO counter bits, LSB = YLSB y units
+  parameter real    t_cco     = 300p            from (0:inf);   // s per count at full scale (HERMES)
+  parameter real    t_rst     = 500p            from [0:inf);   // s, counter reset and readout
+  parameter real    a_cco     = `NI(0.01, 0)    from [0:inf);   // CCO compression at full-scale current
+  parameter real    sigma_os  = `NI(0.2, 0)     from [0:inf);   // CCO offset per column after calibration, counts
+  parameter real    sigma_cco = `NI(0.3, 0)     from [0:inf);   // phase noise per window, counts rms
+  parameter real    e_pwm     = 3f              from [0:inf);   // J per PWM row pulse
+  parameter real    p_cco     = 50u             from [0:inf);   // W per CCO and counter while counting
+
+  real os_cco[0:`NC-1], t_w, t_pwm, q_unit, i_fs, acc[0:`NC-1], idiff, u;
+  integer q;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+`include "xbar_cells_init.vh"
+    @(initial_step) begin
+      for (j = 0; j < `NC; j = j + 1)
+        os_cco[j] = sigma_os * $rdist_normal(s, 0, 1);
+      t_w    = pow(2.0, nbit) * t_cco;
+      t_pwm  = t_w / `XMAX;
+      q_unit = (g_max / `WMAX) * v_rd * t_pwm;
+      i_fs   = `NR * g_max * v_rd;
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      t_on = t_pwm;
+      e_op = 0;
+      for (j = 0; j < `NC; j = j + 1)
+        acc[j] = 0;
+      for (q = 0; q < `XMAX; q = q + 1) begin
+        for (i = 0; i < `NR; i = i + 1)
+          vr[i] = (xc[i] > q) ? v_rd : 0.0;
+`include "xbar_mvm.vh"
+        for (j = 0; j < `NC; j = j + 1) begin
+          idiff  = ip[j] - in_[j];
+          acc[j] = acc[j] + t_pwm * idiff * (1 - a_cco * abs(idiff) / i_fs);
+        end
+        e_op = e_op + e_cells;
+      end
+      for (j = 0; j < `NC; j = j + 1) begin
+        u = acc[j] / (`YLSB * q_unit);
+        code[j] = floor(u + os_cco[j] + sigma_cco * $rdist_normal(s, 0, 1) + 0.5);
+      end
+      for (i = 0; i < `NR; i = i + 1)
+        e_op = e_op + e_pwm * (xc[i] > 0);
+      t_lat = t_w + t_rst;
+      t_iss = t_lat;
+      e_op  = e_op + `NC * p_cco * t_w;
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

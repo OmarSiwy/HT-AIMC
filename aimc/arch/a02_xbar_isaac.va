@@ -1,0 +1,81 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view a02_xbar_isaac
+// ISAAC-style current-domain crossbar: bit-serial 1-bit row drivers, sample-and-
+// hold per column, ONE high-speed ADC shared by all columns, digital shift-add.
+// Lineage: ISAAC (ISCA 2016: 1.28 GS/s ADC muxed over 128 bitlines), PUMA, Newton.
+//
+//   plane b:  p[b][j] = sum_i bit_b(x[i]) * w[i][j]          (|p| <= NR * WMAX)
+//   ADC:      LSB = one product unit, nbit bits, so ideal planes are exact
+//   y[j]    = sum_b 2^b * p[b][j],   code[j] = round(y[j] / YLSB)
+//   t_rd    = t_dac + n_tau * tau_bl,  P = max(t_rd, NC * t_conv)   (read of b+1 overlaps conversion of b)
+//   t_lat   = t_rd + 3 P + NC * t_conv,  t_iss = t_lat
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+`include "xbar_cells_decl.vh"
+
+  parameter real    v_rd      = 0.2             from (0:inf);   // V, row voltage for a 1 bit
+  parameter real    t_dac     = 100p            from (0:inf);   // s, 1-bit row driver
+  parameter real    tau_bl    = 200p            from (0:inf);   // s, bitline + integrator time constant
+  parameter real    n_tau     = 6.5             from (0:inf);   // settling budget, in tau
+  parameter real    settle_on = `NI(1, 0)       from [0:1];     // 1: keep the exp(-n_tau) gain error
+  parameter real    sigma_sh  = `NI(0.005, 0)   from [0:inf);   // S&H / integrator gain error per column
+  parameter integer nbit      = 8               from [1:12];    // shared ADC bits, LSB = 1 product unit
+  parameter real    t_conv    = 780p            from (0:inf);   // s per conversion of the shared ADC
+  parameter real    sigma_os  = `NI(0.2, 0)     from [0:inf);   // shared ADC offset after calibration, LSB
+  parameter real    sigma_adc = `NI(0.25, 0)    from [0:inf);   // ADC noise per conversion, LSB rms
+  parameter real    e_dac     = 1f              from [0:inf);   // J per 1-bit row drive
+  parameter real    e_sh      = 20f             from [0:inf);   // J per sample-and-hold per plane
+  parameter real    e_sa      = 5f              from [0:inf);   // J per digital shift-add
+
+  real    sh_err[0:`NC-1], adc_os, i_unit, u, p_per, t_rd;
+  integer acc[0:`NC-1], cp, amax, nones;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+`include "xbar_cells_init.vh"
+    @(initial_step) begin
+      for (j = 0; j < `NC; j = j + 1)
+        sh_err[j] = sigma_sh * $rdist_normal(s, 0, 1);
+      adc_os = sigma_os * $rdist_normal(s, 0, 1);       // one ADC, one offset
+      i_unit = (g_max / `WMAX) * v_rd;
+      amax   = (1 << (nbit - 1)) - 1;
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      t_rd  = t_dac + n_tau * tau_bl;
+      t_on  = t_rd;
+      p_per = max(t_rd, `NC * t_conv);
+      e_op  = 0;
+      for (j = 0; j < `NC; j = j + 1)
+        acc[j] = 0;
+      for (b = 0; b < 4; b = b + 1) begin
+        nones = 0;
+        for (i = 0; i < `NR; i = i + 1) begin
+          vr[i] = v_rd * ((xc[i] >> b) & 1);
+          nones = nones + ((xc[i] >> b) & 1);
+        end
+`include "xbar_mvm.vh"
+        for (j = 0; j < `NC; j = j + 1) begin
+          u  = (ip[j] - in_[j]) / i_unit * (1 + sh_err[j]) * (1 - settle_on * exp(-n_tau));
+          cp = floor(u + adc_os + sigma_adc * $rdist_normal(s, 0, 1) + 0.5);
+          if (cp > amax)     cp = amax;
+          if (cp < -amax - 1) cp = -amax - 1;
+          acc[j] = acc[j] + cp * (1 << b);
+        end
+        e_op = e_op + e_cells + nones * e_dac + `NC * e_sh;
+      end
+      for (j = 0; j < `NC; j = j + 1)
+        code[j] = floor(acc[j] / `YLSB + 0.5);
+      t_lat = t_rd + 3 * p_per + `NC * t_conv;
+      t_iss = t_lat;
+      e_op  = e_op + 4 * `NC * (`E_ADC(nbit, vdd_nom) + e_sa);
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

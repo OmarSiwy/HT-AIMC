@@ -1,0 +1,167 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view c04_lora_border  (co-designed for weight reuse: resident base + rewritable low-rank border)
+// The weight matrix is split by how often it changes:
+//   W = W_base + U V     W_base: shared by every layer of a tied model and by every
+//                        fine-tune of a base model; written once, reused always
+//                        U V:    rank-RK delta per layer or per tenant (LoRA); rewritten often
+// Hardware side: the c01 charge array (complementary rows, one signal line per
+// column) holds W_base and is never rewritten in service. RK extra columns on the same rows hold V and compute h = V x in the
+// same charge-share. A small digital table holds U and expands the RK codes
+// into every output. Only the border (RK columns and the U table) is rewritten
+// when the layer or the tenant changes: (NR + NC) RK numbers instead of NR NC.
+// Lineage: LoRA; Relaxed Recursive Transformers (tied layers + layer-wise LoRA);
+// multi-adapter serving; HT-AIMC lora_sidecar.
+//
+//   base:    p[j] = sum_i m[i][j] x[i]           one segment, converted as in c01 with LSB lsb_b
+//   border:  h[r] = sum_i V[r][i] x[i]           RK columns, cells of |V| <= 3 units, LSB lsb_h
+//   delta:   d[j] = sum_r U[j][r] h_code[r]      digital
+//   code[j] = round((lsb_b p_code[j] + lsb_h d[j]) / YLSB)
+//   t_lat = t_dac + t_sh + nbit t_bit + t_add,   t_iss = max(t_dac + t_sh, nbit t_bit / n_il)
+//   e_op  = c01 terms + RK border conversions + NC RK e_add + rewritten bits (e_wr + e_fetch) / n_reuse
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+
+  parameter real    c_u       = 0.15f           from (0:inf);   // F, unit capacitor
+  parameter real    sigma_cu  = `NI(0.01, 0)    from [0:inf);   // sigma dC/C of one unit
+  parameter real    c_tp      = 0.1f            from [0:inf);   // F per row, top-plate wire of the line, in the design gain
+  parameter real    sigma_cp  = `NI(0.05, 0)    from [0:inf);   // error of that wire capacitance per line, fraction
+  parameter real    sigma_cd  = `NI(0.002, 0)   from [0:inf);   // mismatch of the -|x| row wire against +|x|, per row
+  parameter real    v_ref     = 0.8             from (0:inf);   // V, row DAC full scale (|x| = 8)
+  parameter real    dac_inl   = `NI(0.002, 0)   from [0:inf);   // row DAC bow at mid-code, fraction of v_ref
+  parameter real    ktc_on    = `NI(1, 0)       from [0:1];     // 1: kT/C noise on every line and dummy
+  parameter real    lsb_b     = `NI(0.625 * sqrt(`NR), 1.0) from (0:inf);   // product units per LSB, base columns
+  parameter real    lsb_h     = `NI(0.29 * sqrt(`NR), 1.0)  from (0:inf);   // product units per LSB, border columns
+  parameter integer clip_on   = `NI(1, 0)       from [0:1];     // 1: the ADCs clip at nbit
+  parameter integer nbit      = 8               from [1:12];    // ADC bits, base and border
+  parameter real    sigma_cmp = `NI(300u, 0)    from [0:inf);   // V rms, comparator noise referred to the line difference
+  parameter real    sigma_osv = `NI(100u, 0)    from [0:inf);   // V, ADC offset per column after calibration
+  parameter integer n_il      = 2               from [1:8];     // interleaved ADCs per column
+  parameter real    t_dac     = 300p            from (0:inf);   // s, row DAC and row line settling
+  parameter real    t_sh      = 200p            from (0:inf);   // s, charge share
+  parameter real    t_bit     = 250p            from (0:inf);   // s per SAR bit cycle
+  parameter real    t_add     = 300p            from [0:inf);   // s, digital U expansion and add
+  parameter real    e_dac     = 15f             from [0:inf);   // J per row DAC drive
+  parameter real    c_row     = 0.05f           from [0:inf);   // F per cell and row wire; the DAC charges both wires
+  parameter real    e_cmp     = 0               from [0:inf);   // J per decision added for a comparator quieter than 300 uV
+  parameter real    e_add     = 5f              from [0:inf);   // J per U entry applied (one signed 8-bit add)
+  parameter real    e_wr      = 1.5f            from [0:inf);   // J per weight bit written
+  parameter real    n_reuse   = `REUSE          from [1:inf);   // vectors per border rewrite (layer or tenant switch)
+  parameter real    e_fetch   = `EFETCH         from [0:inf);   // J per border bit fetched from memory outside the tile; the base is resident
+  parameter real    n_base    = 1e9             from [1:inf);   // vectors per base rewrite: resident
+
+  integer mant[0:`NW-1], vv[0:`RK*`NR-1], uu[0:`NC*`RK-1], xs[0:`NR-1], hq[0:`RK-1];
+  real    cw[0:`NW-1], cv[0:`RK*`NR-1], cd[0:`NR-1];
+  real    gpe[0:`NC+`RK-1], os[0:`NC+`RK-1];
+  real    c_lb, c_lh, vu_b, vu_h, sk_b, sk_h, xm[0:`NR-1];
+  real    q, vl, vd, u, f, e_sw, yv;
+  integer r, cr, amax, pr, ma, dsum;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+    @(initial_step) begin
+      for (m = 0; m < `NW; m = m + 1) begin
+        mant[m] = `WMANT(m / `NC, m % `NC, wseed);
+        ma      = abs(mant[m]);
+        cw[m]   = ma + sigma_cu * sqrt(ma) * $rdist_normal(s, 0, 1);
+      end
+      for (i = 0; i < `NR; i = i + 1)
+        cd[i] = sigma_cd * $rdist_normal(s, 0, 1);
+      for (r = 0; r < `RK; r = r + 1) begin
+        for (i = 0; i < `NR; i = i + 1) begin
+          vv[r * `NR + i] = `VC(r, i, wseed);
+          ma              = abs(vv[r * `NR + i]);
+          cv[r * `NR + i] = ma + sigma_cu * sqrt(ma) * $rdist_normal(s, 0, 1);
+        end
+        for (j = 0; j < `NC; j = j + 1)
+          uu[j * `RK + r] = `UC(j, r, wseed);
+      end
+      for (k = 0; k < `NC + `RK; k = k + 1) begin
+        gpe[k] = sigma_cp * $rdist_normal(s, 0, 1);
+        os[k]  = sigma_osv * $rdist_normal(s, 0, 1);
+      end
+      c_lb = `NR * (`WMAX * c_u + c_tp);                  // base line
+      c_lh = `NR * (3 * c_u + c_tp);                      // border line: |V| <= 3 units
+      vu_b = v_ref * c_u / (8.0 * c_lb);
+      vu_h = v_ref * c_u / (8.0 * c_lh);
+      sk_b = ktc_on * sqrt(`P_K * $temperature / c_lb);
+      sk_h = ktc_on * sqrt(`P_K * $temperature / c_lh);
+      amax = (1 << (nbit - 1)) - 1;
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      // only the border is rewritten in service; the base is resident
+      e_op = (`RK * `NR * 3 + `NC * `RK * 2) * (e_wr + e_fetch) / n_reuse + `NW * 4 * e_wr / n_base;
+      for (i = 0; i < `NR; i = i + 1) begin
+        xs[i] = xc[i] - `XOFF;
+        f     = abs(xs[i]) / 8.0;
+        xm[i] = f + 4.0 * dac_inl * f * (1 - f);
+        if (xs[i] != 0)
+          e_op = e_op + e_dac + 2 * (`NC + `RK) * c_row * (xm[i] * v_ref) * (xm[i] * v_ref);
+      end
+
+      // border columns: h[r] = V[r] . x, on the same row drive
+      for (r = 0; r < `RK; r = r + 1) begin
+        q    = 0;
+        e_sw = 0;
+        for (i = 0; i < `NR; i = i + 1) begin
+          pr = xs[i] * vv[r * `NR + i];
+          if (pr > 0)
+            q = q + cv[r * `NR + i] * xm[i];
+          if (pr < 0)
+            q = q - cv[r * `NR + i] * xm[i] * (1 + cd[i]);
+          if (pr != 0)
+            e_sw = e_sw + cv[r * `NR + i] * c_u * (xm[i] * v_ref) * (xm[i] * v_ref);
+        end
+        vl = v_ref * c_u * q / (c_lh + `NR * c_tp * gpe[`NC + r]) + sk_h * $rdist_normal(s, 0, 1);
+        vd = sk_h * $rdist_normal(s, 0, 1);               // dummy line
+        u  = (vl - vd + os[`NC + r] + sigma_cmp * $rdist_normal(s, 0, 1)) / (vu_h * lsb_h);
+        cr = floor(u + 0.5);
+        if (clip_on == 1) begin
+          if (cr > amax)      cr = amax;
+          if (cr < -amax - 1) cr = -amax - 1;
+        end
+        hq[r] = cr;
+        e_op  = e_op + e_sw + `E_ADC(nbit, vdd_nom) + nbit * e_cmp;
+      end
+
+      // base columns, then the digital delta
+      for (j = 0; j < `NC; j = j + 1) begin
+        q    = 0;
+        e_sw = 0;
+        for (i = 0; i < `NR; i = i + 1) begin
+          m  = i * `NC + j;
+          pr = xs[i] * mant[m];
+          if (pr > 0)
+            q = q + cw[m] * xm[i];
+          if (pr < 0)
+            q = q - cw[m] * xm[i] * (1 + cd[i]);
+          if (pr != 0)
+            e_sw = e_sw + cw[m] * c_u * (xm[i] * v_ref) * (xm[i] * v_ref);
+        end
+        vl = v_ref * c_u * q / (c_lb + `NR * c_tp * gpe[j]) + sk_b * $rdist_normal(s, 0, 1);
+        vd = sk_b * $rdist_normal(s, 0, 1);               // dummy line
+        u  = (vl - vd + os[j] + sigma_cmp * $rdist_normal(s, 0, 1)) / (vu_b * lsb_b);
+        cr = floor(u + 0.5);
+        if (clip_on == 1) begin
+          if (cr > amax)      cr = amax;
+          if (cr < -amax - 1) cr = -amax - 1;
+        end
+        dsum = 0;
+        for (r = 0; r < `RK; r = r + 1)
+          dsum = dsum + uu[j * `RK + r] * hq[r];
+        yv      = lsb_b * cr + lsb_h * dsum;
+        code[j] = floor(yv / `YLSB + 0.5);
+        e_op    = e_op + e_sw + `E_ADC(nbit, vdd_nom) + nbit * e_cmp + `RK * e_add;
+      end
+      t_lat = t_dac + t_sh + nbit * t_bit + t_add;
+      t_iss = max(t_dac + t_sh, nbit * t_bit / n_il);
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

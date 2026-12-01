@@ -1,0 +1,81 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view n07_cap_bp_pipe  (research rank 1: charge domain, bit-parallel, pipelined SAR)
+// Charge-domain capacitor array with 4-bit row DACs driving the cell
+// capacitors (bit-parallel inputs), one conversion per column per vector,
+// and two capacitor banks so the next vector computes while this one converts.
+// Lineage: Verma / EnCharge charge-domain arrays with multi-bit inputs,
+// YOCO 2.0 switched-capacitor MAC, pipelined SAR CIM macros.
+//
+//   dV[j] = vdd c_u sum_i (x[i] / XMAX) (Cw+ - Cw-)[i][j] / C_line,  C_line = NR WMAX c_u + c_par
+//   code[j] = round(dV[j] / v_unit / YLSB),  v_unit = vdd c_u / (XMAX C_line)
+//   t_lat = t_cmp + t_sh + nbit t_bit,  t_iss = max(t_cmp + t_sh, nbit t_bit)
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+
+  parameter real    c_u       = 1f              from (0:inf);   // F, unit capacitor
+  parameter real    sigma_cu  = `NI(0.003, 0)   from [0:inf);   // sigma dC/C of one unit
+  parameter real    c_par     = 10f             from [0:inf);   // F, line parasitic, in the design gain
+  parameter real    sigma_cp  = `NI(0.05, 0)    from [0:inf);   // c_par error per line, fraction
+  parameter real    dac_inl   = `NI(0.002, 0)   from [0:inf);   // row DAC bow at mid-code
+  parameter real    ktc_on    = `NI(1, 0)       from [0:1];     // 1: add kT/C noise
+  parameter real    t_cmp     = 300p            from (0:inf);   // s, drive caps through the row DAC
+  parameter real    t_sh      = 200p            from (0:inf);   // s, charge share
+  parameter integer nbit      = 8               from [1:12];    // ADC bits, LSB = YLSB y units
+  parameter real    t_bit     = 250p            from (0:inf);   // s per SAR bit cycle
+  parameter real    sigma_os  = `NI(0.2, 0)     from [0:inf);   // ADC + injection offset per column, LSB
+  parameter real    sigma_adc = `NI(0.25, 0)    from [0:inf);   // ADC noise per conversion, LSB rms
+  parameter real    e_dac     = 15f             from [0:inf);   // J per 4-bit row DAC drive
+
+  real cwp[0:`NW-1], cwn[0:`NW-1], cpe[0:2*`NC-1], adc_os[0:`NC-1];
+  real c_line, v_unit, xf[0:`NR-1], qp, qn, vp, vn, sig, u;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+    @(initial_step) begin
+      for (m = 0; m < `NW; m = m + 1) begin
+        cwp[m] = max(wq[m], 0)  + sigma_cu * sqrt(max(wq[m], 0))  * $rdist_normal(s, 0, 1);
+        cwn[m] = max(-wq[m], 0) + sigma_cu * sqrt(max(-wq[m], 0)) * $rdist_normal(s, 0, 1);
+      end
+      for (k = 0; k < 2 * `NC; k = k + 1)
+        cpe[k] = sigma_cp * $rdist_normal(s, 0, 1);
+      for (j = 0; j < `NC; j = j + 1)
+        adc_os[j] = sigma_os * $rdist_normal(s, 0, 1);
+      c_line = `NR * `WMAX * c_u + c_par;
+      v_unit = vdd_nom * c_u / (`XMAX * c_line);
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      e_op = 0;
+      for (i = 0; i < `NR; i = i + 1) begin
+        xf[i] = xc[i] / (1.0 * `XMAX);
+        xf[i] = xf[i] + 4.0 * dac_inl * xf[i] * (1 - xf[i]);
+        if (xc[i] > 0)
+          e_op = e_op + e_dac;
+      end
+      sig = ktc_on * sqrt(`P_K * $temperature / c_line);
+      for (j = 0; j < `NC; j = j + 1) begin
+        qp = 0;
+        qn = 0;
+        for (i = 0; i < `NR; i = i + 1) begin
+          qp = qp + xf[i] * cwp[i * `NC + j];
+          qn = qn + xf[i] * cwn[i * `NC + j];
+        end
+        e_op = e_op + (qp + qn) * c_u * vdd_nom * vdd_nom;
+        vp = vdd_nom * qp * c_u / (c_line + cpe[2 * j] * c_par)     + sig * $rdist_normal(s, 0, 1);
+        vn = vdd_nom * qn * c_u / (c_line + cpe[2 * j + 1] * c_par) + sig * $rdist_normal(s, 0, 1);
+        u  = (vp - vn) / v_unit / `YLSB;
+        code[j] = floor(u + adc_os[j] + sigma_adc * $rdist_normal(s, 0, 1) + 0.5);
+      end
+      t_lat = t_cmp + t_sh + nbit * t_bit;
+      t_iss = max(t_cmp + t_sh, nbit * t_bit);
+      e_op  = e_op + `NC * `E_ADC(nbit, vdd_nom);
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

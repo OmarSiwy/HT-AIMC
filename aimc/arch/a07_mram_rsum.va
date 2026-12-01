@@ -1,0 +1,77 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view a07_mram_rsum
+// Samsung-style STT-MRAM resistance-sum array. MTJs are binary, so the cell
+// computes a 1-bit product; a string of NR cells in series sums resistance,
+// and a time-to-digital converter reads the RC discharge of the string.
+// 4-bit x 4-bit products need bit slicing: per output column, 2 signs x 3
+// magnitude bits = 6 strings, each read once per input bit plane.
+// Lineage: Jung et al., Nature 2022 (28 nm, 64 x 64, TDC readout).
+//
+//   string (j, sgn, mb), plane b: R = sum_i R_L + (R_H - R_L) * bit_b(x[i]) * bit_mb(|w|) * [sign(w) = sgn]
+//   t = R * c_s * ln 2,  count = round((t - NR R_L c_s ln2) / ((R_H - R_L) c_s ln2))   (popcount)
+//   y[j] = sum_b 2^b sum_mb 2^mb (count+ - count-),  code[j] = round(y[j] / YLSB)
+//   t_lat = 4 (t_pre + NR R_H c_s ln2 + t_tdc),  t_iss = t_lat
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+
+  parameter real    r_l       = 5k              from (0:inf);   // ohm, parallel-state cell path
+  parameter real    tmr       = 1.5             from (0:inf);   // (R_H - R_L) / R_L
+  parameter real    sigma_r   = `NI(0.03, 0)    from [0:inf);   // device resistance spread, sigma dR/R
+  parameter real    c_s       = 20f             from (0:inf);   // F, string sense capacitance
+  parameter real    sigma_tj  = `NI(5p, 0)      from [0:inf);   // s rms, TDC + edge jitter per read
+  parameter real    t_pre     = 200p            from (0:inf);   // s, string precharge
+  parameter real    t_tdc     = 200p            from (0:inf);   // s, TDC readout after the edge
+  parameter real    e_tdc     = 30f             from [0:inf);   // J per TDC conversion
+  parameter real    e_sa      = 5f              from [0:inf);   // J per digital shift-add
+
+  // resistances of every cell in both states, per string slot: [((j * 2 + sgn) * 3 + mb) * NR + i]
+  real    rl_d[0:24*`NR-1], rh_d[0:24*`NR-1];
+  real    r_h, t_unit, rsum, tdis;
+  integer acc[0:`NC-1], cnt, sgn, mb, wabs, wsg, p, st;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+    @(initial_step) begin
+      r_h = r_l * (1 + tmr);
+      for (m = 0; m < 24 * `NR; m = m + 1) begin
+        rl_d[m] = r_l * (1 + sigma_r * $rdist_normal(s, 0, 1));
+        rh_d[m] = r_h * (1 + sigma_r * $rdist_normal(s, 0, 1));
+      end
+      t_unit = (r_h - r_l) * c_s * ln(2.0);
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      e_op = 0;
+      for (j = 0; j < `NC; j = j + 1)
+        acc[j] = 0;
+      for (b = 0; b < 4; b = b + 1)
+        for (j = 0; j < `NC; j = j + 1)
+          for (sgn = 0; sgn < 2; sgn = sgn + 1)
+            for (mb = 0; mb < 3; mb = mb + 1) begin
+              st   = (j * 2 + sgn) * 3 + mb;
+              rsum = 0;
+              for (i = 0; i < `NR; i = i + 1) begin
+                wabs = (wq[i * `NC + j] < 0) ? -wq[i * `NC + j] : wq[i * `NC + j];
+                wsg  = (wq[i * `NC + j] < 0) ? 1 : 0;
+                p    = ((xc[i] >> b) & 1) * ((wabs >> mb) & 1) * (wsg == sgn);
+                rsum = rsum + ((p == 1) ? rh_d[st * `NR + i] : rl_d[st * `NR + i]);
+              end
+              tdis = rsum * c_s * ln(2.0) + sigma_tj * $rdist_normal(s, 0, 1);
+              cnt  = floor((tdis - `NR * r_l * c_s * ln(2.0)) / t_unit + 0.5);
+              acc[j] = acc[j] + (1 - 2 * sgn) * cnt * (1 << (b + mb));
+              e_op   = e_op + c_s * vdd_nom * vdd_nom + e_tdc + e_sa;
+            end
+      for (j = 0; j < `NC; j = j + 1)
+        code[j] = floor(acc[j] / `YLSB + 0.5);
+      t_lat = 4 * (t_pre + `NR * r_h * c_s * ln(2.0) + t_tdc);
+      t_iss = t_lat;
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

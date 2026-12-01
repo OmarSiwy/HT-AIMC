@@ -1,0 +1,114 @@
+[
+ {
+  "basis": "as trained",
+  "name": "INT8 weights, INT8 activations (digital reference)",
+  "crest": 16.349860922410617,
+  "digital": 28.073135874466175,
+  "analog": 7.745027987515814,
+  "analog4": 13.726328191903562
+ },
+ {
+  "basis": "as trained",
+  "name": "INT4 weights, one scale per column",
+  "crest": 16.349860922410617,
+  "digital": 13.4577436376663,
+  "analog": 9.94394977828289,
+  "analog4": 12.29070412570313
+ },
+ {
+  "basis": "as trained",
+  "name": "INT4 mantissa + exponent per 64-row block (format Q)",
+  "crest": 16.349860922410617,
+  "digital": 13.618102444335648,
+  "analog": 10.733415289729603,
+  "analog4": 12.71257775155604
+ },
+ {
+  "basis": "as trained",
+  "name": "FP4 (E2M1) weights, one scale per column",
+  "crest": 16.349860922410617,
+  "digital": 16.54416685228765,
+  "analog": 9.592408273071452,
+  "analog4": 13.420534119127833
+ },
+ {
+  "basis": "as trained",
+  "name": "Log codes for weights and activations (format L)",
+  "crest": 16.349860922410617,
+  "digital": 7.609381761932522,
+  "analog": 6.88094940596065,
+  "analog4": 7.40824302088158
+ },
+ {
+  "basis": "as trained",
+  "name": "Ternary weights",
+  "crest": 16.349860922410617,
+  "digital": 4.980423770579904,
+  "analog": 4.831938860651198,
+  "analog4": 4.951451229823673
+ },
+ {
+  "basis": "as trained",
+  "name": "INT4 block weights, INT4 activations",
+  "crest": 16.349860922410617,
+  "digital": 6.799229407650519,
+  "analog": 6.390462775894514,
+  "analog4": 6.7148926868732755
+ },
+ {
+  "basis": "rotated",
+  "name": "INT8 weights, INT8 activations (digital reference)",
+  "crest": 3.234046495287338,
+  "digital": 40.970261571759465,
+  "analog": 28.71919401077942,
+  "analog4": 33.47199809118743
+ },
+ {
+  "basis": "rotated",
+  "name": "INT4 weights, one scale per column",
+  "crest": 3.234046495287338,
+  "digital": 20.246448602504415,
+  "analog": 19.962623642731188,
+  "analog4": 20.14590970810851
+ },
+ {
+  "basis": "rotated",
+  "name": "INT4 mantissa + exponent per 64-row block (format Q)",
+  "crest": 3.234046495287338,
+  "digital": 20.264326257636156,
+  "analog": 19.923237779932386,
+  "analog4": 20.156054177073788
+ },
+ {
+  "basis": "rotated",
+  "name": "FP4 (E2M1) weights, one scale per column",
+  "crest": 3.234046495287338,
+  "digital": 20.427667532723927,
+  "analog": 19.9720774683807,
+  "analog4": 20.28862187071624
+ },
+ {
+  "basis": "rotated",
+  "name": "Log codes for weights and activations (format L)",
+  "crest": 3.234046495287338,
+  "digital": 17.382083487545522,
+  "analog": 17.253780213042223,
+  "analog4": 17.323269122859806
+ },
+ {
+  "basis": "rotated",
+  "name": "Ternary weights",
+  "crest": 3.234046495287338,
+  "digital": 8.252067513578623,
+  "analog": 8.244257008119128,
+  "analog4": 8.249053315071107
+ },
+ {
+  "basis": "rotated",
+  "name": "INT4 block weights, INT4 activations",
+  "crest": 3.234046495287338,
+  "digital": 17.491664690683294,
+  "analog": 17.37965888669622,
+  "analog4": 17.45238574389318
+ }
+]

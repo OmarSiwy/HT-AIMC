@@ -1,0 +1,91 @@
+`include "disciplines.vams"
+`include "llm_defs.vh"
+
+// hbm_mem: stacked DRAM (HBM) as an accelerator's memory port sees it.
+// It holds one weight image of w_bits and the key/value cache of nseq sequences.
+//
+// Request: a toggle on rq. The memory reads the request codes on fw and na, then
+//   reads    fw/FW_FS of the weight image,
+//   appends  na tokens per sequence to the cache (written),
+//   reads    the whole cache, nseq x stored tokens.
+// It answers with a toggle on ack t_ack later.
+//
+// Time is transaction-level: simulation time carries only the handshake (a few grid
+// points per request). The transfer's duration at bandwidth bw is added to the busy-time
+// meter tbm, which the accelerator reads. That keeps a batch of 8 simulated seconds on
+// a grid of about 1,200 points without any timing error from the grid.
+//
+//   bits_rd = fw w_bits + nseq stored kvt,   bits_wr = nseq na kvt
+//   t_busy += (bits_rd + bits_wr) / bw
+//   energy  = e_rd bits_rd + e_wr bits_wr + p_bg (bits_rd + bits_wr) / bw
+//
+// Energy is drawn from vdd as charge, I(vdd) = ddt(q) with q = energy / vdd_nom, so
+// the supply integral equals the energy exactly at any grid. The current is not a
+// physical waveform, because time is compressed.
+// Meters, read without load: tbm 1 V per second of transfer, rdm and wrm 1 V per 1e15 bits.
+module hbm_mem(rq, fw, na, ack, tbm, rdm, wrm, en, vdd, vss);
+  input  rq, fw, na, en;
+  output ack, tbm, rdm, wrm;
+  inout  vdd, vss;
+  electrical rq, fw, na, ack, tbm, rdm, wrm, en, vdd, vss;
+
+  parameter real    w_bits  = `LLM_LIN * 8  from (0:inf);   // bits of the stored weight image
+  parameter real    kvt     = `LLM_KVT      from (0:inf);   // cache bits per token per sequence
+  parameter integer nseq    = `LLM_B        from [1:inf);   // sequences sharing the cache
+  parameter real    bw      = 3.35e12 * 8   from (0:inf);   // bits per second at the port
+  parameter real    e_rd    = 3p            from [0:inf);   // J per bit read, array to PHY (assumed)
+  parameter real    e_wr    = 3p            from [0:inf);   // J per bit written (assumed)
+  parameter real    p_bg    = 0             from [0:inf);   // W while busy beyond the per-bit energy; 0 = neutral
+  parameter real    vdd_nom = 0.8           from (0:inf);   // V, supply the energy is charged at
+  parameter real    t_ack   = 0.5n          from (0:inf);   // s, handshake delay
+  parameter real    cin     = 2f            from [0:inf);   // F, load of each input pin
+  parameter real    rout    = 1k            from (0:inf);   // ohm, output resistance of every output
+  parameter real    tr      = 20p           from (0:inf);   // s, output edges
+  parameter real    kt      = 1.0           from (0:inf);   // V per second on tbm
+  parameter real    kb      = 1e-15         from (0:inf);   // V per bit on rdm and wrm
+
+  real    rd, wr, fwr, t_busy, n_rd, n_wr, e_acc, t_a;
+  integer stored, nac, qa;
+
+  analog begin
+    @(initial_step) begin
+      stored = 0;  qa = 0;  t_a = 1.0;                    // 1 s: never, inside the run
+      t_busy = 0;  n_rd = 0;  n_wr = 0;  e_acc = 0;
+    end
+
+    // inputs load their drivers
+    I(rq, vss) <+ cin * ddt(V(rq, vss));
+    I(fw, vss) <+ cin * ddt(V(fw, vss));
+    I(na, vss) <+ cin * ddt(V(na, vss));
+    I(en, vss) <+ cin * ddt(V(en, vss));
+
+    // one request per toggle of rq; ignored while disabled
+    @(cross(V(rq, vss) - 0.5 * V(vdd, vss), 0)) begin
+      if (V(en, vss) > 0.5 * V(vdd, vss)) begin
+        fwr    = floor(`FW_FS * V(fw, vss) / max(V(vdd, vss), 1e-3) + 0.5) / (1.0 * `FW_FS);
+        nac    = floor(`NA_FS * V(na, vss) / max(V(vdd, vss), 1e-3) + 0.5);
+        stored = stored + nac;
+        rd     = fwr * w_bits + nseq * stored * kvt;
+        wr     = nseq * nac * kvt;
+        n_rd   = n_rd + rd;
+        n_wr   = n_wr + wr;
+        t_busy = t_busy + (rd + wr) / bw;
+        e_acc  = e_acc + e_rd * rd + e_wr * wr + p_bg * (rd + wr) / bw;
+        t_a    = $abstime + t_ack;
+      end
+    end
+    @(timer(t_a)) begin
+      qa  = 1 - qa;
+      t_a = 1.0;
+    end
+
+    // outputs through rout; meters are values, ack is a logic level
+    I(ack, vss) <+ (V(ack, vss) - V(vdd, vss) * transition(qa, 0, tr)) / rout;
+    I(tbm, vss) <+ (V(tbm, vss) - transition(kt * t_busy, 0, tr)) / rout;
+    I(rdm, vss) <+ (V(rdm, vss) - transition(kb * n_rd, 0, tr)) / rout;
+    I(wrm, vss) <+ (V(wrm, vss) - transition(kb * n_wr, 0, tr)) / rout;
+
+    // energy drawn from the supply as charge
+    I(vdd, vss) <+ ddt(transition(e_acc / vdd_nom, 0, tr));
+  end
+endmodule

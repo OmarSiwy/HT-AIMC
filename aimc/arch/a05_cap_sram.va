@@ -1,0 +1,90 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view a05_cap_sram
+// Charge-domain SRAM + metal-capacitor array, bit-serial inputs. Each cell
+// drives |w| unit capacitors of its sign line to vdd when its input bit is 1;
+// the line then charge-shares and one SAR ADC per column converts each plane.
+// Lineage: Valavi / Verma (JSSC 2019, 866 TOPS/W binary), EnCharge AI EN100.
+//
+//   C_line  = NR * WMAX * c_u + c_par                       (every line, nominal)
+//   plane b: dV[j] = vdd * c_u * sum_i bit_b(x[i]) * (Cw+ - Cw-)[i][j] / C_line
+//   ADC LSB = vdd * c_u / C_line (one product unit); kT/C noise sqrt(kT / C_line) per line
+//   code[j] = round(sum_b 2^b p[b][j] / YLSB)
+//   t_lat = 4 (t_cmp + t_sh + nbit t_bit),  t_iss = t_lat
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+
+  parameter real    c_u       = 1f              from (0:inf);   // F, unit metal capacitor
+  parameter real    sigma_cu  = `NI(0.003, 0)   from [0:inf);   // sigma dC/C of one unit
+  parameter real    c_par     = 10f             from [0:inf);   // F, line parasitic, in the design gain
+  parameter real    sigma_cp  = `NI(0.05, 0)    from [0:inf);   // c_par error per line, fraction
+  parameter real    ktc_on    = `NI(1, 0)       from [0:1];     // 1: add kT/C sampling noise
+  parameter real    t_cmp     = 300p            from (0:inf);   // s, bit-cell compute (drive caps)
+  parameter real    t_sh      = 200p            from (0:inf);   // s, charge share
+  parameter integer nbit      = 8               from [1:12];    // ADC bits, LSB = one product unit
+  parameter real    t_bit     = 250p            from (0:inf);   // s per SAR bit cycle
+  parameter real    sigma_os  = `NI(0.2, 0)     from [0:inf);   // ADC + charge-injection offset per column, LSB
+  parameter real    sigma_adc = `NI(0.25, 0)    from [0:inf);   // ADC noise per conversion, LSB rms
+  parameter real    e_sa      = 5f              from [0:inf);   // J per digital shift-add
+
+  real    cwp[0:`NW-1], cwn[0:`NW-1];     // cell capacitance in units of c_u, with mismatch
+  real    cpe[0:2*`NC-1], adc_os[0:`NC-1], c_line, v_unit, qp, qn, vp, vn, sig, u, vdd_n, e_sw;
+  integer acc[0:`NC-1], cp, amax;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+    @(initial_step) begin
+      for (m = 0; m < `NW; m = m + 1) begin
+        cwp[m] = max(wq[m], 0)  + sigma_cu * sqrt(max(wq[m], 0))  * $rdist_normal(s, 0, 1);
+        cwn[m] = max(-wq[m], 0) + sigma_cu * sqrt(max(-wq[m], 0)) * $rdist_normal(s, 0, 1);
+      end
+      for (k = 0; k < 2 * `NC; k = k + 1)
+        cpe[k] = sigma_cp * $rdist_normal(s, 0, 1);
+      for (j = 0; j < `NC; j = j + 1)
+        adc_os[j] = sigma_os * $rdist_normal(s, 0, 1);
+      c_line = `NR * `WMAX * c_u + c_par;
+      amax   = (1 << (nbit - 1)) - 1;
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      vdd_n  = vdd_nom;
+      v_unit = vdd_n * c_u / c_line;
+      e_op   = 0;
+      for (j = 0; j < `NC; j = j + 1)
+        acc[j] = 0;
+      for (b = 0; b < 4; b = b + 1) begin
+        e_sw = 0;
+        for (j = 0; j < `NC; j = j + 1) begin
+          qp = 0;
+          qn = 0;
+          for (i = 0; i < `NR; i = i + 1) begin
+            qp = qp + ((xc[i] >> b) & 1) * cwp[i * `NC + j];
+            qn = qn + ((xc[i] >> b) & 1) * cwn[i * `NC + j];
+          end
+          e_sw = e_sw + (qp + qn) * c_u * vdd_n * vdd_n;
+          // each line: driven charge over its real capacitance, plus kT/C
+          sig = ktc_on * sqrt(`P_K * $temperature / c_line);
+          vp  = vdd_n * qp * c_u / (c_line + cpe[2 * j] * c_par)     + sig * $rdist_normal(s, 0, 1);
+          vn  = vdd_n * qn * c_u / (c_line + cpe[2 * j + 1] * c_par) + sig * $rdist_normal(s, 0, 1);
+          u   = (vp - vn) / v_unit;
+          cp  = floor(u + adc_os[j] + sigma_adc * $rdist_normal(s, 0, 1) + 0.5);
+          if (cp > amax)      cp = amax;
+          if (cp < -amax - 1) cp = -amax - 1;
+          acc[j] = acc[j] + cp * (1 << b);
+        end
+        e_op = e_op + e_sw;
+      end
+      for (j = 0; j < `NC; j = j + 1)
+        code[j] = floor(acc[j] / `YLSB + 0.5);
+      t_lat = 4 * (t_cmp + t_sh + nbit * t_bit);
+      t_iss = t_lat;
+      e_op  = e_op + 4 * `NC * (`E_ADC(nbit, vdd_nom) + e_sa);
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule

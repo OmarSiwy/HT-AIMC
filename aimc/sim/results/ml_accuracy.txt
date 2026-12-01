@@ -1,0 +1,20 @@
+corpus 742,238 characters, 96 symbols; gradient check worst relative error 5.4e-08
+loaded trained parameters from sim/results/ml_params.npz
+113,664 parameters, 19 s
+Float (reference)                                              loss 1.567 (+0.000)  ppl  4.79  acc  56.3 %  layer SNR min/med    -    dB
+Digital, INT8 weights, INT8 activations                        loss 1.573 (+0.005)  ppl  4.82  acc  56.1 %  layer SNR min/med  28.5 /  41.9 dB
+Digital, INT4 weights, INT8 activations                        loss 1.798 (+0.231)  ppl  6.04  acc  49.5 %  layer SNR min/med  17.9 /  20.7 dB
+Digital, INT4 / INT8, rotated basis                            loss 1.790 (+0.223)  ppl  5.99  acc  49.6 %  layer SNR min/med  18.6 /  20.8 dB
+Analog c01, INT4 / INT8                                        loss 1.830 (+0.262)  ppl  6.23  acc  48.8 %  layer SNR min/med  17.2 /  20.3 dB
+Analog c01, INT4 / INT8, rotated basis                         loss 1.816 (+0.249)  ppl  6.15  acc  48.9 %  layer SNR min/med  18.2 /  20.5 dB
+Analog c01, INT4 / INT8, 4 conversions averaged                loss 1.816 (+0.248)  ppl  6.15  acc  49.2 %  layer SNR min/med  17.7 /  20.6 dB
+Analog c01, INT4 / INT8, quarter-size capacitors               loss 1.890 (+0.322)  ppl  6.62  acc  47.2 %  layer SNR min/med  15.7 /  19.5 dB
+Analog c01, INT4 / INT8, 1/16-size capacitors                  loss 2.133 (+0.566)  ppl  8.44  acc  41.2 %  layer SNR min/med  12.3 /  17.3 dB
+Analog c01, INT4 weights, INT6 activations                     loss 1.854 (+0.287)  ppl  6.39  acc  47.9 %  layer SNR min/med  16.6 /  20.1 dB
+Analog c01, INT4 weights, INT5 activations                     loss 1.958 (+0.391)  ppl  7.09  acc  45.6 %  layer SNR min/med  15.2 /  19.4 dB
+Analog c01, INT4 weights, INT4 activations (the socket codes)  loss 2.333 (+0.766)  ppl 10.31  acc  38.1 %  layer SNR min/med  12.9 /  17.0 dB
+Analog c03, log codes for weights and activations              loss 2.248 (+0.680)  ppl  9.47  acc  38.5 %  layer SNR min/med  14.4 /  17.0 dB
+Analog, FP4 (E2M1) weights, INT8 activations                   loss 1.806 (+0.238)  ppl  6.08  acc  49.6 %  layer SNR min/med  17.5 /  20.0 dB
+Analog, ternary weights, INT8 activations                      loss 3.852 (+2.284)  ppl 47.07  acc  10.3 %  layer SNR min/med   6.3 /   7.6 dB
+export {'raw': True, 'ylsb': 2.47, 'crest': 2.7828402694435406, 'y_rms_units': 79.06933149884011, 'zero_codes': 0.17038690476190477, 'x_rms_codes': 2.9136889561745147, 'm_rms': 2.8415169804173264}
+export {'raw': False, 'ylsb': 2.95, 'crest': 2.612212825904686, 'y_rms_units': 94.30966506763805, 'zero_codes': 0.11904761904761904, 'x_rms_codes': 3.107450723664013, 'm_rms': 3.21556274235164}

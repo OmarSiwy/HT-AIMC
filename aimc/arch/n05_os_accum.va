@@ -1,0 +1,89 @@
+`include "disciplines.vams"
+`include "constants.vams"
+`include "aimc_defs.vh"
+
+// aimc_tile, view n05_os_accum  (proposed: output-stationary analog accumulator)
+// The NR rows are n_grp short sub-arrays that take turns on one integrator per
+// column. The integrator is the output-stationary PE: it holds the partial sum
+// while each sub-array adds its current, and only the final sum is converted.
+// Short bitlines keep IR drop and settling small; conversions per MAC drop by
+// n_grp compared with converting every sub-array.
+// Prior art: charge-sharing weighted accumulator (arXiv 2026, 1023 TOPS/W),
+// switched-capacitor partial-sum accumulation in SRAM CIM macros.
+//
+//   group g: rows g NR/n_grp .. (g+1) NR/n_grp - 1 driven, the rest at 0 V
+//   v <- v (1 - leak) + (I+ - I-)_g / i_unit                   (product units)
+//   saturation: v / (1 + (v / v_sat)^6)^(1/6)                  (smooth, Lesson 4)
+//   code[j] = round(v / YLSB)
+//   t_lat = n_grp t_int + nbit t_bit,  t_int = t_dac + n_tau tau_g,  t_iss = t_lat
+module aimc_tile(x, start, rdy, y, done, ibias, en, vdd, vss);
+`include "aimc_socket_decl.vh"
+`include "xbar_cells_decl.vh"
+
+  parameter integer n_grp     = 4               from [1:16];    // sub-arrays sharing one integrator
+  parameter real    v_rd      = 0.2             from (0:inf);   // V, row voltage at x = XMAX
+  parameter real    dac_inl   = `NI(0.005, 0)   from [0:inf);   // row DAC bow at mid-code
+  parameter real    t_dac     = 200p            from (0:inf);   // s, row DAC settling
+  parameter real    tau_g     = 100p            from (0:inf);   // s, short-bitline time constant
+  parameter real    n_tau     = 6.5             from (0:inf);   // settling budget, in tau
+  parameter real    settle_on = `NI(1, 0)       from [0:1];     // 1: keep the exp(-n_tau) error
+  parameter real    leak      = `NI(0.002, 0)   from [0:inf);   // integrator charge lost per group step
+  parameter real    v_sat     = `NI(640, 1e9)   from (0:inf);   // product units, integrator swing limit
+  parameter real    sigma_int = `NI(0.005, 0)   from [0:inf);   // integrator gain error per column
+  parameter integer nbit      = 8               from [1:12];    // ADC bits, LSB = YLSB y units
+  parameter real    t_bit     = 250p            from (0:inf);   // s per SAR bit cycle
+  parameter real    sigma_os  = `NI(0.2, 0)     from [0:inf);   // ADC offset per column, LSB
+  parameter real    sigma_adc = `NI(0.25, 0)    from [0:inf);   // ADC noise per conversion, LSB rms
+  parameter real    e_dac     = 5f              from [0:inf);   // J per row drive
+  parameter real    p_int     = 50u             from [0:inf);   // W per integrator while active
+
+  real    ierr[0:`NC-1], adc_os[0:`NC-1], vint[0:`NC-1], i_unit, xf, t_int, u2, vs;
+  integer gr, rpg;
+
+  analog begin
+`include "aimc_socket_pre.vh"
+`include "xbar_cells_init.vh"
+    @(initial_step) begin
+      for (j = 0; j < `NC; j = j + 1) begin
+        ierr[j]   = sigma_int * $rdist_normal(s, 0, 1);
+        adc_os[j] = sigma_os  * $rdist_normal(s, 0, 1);
+      end
+      i_unit = (g_max / `WMAX) * (v_rd / `XMAX);
+      rpg    = `NR / n_grp;
+    end
+
+    @(cross(V(start, vss) - vth, +1)) begin
+`include "aimc_socket_sample.vh"
+      t_int = t_dac + n_tau * tau_g;
+      t_on  = t_int;
+      e_op  = 0;
+      for (j = 0; j < `NC; j = j + 1)
+        vint[j] = 0;
+      for (gr = 0; gr < n_grp; gr = gr + 1) begin
+        for (i = 0; i < `NR; i = i + 1) begin
+          xf    = xc[i] / (1.0 * `XMAX);
+          vr[i] = ((i >= gr * rpg) && (i < (gr + 1) * rpg))
+                ? v_rd * (xf + 4.0 * dac_inl * xf * (1 - xf)) : 0.0;
+          if ((i >= gr * rpg) && (i < (gr + 1) * rpg))
+            e_op = e_op + e_dac;
+        end
+`include "xbar_mvm.vh"
+        for (j = 0; j < `NC; j = j + 1)
+          vint[j] = vint[j] * (1 - leak)
+                  + (ip[j] - in_[j]) / i_unit * (1 + ierr[j]) * (1 - settle_on * exp(-n_tau));
+        e_op = e_op + e_cells;
+      end
+      for (j = 0; j < `NC; j = j + 1) begin
+        u2 = (vint[j] / v_sat) * (vint[j] / v_sat);
+        vs = vint[j] / pow(1 + u2 * u2 * u2, 1.0 / 6.0);
+        code[j] = floor(vs / `YLSB + adc_os[j] + sigma_adc * $rdist_normal(s, 0, 1) + 0.5);
+      end
+      t_lat = n_grp * t_int + nbit * t_bit;
+      t_iss = t_lat;
+      e_op  = e_op + `NC * (p_int * n_grp * t_int + `E_ADC(nbit, vdd_nom));
+`include "aimc_socket_push.vh"
+    end
+
+`include "aimc_socket_post.vh"
+  end
+endmodule
