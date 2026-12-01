@@ -1,0 +1,11 @@
+warning: Git tree '/home/omare/Documents/Projects/Research/HT-AIMC' is dirty
+warning: unable to download 'https://uwasic-eda.cachix.org/nix-cache-info': HTTP error 401
+
+         response body:
+
+         Binary cache uwasic-eda doesn't exist or you're not authorized to access it. Check the name for typos and/or provide an auth token. Contact support on https://cachix.org if you're stuck.
+sf/-40/1.8 split D +0.0598 +- 0.0056 0.05:UNRESOLVED 0.04:FAIL snr_min 24.17 (>=26.1 False) t_iss 1.603 ns TOPS 20.4 TOPS/W 0.55
+ss/-40/1.62 split D +0.0499 +- 0.0049 0.05:UNRESOLVED 0.04:UNRESOLVED snr_min 24.70 (>=26.1 False) t_iss 2.033 ns TOPS 16.1 TOPS/W 0.69
+tt/27/1.8 split D +0.0404 +- 0.0058 0.05:UNRESOLVED 0.04:UNRESOLVED snr_min 26.10 (>=26.1 True) t_iss 1.257 ns TOPS 26.1 TOPS/W 0.55
+tt/-40/1.62 split D +0.0477 +- 0.0040 0.05:UNRESOLVED 0.04:UNRESOLVED snr_min 25.28 (>=26.1 False) t_iss 1.424 ns TOPS 23.0 TOPS/W 0.71
+ff/125/1.98 split D +0.0411 +- 0.0048 0.05:UNRESOLVED 0.04:UNRESOLVED snr_min 26.42 (>=26.1 True) t_iss 1.160 ns TOPS 28.2 TOPS/W 0.33

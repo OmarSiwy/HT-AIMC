@@ -1,0 +1,7 @@
+sa   cs   lvl 0 fa None  D 300  st  0 a/MAC  1612 ff   540 tt 2.02 ss 4.40 ff 1.33
+sa   cs   lvl 0 fa None  D 900  st  0 a/MAC  1612 ff   540 tt 2.02 ss 4.40 ff 1.33
+sa   reg  lvl 0 fa None  D 300  st  0 a/MAC  1465 ff   367 tt 2.22 ss 4.68 ff 1.45
+sa   reg  lvl 0 fa None  D 900  st  0 a/MAC  1465 ff   367 tt 2.22 ss 4.68 ff 1.45
+sa   mac  lvl 0 fa None  D 300  st  0 a/MAC  1689 ff   255 tt 2.92 ss 6.14 ff 1.91
+sa   mac  lvl 0 fa None  D 900  st  0 a/MAC  1689 ff   255 tt 2.92 ss 6.14 ff 1.91
+[]

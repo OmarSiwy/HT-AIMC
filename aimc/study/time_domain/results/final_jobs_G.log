@@ -1,0 +1,13 @@
+warning: Git tree '/home/omare/Documents/Projects/Research/HT-AIMC' is dirty
+warning: unable to download 'https://uwasic-eda.cachix.org/nix-cache-info': HTTP error 401
+
+         response body:
+
+         Binary cache uwasic-eda doesn't exist or you're not authorized to access it. Check the name for typos and/or provide an auth token. Contact support on https://cachix.org if you're stuck.
+tt/27/1.8 split D +0.0342 +- 0.0052 0.05:PASS 0.04:UNRESOLVED snr_min 26.98 (>=26.1 True) t_iss 1.257 ns TOPS 26.1 TOPS/W 0.55
+sf/-40/1.8 split D +0.0432 +- 0.0058 0.05:UNRESOLVED 0.04:UNRESOLVED snr_min 25.67 (>=26.1 False) t_iss 1.603 ns TOPS 20.4 TOPS/W 0.55
+ss/-40/1.62 split D +0.0485 +- 0.0044 0.05:UNRESOLVED 0.04:UNRESOLVED snr_min 24.80 (>=26.1 False) t_iss 2.033 ns TOPS 16.1 TOPS/W 0.69
+python3 floor.py eval n03_tdac --bits 6 --enc off --seeds 1,2 --nseq 48 --temp 300.15 --params tau0=1.827819e-10,tau_lsb=1.7494248129251702e-12,sigma_t0=0.013045149539564054,sigma_tl=0.021050652789738045,kn=0.013036477477242896,sigma_j=2.1422734245494918e-13,ocal=1,t_tdc=5.792299193390193e-09,t_tdc_dead=1.7497384896761478e-10,n_tdc=2,n_coh=224.99788317911802,sigma_tdc=0.2756769548936584,vdd_nom=1.8,e_st0=3.2232258225559213e-13,e_stl=2.7977142857142846e-15,e_tdc=5.709550198535026e-12 --json /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/time_domain/results/floor_G_tt_27_1.8_off.json
+n03_tdac         b=6 fail enc off   passes 2 d_loss +0.1348 SNR pool  23.3 min  17.3 clip 0.00 %  t_vec    3.15 ns     41.62 TOPS  2106.73 fJ/MAC
+tt/-40/1.62 split D +0.0399 +- 0.0048 0.05:UNRESOLVED 0.04:UNRESOLVED snr_min 26.04 (>=26.1 False) t_iss 1.424 ns TOPS 23.0 TOPS/W 0.71
+ff/125/1.98 split D +0.0279 +- 0.0035 0.05:PASS 0.04:PASS snr_min 28.02 (>=26.1 True) t_iss 1.160 ns TOPS 28.2 TOPS/W 0.33

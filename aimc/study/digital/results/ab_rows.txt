@@ -1,0 +1,12 @@
+native_fast checked [405, 405] fJ per column and clock tt 368858 audit {'flops': 4838, 'untimed': {'x port (timed at the xo endpoint of the previous column)': 384}, 'output_bits': 399, 'output_bits_untimed': 0}
+native_dense checked [405, 405] fJ per column and clock tt 284663 audit {'flops': 3664, 'untimed': {'x port (timed at the xo endpoint of the previous column)': 384}, 'output_bits': 399, 'output_bits_untimed': 0}
+native_cool checked [405, 405] fJ per column and clock tt 199864 audit {'flops': 1420, 'untimed': {'x port (timed at the xo endpoint of the previous column)': 384}, 'output_bits': 399, 'output_bits_untimed': 0}
+d01_fast checked [405, 405] fJ per column and clock tt 255848 audit {'flops': 3465, 'untimed': {'x port (timed at the xo endpoint of the previous column)': 256}, 'output_bits': 269, 'output_bits_untimed': 0}
+d01_dense checked [405, 405] fJ per column and clock tt 138210 audit {'flops': 1468, 'untimed': {'x port (timed at the xo endpoint of the previous column)': 256}, 'output_bits': 269, 'output_bits_untimed': 0}
+d01_cool checked [405, 405] fJ per column and clock tt 141680 audit {'flops': 1114, 'untimed': {'x port (timed at the xo endpoint of the previous column)': 256}, 'output_bits': 269, 'output_bits_untimed': 0}
+a10_fast checked [405, 405] fJ per column and clock tt 48071 audit {'flops': 540, 'untimed': {'x port (timed at the xo endpoint of the previous column)': 64, 'UNTIMED': 16}, 'output_bits': 76, 'output_bits_untimed': 0}
+a10_mac checked [405, 405] fJ per column and clock tt 40844 audit {'flops': 255, 'untimed': {'x port (timed at the xo endpoint of the previous column)': 64}, 'output_bits': 76, 'output_bits_untimed': 0}
+a10_dense checked [405, 405] fJ per column and clock tt 40258 audit {'flops': 367, 'untimed': {'x port (timed at the xo endpoint of the previous column)': 64}, 'output_bits': 76, 'output_bits_untimed': 0}
+a10_fast|split checked [405, 405] fJ per column and clock tt 40313 audit {'flops': 540, 'untimed': {'x port (timed at the xo endpoint of the previous column)': 64, 'UNTIMED': 16}, 'output_bits': 76, 'output_bits_untimed': 0}
+a10_mac|split checked [405, 405] fJ per column and clock tt 30294 audit {'flops': 255, 'untimed': {'x port (timed at the xo endpoint of the previous column)': 64}, 'output_bits': 76, 'output_bits_untimed': 0}
+a10_dense|split checked [405, 405] fJ per column and clock tt 34238 audit {'flops': 367, 'untimed': {'x port (timed at the xo endpoint of the previous column)': 64}, 'output_bits': 76, 'output_bits_untimed': 0}

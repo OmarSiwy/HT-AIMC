@@ -1,0 +1,126 @@
+{
+ "floor_only_adc_os": {
+  "off": {
+   "snr_min": 24.10021846025139,
+   "d": 0.042271227547045154
+  },
+  "split": {
+   "snr_min": 31.021544972810236,
+   "d": 0.015512606795015094
+  }
+ },
+ "floor_ideal": {
+  "off": 29.570437723128666,
+  "split": 32.33886011162551
+ },
+ "rows": [
+  {
+   "enc": "off",
+   "sigma_adc": 0,
+   "sigma_os": 0,
+   "d": 0.010241944198481345,
+   "snr_min": 29.570437723128666,
+   "passes": 2,
+   "case": "check: no noise"
+  },
+  {
+   "enc": "split",
+   "sigma_adc": 0,
+   "sigma_os": 0,
+   "d": 0.005613715636989536,
+   "snr_min": 32.33886011162551,
+   "passes": 4,
+   "case": "check: no noise"
+  },
+  {
+   "enc": "off",
+   "sigma_adc": 0.1881429883173917,
+   "sigma_os": 0.1870892852197941,
+   "d": 0.05113535728693264,
+   "snr_min": 24.24074906142252,
+   "passes": 2,
+   "case": "check: reported noise and offset"
+  },
+  {
+   "enc": "split",
+   "sigma_adc": 0.1881429883173917,
+   "sigma_os": 0.1870892852197941,
+   "d": 0.011789347030056074,
+   "snr_min": 30.996750237137448,
+   "passes": 4,
+   "case": "check: reported noise and offset"
+  },
+  {
+   "enc": "signed2",
+   "sigma_adc": 0,
+   "sigma_os": 0,
+   "d": 0.011004797616672723,
+   "snr_min": 34.007834725611936,
+   "passes": 2,
+   "case": "no noise"
+  },
+  {
+   "enc": "signed2",
+   "sigma_adc": 0.1881429883173917,
+   "sigma_os": 0.1870892852197941,
+   "d": 0.014889874260784142,
+   "snr_min": 30.242938682941247,
+   "passes": 2,
+   "case": "reported noise and offset, present drive"
+  },
+  {
+   "enc": "signed2",
+   "sigma_adc": 0.1881429883173917,
+   "sigma_os": 0.03,
+   "d": 0.0069400740087099955,
+   "snr_min": 32.210961948104185,
+   "passes": 2,
+   "case": "reported noise, offset calibrated to 0.03"
+  },
+  {
+   "enc": "signed2",
+   "sigma_adc": 0.09407149415869585,
+   "sigma_os": 0.09354464260989705,
+   "d": 0.0105529663209043,
+   "snr_min": 32.66938274989828,
+   "passes": 2,
+   "case": "complementary drive (signal x2), offset untrimmed further"
+  },
+  {
+   "enc": "signed2",
+   "sigma_adc": 0.09407149415869585,
+   "sigma_os": 0.03,
+   "d": 0.004108883825896248,
+   "snr_min": 33.310996854051545,
+   "passes": 2,
+   "case": "complementary drive, offset calibrated to 0.03"
+  },
+  {
+   "enc": "signed2",
+   "sigma_adc": 0.16,
+   "sigma_os": 0.03,
+   "d": 0.004045915944269174,
+   "snr_min": 32.538861380601475,
+   "passes": 2,
+   "case": "this study's base_sim noise 0.16, offset 0.03"
+  },
+  {
+   "enc": "signed2",
+   "sigma_adc": 0.5,
+   "sigma_os": 0.03,
+   "d": 0.01444318920033938,
+   "snr_min": 27.59344476223816,
+   "passes": 2,
+   "case": "noise 0.5 LSB (the anchor test), offset 0.03"
+  },
+  {
+   "enc": "signed2",
+   "sigma_adc": 0.25,
+   "sigma_os": 0.03,
+   "d": 0.003978225592783158,
+   "snr_min": 31.138004051317473,
+   "passes": 2,
+   "case": "noise 0.25 (anchor with x2 signal)"
+  }
+ ]
+}

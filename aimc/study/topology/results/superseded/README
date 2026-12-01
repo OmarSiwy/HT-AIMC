@@ -1,0 +1,2 @@
+diag_knockout_*_truncated.json: first knock-out run. The variant separator was ';', which the shell took as a command separator, so the list stopped at 'no_adc_os',
+and that entry is really sigma_adc = 0 alone (identical to no_adc). The single-parameter entries before it are valid and agree with the rerun. Replaced by results/diag_knockout_*.json.

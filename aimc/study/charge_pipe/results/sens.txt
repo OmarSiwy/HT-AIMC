@@ -1,0 +1,12 @@
+base           {'n01': '1.32 ns n_il 8 M None 64905 um2, 24.8 TOPS', 'n04': '7.14 ns n_il 1 M 1 50980 um2, 4.6 TOPS', 'n08': '1.09 ns n_il 8 M 4 218318 um2, 30.2 TOPS'}
+nov 1          {'n01': '1.11 ns n_il 8 M None 64905 um2, 29.4 TOPS', 'n04': '6.82 ns n_il 1 M 1 62019 um2, 4.8 TOPS', 'n08': '0.88 ns n_il 8 M 4 218318 um2, 37.4 TOPS'}
+nov 3          {'n01': '1.53 ns n_il 7 M None 60826 um2, 21.4 TOPS', 'n04': '7.46 ns n_il 1 M 1 50980 um2, 4.4 TOPS', 'n08': '1.30 ns n_il 7 M 3 172121 um2, 25.3 TOPS'}
+row 1          {'n01': '1.22 ns n_il 8 M None 64905 um2, 26.9 TOPS', 'n04': '7.03 ns n_il 1 M 1 50980 um2, 4.7 TOPS', 'n08': '0.98 ns n_il 8 M 4 218318 um2, 33.4 TOPS'}
+row 4          {'n01': '1.53 ns n_il 7 M None 60826 um2, 21.4 TOPS', 'n04': '7.35 ns n_il 1 M 1 50980 um2, 4.5 TOPS', 'n08': '1.30 ns n_il 7 M 3 172121 um2, 25.3 TOPS'}
+nov1 row1      {'n01': '1.02 ns n_il 8 M None 64905 um2, 32.1 TOPS', 'n04': '6.71 ns n_il 1 M 1 62019 um2, 4.9 TOPS', 'n08': '0.84 ns n_il 8 M 5 260454 um2, 39.1 TOPS'}
+nov3 row4      {'n01': '1.74 ns n_il 6 M None 56746 um2, 18.8 TOPS', 'n04': '7.68 ns n_il 1 M 1 50980 um2, 4.3 TOPS', 'n08': '1.51 ns n_il 6 M 3 168061 um2, 21.8 TOPS'}
+cycle gates 2  {'n01': '1.32 ns n_il 7 M None 60826 um2, 24.8 TOPS', 'n04': '6.39 ns n_il 1 M 1 62019 um2, 5.1 TOPS', 'n08': '1.09 ns n_il 7 M 4 214257 um2, 30.2 TOPS'}
+cycle gates 5  {'n01': '1.32 ns n_il 8 M None 64905 um2, 24.8 TOPS', 'n04': '8.64 ns n_il 1 M 1 50980 um2, 3.8 TOPS', 'n08': '1.09 ns n_il 8 M 4 218318 um2, 30.2 TOPS'}
+meta 1e-2      {'n01': '1.32 ns n_il 8 M None 64905 um2, 24.8 TOPS', 'n04': '6.83 ns n_il 1 M 1 50980 um2, 4.8 TOPS', 'n08': '1.09 ns n_il 7 M 4 214257 um2, 30.2 TOPS'}
+meta 1e-5      {'n01': '1.32 ns n_il 8 M None 64905 um2, 24.8 TOPS', 'n04': '7.75 ns n_il 1 M 1 50980 um2, 4.2 TOPS', 'n08': '1.09 ns n_il 8 M 4 218318 um2, 30.2 TOPS'}
+fo4 1.0        {'n01': '1.28 ns n_il 8 M None 64905 um2, 25.6 TOPS', 'n04': '6.92 ns n_il 1 M 1 50980 um2, 4.7 TOPS', 'n08': '1.04 ns n_il 8 M 4 218318 um2, 31.4 TOPS'}

@@ -1,0 +1,41 @@
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py cp tt/27/1.8 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py base_sim tt/27/1.8 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py base_sim ss/-40/1.62 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py base_sim ss/125/1.62 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py base_sim fs/125/1.62 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py s64c1 tt/27/1.8 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py s64c1 ss/-40/1.62 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py s64c1 ss/125/1.62 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py s64c1 fs/125/1.62 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py s64 tt/27/1.8 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py s64 ss/-40/1.62 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py s64 ss/125/1.62 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py s64 fs/125/1.62 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py d2s64c1 tt/27/1.8 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py d2s64c1 ss/-40/1.62 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py d2s64c1 ss/125/1.62 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py d2s64c1 fs/125/1.62 split
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py best_off tt/27/1.8 off
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py best_off ss/-40/1.62 off
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py best_off ss/125/1.62 off
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py best_off fs/125/1.62 off
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py best_off4 tt/27/1.8 off
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py best_off4 ss/-40/1.62 off
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py best_off4 ss/125/1.62 off
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py best_off4 fs/125/1.62 off
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py base_sim tt/27/1.8 off 48 1
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py base_sim ss/-40/1.62 off 48 1
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py base_sim ss/125/1.62 off 48 1
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py base_sim fs/125/1.62 off 48 1
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py s64c1 tt/27/1.8 off 48 1
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py s64c1 ss/-40/1.62 off 48 1
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py s64c1 ss/125/1.62 off 48 1
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py s64c1 fs/125/1.62 off 48 1
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py d2s64c1 tt/27/1.8 off 48 1
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py d2s64c1 ss/-40/1.62 off 48 1
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py d2s64c1 ss/125/1.62 off 48 1
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py d2s64c1 fs/125/1.62 off 48 1
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py best_off4c tt/27/1.8 off
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py best_off4c ss/-40/1.62 off
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py best_off4c ss/125/1.62 off
+cd /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/topology && python3 finalcheck.py best_off4c fs/125/1.62 off

@@ -1,0 +1,61 @@
+128 rows 0 errors []
+native tt_25
+    0.431 TOPS/mm2  bx 5 csa cpa lvl 3 fa True D 4000 ncol 1 tx 1.15  t 2.60  col 108563  mm2 117.2
+    0.424 TOPS/mm2  bx 5 csa cs2 lvl 1 fa True D 900 ncol 2 tx 0  t 1.62  col 179099  mm2 190.9
+    0.422 TOPS/mm2  bx 5 csa cs2 lvl 2 fa True D 900 ncol 2 tx 1.15  t 2.02  col 144040  mm2 153.9
+    0.417 TOPS/mm2  bx 5 csa heap lvl 1 fa None D 4000 ncol 1 tx 1.15  t 1.30  col 227073  mm2 241.7
+native tt_100
+    0.431 TOPS/mm2  bx 5 csa cpa lvl 3 fa True D 4000 ncol 1 tx 1.15  t 2.59  col 108563  mm2 117.2
+    0.430 TOPS/mm2  bx 5 csa heap lvl 1 fa None D 4000 ncol 1 tx 1.15  t 1.26  col 227073  mm2 241.7
+    0.430 TOPS/mm2  bx 5 csa heap lvl 1 fa None D 900 ncol 1 tx 1.15  t 1.26  col 227073  mm2 241.7
+    0.428 TOPS/mm2  bx 5 csa heap lvl 1 fa None D 4000 ncol 1 tx 0  t 1.22  col 237167  mm2 252.1
+native ss_m40
+    0.191 TOPS/mm2  bx 5 csa cpa lvl 2 fa True D 900 ncol 2 tx 0  t 4.70  col 136430  mm2 146.1
+    0.188 TOPS/mm2  bx 5 csa heap lvl 1 fa None D 4000 ncol 1 tx 1.15  t 2.88  col 227073  mm2 241.7
+    0.188 TOPS/mm2  bx 5 csa heap lvl 1 fa None D 900 ncol 1 tx 1.15  t 2.88  col 227073  mm2 241.7
+    0.187 TOPS/mm2  bx 5 csa cpa lvl 2 fa True D 900 ncol 1 tx 1.15  t 4.76  col 137460  mm2 147.4
+native ss_100
+    0.221 TOPS/mm2  bx 5 csa heap lvl 1 fa None D 4000 ncol 1 tx 0  t 2.35  col 237167  mm2 252.1
+    0.221 TOPS/mm2  bx 5 csa heap lvl 1 fa None D 900 ncol 1 tx 0  t 2.35  col 237167  mm2 252.1
+    0.216 TOPS/mm2  bx 5 csa cs2 lvl 1 fa True D 900 ncol 1 tx 0  t 3.01  col 189328  mm2 201.7
+    0.214 TOPS/mm2  bx 5 csa cpa lvl 3 fa None D 4000 ncol 1 tx 1.15  t 4.78  col 119482  mm2 128.4
+native ff_m40
+    0.687 TOPS/mm2  bx 5 csa cs2 lvl 2 fa True D 900 ncol 1 tx 0  t 1.16  col 153545  mm2 164.9
+    0.683 TOPS/mm2  bx 5 csa cs2 lvl 2 fa True D 900 ncol 1 tx 1.35  t 1.23  col 146467  mm2 156.6
+    0.675 TOPS/mm2  bx 5 csa cpa lvl 3 fa True D 4000 ncol 1 tx 1.15  t 1.66  col 108563  mm2 117.2
+    0.668 TOPS/mm2  bx 5 csa cs2 lvl 2 fa True D 900 ncol 2 tx 0  t 1.24  col 148469  mm2 158.5
+native ff_100
+    0.689 TOPS/mm2  bx 5 csa cs2 lvl 2 fa True D 900 ncol 1 tx 1.35  t 1.21  col 146467  mm2 156.6
+    0.673 TOPS/mm2  bx 5 csa cs2 lvl 2 fa True D 900 ncol 1 tx 0  t 1.18  col 153545  mm2 164.9
+    0.673 TOPS/mm2  bx 5 csa cpa lvl 3 fa True D 4000 ncol 1 tx 1.15  t 1.66  col 108563  mm2 117.2
+    0.671 TOPS/mm2  bx 5 csa cs2 lvl 2 fa True D 900 ncol 1 tx 1.15  t 1.22  col 150128  mm2 160.4
+d01 tt_25
+    0.336 TOPS/mm2  bx 3 csa cs2 lvl 1 fa True D 900 ncol 1 tx 1.15  t 1.35  col 129392  mm2 144.0
+    0.330 TOPS/mm2  bx 3 csa cpa lvl 2 fa True D 900 ncol 2 tx 0  t 1.95  col 91315  mm2 101.8
+    0.325 TOPS/mm2  bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 1.15  t 1.34  col 135950  mm2 151.1
+    0.320 TOPS/mm2  bx 3 csa cs2 lvl 1 fa True D 4000 ncol 1 tx 1.15  t 1.46  col 127034  mm2 140.6
+d01 tt_100
+    0.337 TOPS/mm2  bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 1.15  t 1.29  col 135950  mm2 151.1
+    0.336 TOPS/mm2  bx 3 csa cs2 lvl 1 fa True D 900 ncol 1 tx 1.15  t 1.36  col 129392  mm2 144.0
+    0.330 TOPS/mm2  bx 3 csa cs2 lvl 1 fa True D 4000 ncol 1 tx 1.15  t 1.41  col 127034  mm2 140.6
+    0.328 TOPS/mm2  bx 3 csa cpa lvl 2 fa True D 900 ncol 2 tx 0  t 1.96  col 91315  mm2 101.8
+d01 ss_m40
+    0.148 TOPS/mm2  bx 3 csa cs2 lvl 1 fa True D 900 ncol 1 tx 1.15  t 3.07  col 129392  mm2 144.0
+    0.143 TOPS/mm2  bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 0  t 2.79  col 148764  mm2 164.2
+    0.141 TOPS/mm2  bx 3 csa cpa lvl 2 fa True D 900 ncol 2 tx 0  t 4.55  col 91315  mm2 101.8
+    0.141 TOPS/mm2  bx 3 csa cpa lvl 2 fa True D 4000 ncol 1 tx 1.15  t 4.61  col 89804  mm2 100.5
+d01 ss_100
+    0.166 TOPS/mm2  bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 0  t 2.41  col 148764  mm2 164.2
+    0.165 TOPS/mm2  bx 3 csa cs2 lvl 1 fa True D 900 ncol 1 tx 1.15  t 2.75  col 129392  mm2 144.0
+    0.163 TOPS/mm2  bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 1.15  t 2.67  col 135950  mm2 151.1
+    0.162 TOPS/mm2  bx 3 csa cs2 lvl 1 fa None D 900 ncol 2 tx 0  t 2.70  col 136272  mm2 149.9
+d01 ff_m40
+    0.531 TOPS/mm2  bx 3 csa cs2 lvl 1 fa True D 900 ncol 1 tx 1.15  t 0.86  col 129392  mm2 144.0
+    0.524 TOPS/mm2  bx 3 csa cpa lvl 2 fa True D 900 ncol 1 tx 1.35  t 1.16  col 96528  mm2 107.4
+    0.520 TOPS/mm2  bx 3 csa cpa lvl 2 fa True D 900 ncol 2 tx 0  t 1.24  col 91315  mm2 101.8
+    0.513 TOPS/mm2  bx 3 csa cpa lvl 2 fa True D 900 ncol 1 tx 0  t 1.11  col 102362  mm2 114.7
+d01 ff_100
+    0.520 TOPS/mm2  bx 3 csa cpa lvl 2 fa True D 900 ncol 1 tx 1.35  t 1.17  col 96528  mm2 107.4
+    0.517 TOPS/mm2  bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 1.15  t 0.84  col 135950  mm2 151.1
+    0.516 TOPS/mm2  bx 3 csa cs2 lvl 1 fa True D 900 ncol 1 tx 1.15  t 0.88  col 129392  mm2 144.0
+    0.514 TOPS/mm2  bx 3 csa cs2 lvl 1 fa True D 4000 ncol 1 tx 1.15  t 0.91  col 127034  mm2 140.6

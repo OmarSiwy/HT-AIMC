@@ -1,0 +1,3 @@
+n08_casp         b=4 PASS enc split passes 2 d_loss +0.0333 SNR pool  31.9 min  29.6 clip 0.00 %  t_vec    1.07 ns    121.95 TOPS  1115.87 fJ/MAC
+n08_casp         b=6 PASS enc off   passes 2 d_loss +0.0434 SNR pool  29.4 min  23.3 clip 0.01 %  t_vec    1.07 ns    121.95 TOPS  1388.16 fJ/MAC
+n08_casp         b=8 PASS enc off   passes 2 d_loss +0.0482 SNR pool  28.5 min  22.4 clip 0.01 %  t_vec    1.07 ns    121.95 TOPS  1401.74 fJ/MAC

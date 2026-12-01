@@ -1,0 +1,4 @@
+CMD python3 /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/phase1/floor.py eval a05_cap_sram --bits 4,6,8 --params c_u=5e-16,sigma_cu=0.01202081528017131,t_bit=1.962400588588519e-09,vdd_nom=1.62,t_cmp=5.629744725850481e-10,t_sh=3.4326347942219873e-10,c_par=7.157359398655524e-14,sigma_adc=0.037614838620214856,sigma_os=0.014504675130128016 --temp 233.14999999999998 --seeds 1,2 --nseq 48 --json /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/charge_static/results/a05_cap_sram.ss_-40_1.62.json
+a05_cap_sram     b=4 PASS enc split passes 2 d_loss +0.0353 SNR pool  30.9 min  28.0 clip 0.05 %  t_vec  132.84 ns      0.99 TOPS  1141.69 fJ/MAC
+a05_cap_sram     b=6 PASS enc split passes 4 d_loss +0.0276 SNR pool  31.1 min  28.0 clip 0.10 %  t_vec  265.69 ns      0.49 TOPS  2284.15 fJ/MAC
+a05_cap_sram     b=8 PASS enc split passes 4 d_loss +0.0280 SNR pool  31.3 min  28.3 clip 0.05 %  t_vec  265.69 ns      0.49 TOPS  2285.03 fJ/MAC

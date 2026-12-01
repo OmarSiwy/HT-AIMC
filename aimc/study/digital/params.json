@@ -1,0 +1,573 @@
+{
+ "_note": "values per liberty corner; source of every entry: results/derived.json (evaluate in derive.py) and results/small.json; liberty files named in each corner",
+ "views": {
+  "d01_dig_tree": {
+   "design": "d01_fast",
+   "config": [
+    "csa",
+    "heap",
+    "1",
+    "None",
+    "900"
+   ],
+   "nr": 64,
+   "corners": {
+    "tt/27/1.8": {
+     "liberty": "tt_25",
+     "vdd_nom": 1.8,
+     "params": {
+      "t_clk": 1.2348589052009317e-09,
+      "e_mac": 3.9724526052629164e-12,
+      "e_out": 2.6934235534697416e-11,
+      "e_wr": 4.5126121297860016e-14
+     },
+     "path_ns": 1.079948879770617,
+     "derate": 1.05,
+     "skew_ns": 0.10091258144178364,
+     "t_clk_with_0p25ns_skew": 1.3839463237591478e-09
+    },
+    "ss/-40/1.62": {
+     "liberty": "ss_m40",
+     "vdd_nom": 1.6,
+     "params": {
+      "t_clk": 2.760547651604263e-09,
+      "e_mac": 3.0114049010821484e-12,
+      "e_out": 2.0425638245241164e-11,
+      "e_wr": 3.4432879814185016e-14
+     },
+     "path_ns": 2.3542315288172446,
+     "derate": 1.05,
+     "skew_ns": 0.2016668867494186,
+     "t_clk_with_0p25ns_skew": 2.721943105258107e-09
+    },
+    "ff/-40/1.95": {
+     "liberty": "ff_m40",
+     "vdd_nom": 1.95,
+     "params": {
+      "t_clk": 8.090245164026848e-10,
+      "e_mac": 4.647985556870406e-12,
+      "e_out": 3.1409948819129897e-11,
+      "e_wr": 5.278581744098787e-14
+     },
+     "path_ns": 0.703554173475394,
+     "derate": 1.05,
+     "skew_ns": 0.07029263425352116,
+     "t_clk_with_0p25ns_skew": 9.887318821491638e-10
+    },
+    "ff/125/1.95 (energy and leakage; liberty ff/100/1.95)": {
+     "liberty": "ff_100",
+     "vdd_nom": 1.95,
+     "params": {
+      "t_clk": 7.940298220847727e-10,
+      "e_mac": 4.923845169273547e-12,
+      "e_out": 3.327671646502847e-11,
+      "e_wr": 5.596786308668831e-14
+     },
+     "path_ns": 0.6894138762525956,
+     "derate": 1.05,
+     "skew_ns": 0.07014525201954723,
+     "t_clk_with_0p25ns_skew": 9.738845700652255e-10
+    }
+   },
+   "area_um2_per_tile": 680016.4754285715,
+   "area_um2_per_mac_cell": 2541.5,
+   "breakdown_um2_per_tile": {
+    "columns_cells_and_weight_latches": 650624.0,
+    "output_round_saturate": 22385.75542857143,
+    "recombine_and_block_add_share": 7006.720000000001,
+    "weight_latches_inside": 21963.92228571429,
+    "density": 0.7,
+    "clock_tree": 9308.928
+   },
+   "source": "derive.py evaluate(): yosys/abc synthesis, sta.py timing and power on the liberty of each corner; card wires: met2 dense C; weights stored in dlxtp_1 (15.01 um2 each)"
+  },
+  "a10_sa_ref": {
+   "design": "a10_fast",
+   "config": [
+    "sa",
+    "cs",
+    "0",
+    "None",
+    "300"
+   ],
+   "nr": 16,
+   "corners": {
+    "tt/27/1.8": {
+     "liberty": "tt_25",
+     "vdd_nom": 1.8,
+     "params": {
+      "t_clk": 2.0357692192201595e-09,
+      "e_mac": 2.9914268971247906e-12,
+      "e_io": 3.5778498848296024e-13
+     },
+     "path_ns": 1.873421642924931,
+     "derate": 1.05,
+     "skew_ns": 0.06867649414898189,
+     "t_clk_with_0p25ns_skew": 2.2170927250711775e-09
+    },
+    "ss/-40/1.62": {
+     "liberty": "ss_m40",
+     "vdd_nom": 1.6,
+     "params": {
+      "t_clk": 4.407258034629582e-09,
+      "e_mac": 2.2646419240852847e-12,
+      "e_io": 2.7483276375051274e-13
+     },
+     "path_ns": 4.070283353896613,
+     "derate": 1.05,
+     "skew_ns": 0.13346051303813727,
+     "t_clk_with_0p25ns_skew": 4.523797521591444e-09
+    },
+    "ff/-40/1.95": {
+     "liberty": "ff_m40",
+     "vdd_nom": 1.95,
+     "params": {
+      "t_clk": 1.3355898510967078e-09,
+      "e_mac": 3.502384107589785e-12,
+      "e_io": 4.1566906812440443e-13
+     },
+     "path_ns": 1.2261947166557137,
+     "derate": 1.05,
+     "skew_ns": 0.04808539860820828,
+     "t_clk_with_0p25ns_skew": 1.5375044524884993e-09
+    },
+    "ff/125/1.95 (energy and leakage; liberty ff/100/1.95)": {
+     "liberty": "ff_100",
+     "vdd_nom": 1.95,
+     "params": {
+      "t_clk": 1.3770028027951467e-09,
+      "e_mac": 3.717412557467917e-12,
+      "e_io": 4.3643060014155636e-13
+     },
+     "path_ns": 1.2654229838502944,
+     "derate": 1.05,
+     "skew_ns": 0.0483086697523373,
+     "t_clk_with_0p25ns_skew": 1.5786941330428094e-09
+    }
+   },
+   "area_um2_per_tile": 173430.61942857143,
+   "area_um2_per_mac_cell": 2345.553142857143,
+   "breakdown_um2_per_tile": {
+    "columns_cells_and_weight_latches": 150115.40114285715,
+    "output_round_saturate": 21563.538285714287,
+    "recombine_and_block_add_share": 1751.6800000000003,
+    "weight_latches_inside": 5490.980571428572,
+    "density": 0.7,
+    "clock_tree": 1537.1885714285718
+   },
+   "source": "derive.py evaluate(): yosys/abc synthesis, sta.py timing and power on the liberty of each corner; card wires: met2 dense C; weights stored in dlxtp_1 (15.01 um2 each)"
+  }
+ },
+ "native_6b_word_tile": {
+  "native_fast": {
+   "config": [
+    "csa",
+    "heap",
+    "1",
+    "None",
+    "300"
+   ],
+   "nr": 64,
+   "nc": 4,
+   "passes_6bit": 1,
+   "area_um2_per_tile": 961579.3737142858,
+   "area_um2_per_mac_cell": 3613.8733571428575,
+   "corners": {
+    "tt/27/1.8": {
+     "liberty": "tt_25",
+     "t_vec": 1.3385732173512437e-09,
+     "e_mac": 5.707496274002227e-12,
+     "e_out": 1.7668059715775433e-11,
+     "leak_W_per_tile": 2.50806915495983e-07
+    },
+    "ss/-40/1.62": {
+     "liberty": "ss_m40",
+     "t_vec": 2.9485545132122903e-09,
+     "e_mac": 4.330994064074186e-12,
+     "e_out": 1.3394504333583143e-11,
+     "leak_W_per_tile": 5.1599693178796e-08
+    },
+    "ff/-40/1.95": {
+     "liberty": "ff_m40",
+     "t_vec": 8.803502633135066e-10,
+     "e_mac": 6.679762499242653e-12,
+     "e_out": 2.0603178612702762e-11,
+     "leak_W_per_tile": 5.056618284567653e-07
+    },
+    "ff/125/1.95 (energy and leakage; liberty ff/100/1.95)": {
+     "liberty": "ff_100",
+     "t_vec": 8.630179031117914e-10,
+     "e_mac": 7.0824588582090525e-12,
+     "e_out": 2.185537361399076e-11,
+     "leak_W_per_tile": 0.0007644622353840495
+    }
+   }
+  },
+  "native_dense": {
+   "config": [
+    "csa",
+    "cs2",
+    "1",
+    "True",
+    "300"
+   ],
+   "nr": 64,
+   "nc": 4,
+   "passes_6bit": 1,
+   "area_um2_per_tile": 773727.7805714286,
+   "area_um2_per_mac_cell": 2880.0780714285715,
+   "corners": {
+    "tt/27/1.8": {
+     "liberty": "tt_25",
+     "t_vec": 1.5964056486867713e-09,
+     "e_mac": 4.420414089767652e-12,
+     "e_out": 1.7668059715775433e-11,
+     "leak_W_per_tile": 2.3289837152800134e-07
+    },
+    "ss/-40/1.62": {
+     "liberty": "ss_m40",
+     "t_vec": 3.5716158385398213e-09,
+     "e_mac": 3.3511928515837003e-12,
+     "e_out": 1.3394504333583143e-11,
+     "leak_W_per_tile": 4.1508362535204325e-08
+    },
+    "ff/-40/1.95": {
+     "liberty": "ff_m40",
+     "t_vec": 1.0347240091922265e-09,
+     "e_mac": 5.182726693419839e-12,
+     "e_out": 2.0603178612702762e-11,
+     "leak_W_per_tile": 3.9133119636797477e-07
+    },
+    "ff/125/1.95 (energy and leakage; liberty ff/100/1.95)": {
+     "liberty": "ff_100",
+     "t_vec": 1.0218992137396235e-09,
+     "e_mac": 5.4664398153249876e-12,
+     "e_out": 2.185537361399076e-11,
+     "leak_W_per_tile": 0.0006395471342039618
+    }
+   }
+  },
+  "native_cool": {
+   "config": [
+    "csa",
+    "cpa",
+    "4",
+    "None",
+    "300"
+   ],
+   "nr": 64,
+   "nc": 4,
+   "passes_6bit": 1,
+   "area_um2_per_tile": 636138.6788571428,
+   "area_um2_per_mac_cell": 2342.6206428571427,
+   "corners": {
+    "tt/27/1.8": {
+     "liberty": "tt_25",
+     "t_vec": 2.3776504342101173e-09,
+     "e_mac": 3.0734678162802725e-12,
+     "e_out": 1.7668059715775433e-11,
+     "leak_W_per_tile": 1.8609220020598413e-07
+    },
+    "ss/-40/1.62": {
+     "liberty": "ss_m40",
+     "t_vec": 5.342353091456095e-09,
+     "e_mac": 2.3496992168816293e-12,
+     "e_out": 1.3394504333583143e-11,
+     "leak_W_per_tile": 8.153120927000358e-08
+    },
+    "ff/-40/1.95": {
+     "liberty": "ff_m40",
+     "t_vec": 1.5462835159258988e-09,
+     "e_mac": 3.5857403212425137e-12,
+     "e_out": 2.0603178612702762e-11,
+     "leak_W_per_tile": 4.602537042392112e-07
+    },
+    "ff/125/1.95 (energy and leakage; liberty ff/100/1.95)": {
+     "liberty": "ff_100",
+     "t_vec": 1.553564838092054e-09,
+     "e_mac": 3.808448712308403e-12,
+     "e_out": 2.185537361399076e-11,
+     "leak_W_per_tile": 0.0004786297372280137
+    }
+   }
+  }
+ },
+ "assumed": {
+  "DERATE": "1.05",
+  "SKEW_FRAC": "0.1",
+  "DENSITY": "0.7",
+  "clock tree fan-out 20/10/10": "1",
+  "V vectors per stimulus set": "60",
+  "weights of dense layers 0.69, of dn layers 0.31 in the activity mix": "4 64-input matrices + up (64) against dn (256), MAC counts of the network",
+  "activity 0.5 in output and recombination units, 0.25 in a10 skew registers": "ASSUMED"
+ },
+ "missing_liberty_corners": [
+  "sf",
+  "fs (any)",
+  "125 C (any)",
+  "27 C (25 C used)",
+  "1.62 V (1.60 V used)",
+  "1.98 V (1.95 V used)"
+ ],
+ "tops_mm2_optimised": {
+  "_note": "added for study/AREA.md (equal area); all register endpoints timed; source results/opt_final.json, opt_fresh.json, opt_table.md. The bar at each corner is native.<corner>",
+  "native": {
+   "tt_25": {
+    "config": [
+     5,
+     "csa",
+     "cs2",
+     2,
+     true,
+     900
+    ],
+    "ncol": 1,
+    "period_target": 0,
+    "t_clk": 1.884214445475328e-09,
+    "passes": 1,
+    "inclusive_mm2": 164.58383611995993,
+    "tops_mm2_median": 0.4226612339566144,
+    "seed_range": [
+     0.4137360625098247,
+     0.4289259998151097
+    ],
+    "fresh_seed_median": 0.42071961248920287
+   },
+   "tt_100": {
+    "config": [
+     5,
+     "csa",
+     "heap",
+     1,
+     null,
+     4000
+    ],
+    "ncol": 1,
+    "period_target": 1.15,
+    "t_clk": 1.2600989858216697e-09,
+    "passes": 1,
+    "inclusive_mm2": 242.79376465396953,
+    "tops_mm2_median": 0.4284180253233857,
+    "seed_range": [
+     0.40647677387709913,
+     0.42971718080217075
+    ],
+    "fresh_seed_median": 0.41920345946143733
+   },
+   "ss_m40": {
+    "config": [
+     5,
+     "csa",
+     "cpa",
+     2,
+     true,
+     900
+    ],
+    "ncol": 1,
+    "period_target": 1.15,
+    "t_clk": 4.647505687876395e-09,
+    "passes": 1,
+    "inclusive_mm2": 146.89279558095154,
+    "tops_mm2_median": 0.19199481492956605,
+    "seed_range": [
+     0.1833356274469772,
+     0.19875654995731284
+    ],
+    "fresh_seed_median": 0.1937757116318694
+   },
+   "ss_100": {
+    "config": [
+     5,
+     "csa",
+     "cs2",
+     1,
+     true,
+     900
+    ],
+    "ncol": 1,
+    "period_target": 0,
+    "t_clk": 3.0560957250284907e-09,
+    "passes": 1,
+    "inclusive_mm2": 198.94341933348366,
+    "tops_mm2_median": 0.2155824458504188,
+    "seed_range": [
+     0.20767830076152574,
+     0.22120712435824616
+    ],
+    "fresh_seed_median": 0.2106366326352936
+   },
+   "ff_m40": {
+    "config": [
+     5,
+     "csa",
+     "cs2",
+     2,
+     true,
+     900
+    ],
+    "ncol": 1,
+    "period_target": 1.35,
+    "t_clk": 1.20344718116138e-09,
+    "passes": 1,
+    "inclusive_mm2": 157.42740283323826,
+    "tops_mm2_median": 0.6918350515026025,
+    "seed_range": [
+     0.6827793247683429,
+     0.6976796570770016
+    ],
+    "fresh_seed_median": 0.684664627634766
+   },
+   "ff_100": {
+    "config": [
+     5,
+     "csa",
+     "cs2",
+     2,
+     true,
+     900
+    ],
+    "ncol": 1,
+    "period_target": 1.35,
+    "t_clk": 1.2009505833010944e-09,
+    "passes": 1,
+    "inclusive_mm2": 157.46780508658054,
+    "tops_mm2_median": 0.6930953974262882,
+    "seed_range": [
+     0.6887569952745629,
+     0.6984568625461822
+    ],
+    "fresh_seed_median": 0.6945256501434742
+   }
+  },
+  "d01": {
+   "tt_25": {
+    "config": [
+     3,
+     "csa",
+     "cs2",
+     1,
+     true,
+     900
+    ],
+    "ncol": 1,
+    "period_target": 1.15,
+    "t_clk": 1.3549794126880527e-09,
+    "passes": 2,
+    "inclusive_mm2": 144.0790106585504,
+    "tops_mm2_median": 0.33569627043160866,
+    "seed_range": [
+     0.29917546968004005,
+     0.33737697709692477
+    ],
+    "fresh_seed_median": 0.3178280997139706
+   },
+   "tt_100": {
+    "config": [
+     3,
+     "csa",
+     "cs2",
+     1,
+     true,
+     900
+    ],
+    "ncol": 1,
+    "period_target": 1.15,
+    "t_clk": 1.3562400081382223e-09,
+    "passes": 2,
+    "inclusive_mm2": 144.0790106585504,
+    "tops_mm2_median": 0.33538424808408485,
+    "seed_range": [
+     0.29866955850058646,
+     0.33893376558537336
+    ],
+    "fresh_seed_median": 0.32295373910679964
+   },
+   "ss_m40": {
+    "config": [
+     3,
+     "csa",
+     "cs2",
+     1,
+     true,
+     900
+    ],
+    "ncol": 1,
+    "period_target": 1.15,
+    "t_clk": 3.1146135756806507e-09,
+    "passes": 2,
+    "inclusive_mm2": 144.6018967895248,
+    "tops_mm2_median": 0.14551299131791232,
+    "seed_range": [
+     0.12936975418463628,
+     0.1480308142513492
+    ],
+    "fresh_seed_median": 0.1349079846611217
+   },
+   "ss_100": {
+    "config": [
+     3,
+     "csa",
+     "cs2",
+     1,
+     null,
+     900
+    ],
+    "ncol": 1,
+    "period_target": 0,
+    "t_clk": 2.4056472958357873e-09,
+    "passes": 2,
+    "inclusive_mm2": 164.271083248839,
+    "tops_mm2_median": 0.16583907092691386,
+    "seed_range": [
+     0.1611768889208161,
+     0.1677091351218401
+    ],
+    "fresh_seed_median": 0.1660964964553964
+   },
+   "ff_m40": {
+    "config": [
+     3,
+     "csa",
+     "cs2",
+     1,
+     true,
+     900
+    ],
+    "ncol": 1,
+    "period_target": 1.15,
+    "t_clk": 8.698340022636697e-10,
+    "passes": 2,
+    "inclusive_mm2": 143.9340698594902,
+    "tops_mm2_median": 0.5234557135897647,
+    "seed_range": [
+     0.4649032583527877,
+     0.530559047126025
+    ],
+    "fresh_seed_median": 0.499906557303019
+   },
+   "ff_100": {
+    "config": [
+     3,
+     "csa",
+     "cpa",
+     2,
+     true,
+     900
+    ],
+    "ncol": 1,
+    "period_target": 1.35,
+    "t_clk": 1.1665319166636882e-09,
+    "passes": 2,
+    "inclusive_mm2": 108.77420087434047,
+    "tops_mm2_median": 0.5164846319047373,
+    "seed_range": [
+     0.5015446824686529,
+     0.5237964890925529
+    ],
+    "fresh_seed_median": 0.5175664382962912
+   }
+  }
+ },
+ "_invalid": "views.* and native_6b_word_tile.* t_clk / area are from netlists with an untimed x-forwarding path (first two reports). Values kept, not valid designs; corrected values: results/retime.json, and tops_mm2_optimised here.",
+ "values_A_B": "results/ab_values.json and ab_table.md (A = TOPS at 256 x 256, B = TOPS/mm2 x 100 mm2, W): study/AREA.md"
+}

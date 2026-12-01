@@ -1,0 +1,138 @@
+a05 real tt/27/1.8 {'off': (0.913, 10.1, 2, False), 'split': (0.0233, 28.0, 4, True)}
+a05 pow2 tt/27/1.8 {'off': (1.005, 9.4, 2, False), 'split': (0.0375, 25.4, 4, False)}
+a05 real ss/-40/1.62 {'off': (0.9054, 10.1, 2, False), 'split': (0.0276, 28.0, 4, True)}
+a05 pow2 ss/-40/1.62 {'off': (1.0079, 9.4, 2, False), 'split': (0.0377, 25.4, 4, False)}
+a05 real ss/125/1.62 {'off': (0.9207, 10.1, 2, False), 'split': (0.024, 28.0, 4, True)}
+a05 pow2 ss/125/1.62 {'off': (1.0124, 9.4, 2, False), 'split': (0.0354, 25.3, 4, False)}
+a05 real ff/-40/1.95 {'off': (0.905, 10.1, 2, False), 'split': (0.03, 28.1, 4, True)}
+a05 pow2 ff/-40/1.95 {'off': (1.0036, 9.4, 2, False), 'split': (0.0373, 25.4, 4, False)}
+a05 real ff/125/1.95 {'off': (0.9256, 10.2, 2, False), 'split': (0.0243, 28.0, 4, True)}
+a05 pow2 ff/125/1.95 {'off': (1.0091, 9.4, 2, False), 'split': (0.0384, 25.3, 4, False)}
+a05 real sf/125/1.62 {'off': (0.9143, 10.1, 2, False), 'split': (0.0241, 27.9, 4, True)}
+a05 pow2 sf/125/1.62 {'off': (1.0143, 9.4, 2, False), 'split': (0.0372, 25.3, 4, False)}
+n07 real tt/27/1.8 {'off': (0.5713, 12.9, 2, False), 'split': (0.0243, 28.4, 4, True)}
+n07 pow2 tt/27/1.8 {'off': (0.5773, 12.8, 2, False), 'split': (0.0278, 29.4, 4, True)}
+n07 real ss/-40/1.62 {'off': (0.5716, 12.9, 2, False), 'split': (0.0233, 28.5, 4, True)}
+n07 pow2 ss/-40/1.62 {'off': (0.5778, 12.8, 2, False), 'split': (0.0236, 29.5, 4, True)}
+n07 real ss/125/1.62 {'off': (0.5694, 12.8, 2, False), 'split': (0.0262, 28.2, 4, True)}
+n07 pow2 ss/125/1.62 {'off': (0.5809, 12.7, 2, False), 'split': (0.0242, 29.1, 4, True)}
+n07 real ff/-40/1.95 {'off': (0.5676, 12.9, 2, False), 'split': (0.0255, 28.6, 4, True)}
+n07 pow2 ff/-40/1.95 {'off': (0.5787, 12.8, 2, False), 'split': (0.025, 29.5, 4, True)}
+n07 real ff/125/1.95 {'off': (0.5761, 12.9, 2, False), 'split': (0.0254, 28.4, 4, True)}
+n07 pow2 ff/125/1.95 {'off': (0.5805, 12.8, 2, False), 'split': (0.0253, 29.3, 4, True)}
+n07 real sf/125/1.62 {'off': (0.574, 12.8, 2, False), 'split': (0.0243, 28.2, 4, True)}
+n07 pow2 sf/125/1.62 {'off': (0.5841, 12.7, 2, False), 'split': (0.0223, 29.0, 4, True)}
+c01_A real tt/27/1.8 {'None': (0.0173, 29.8, 2, True)}
+c01_A pow2 tt/27/1.8 {'None': (0.0192, 29.6, 2, True)}
+c01_A real ss/-40/1.62 {'None': (0.0168, 30.2, 2, True)}
+c01_A pow2 ss/-40/1.62 {'None': (0.0201, 30.0, 2, True)}
+c01_A real ss/125/1.62 {'None': (0.0244, 28.9, 2, True)}
+c01_A pow2 ss/125/1.62 {'None': (0.0227, 28.7, 2, True)}
+c01_A real ff/-40/1.95 {'None': (0.0151, 30.4, 2, True)}
+c01_A pow2 ff/-40/1.95 {'None': (0.0138, 30.2, 2, True)}
+c01_A real ff/125/1.95 {'None': (0.0241, 29.3, 2, True)}
+c01_A pow2 ff/125/1.95 {'None': (0.0199, 29.1, 2, True)}
+c01_A real sf/125/1.62 {'None': (0.0223, 28.5, 2, True)}
+c01_A pow2 sf/125/1.62 {'None': (0.023, 28.4, 2, True)}
+c04_A real tt/27/1.8 {'None': (0.0166, 29.7, 2, True)}
+c04_A pow2 tt/27/1.8 {'None': (0.0247, 29.5, 2, True)}
+c04_A real ss/-40/1.62 {'None': (0.0194, 30.0, 2, True)}
+c04_A pow2 ss/-40/1.62 {'None': (0.0268, 29.9, 2, True)}
+c04_A real ss/125/1.62 {'None': (0.0223, 28.8, 2, True)}
+c04_A pow2 ss/125/1.62 {'None': (0.023, 28.6, 2, True)}
+c04_A real ff/-40/1.95 {'None': (0.0206, 30.3, 2, True)}
+c04_A pow2 ff/-40/1.95 {'None': (0.0211, 30.1, 2, True)}
+c04_A real ff/125/1.95 {'None': (0.0212, 29.2, 2, True)}
+c04_A pow2 ff/125/1.95 {'None': (0.0278, 29.0, 2, True)}
+c04_A real sf/125/1.62 {'None': (0.024, 28.5, 2, True)}
+c04_A pow2 sf/125/1.62 {'None': (0.0282, 28.3, 2, True)}
+c01_B real tt/27/1.8 {'None': (0.0258, 28.6, 2, True)}
+c01_B pow2 tt/27/1.8 {'None': (0.0175, 28.4, 2, True)}
+c01_B real ss/-40/1.62 {'None': (0.0225, 29.1, 2, True)}
+c01_B pow2 ss/-40/1.62 {'None': (0.018, 28.9, 2, True)}
+c01_B real ss/125/1.62 {'None': (0.0263, 27.4, 2, True)}
+c01_B pow2 ss/125/1.62 {'None': (0.027, 27.3, 2, True)}
+c01_B real ff/-40/1.95 {'None': (0.0205, 29.5, 2, True)}
+c01_B pow2 ff/-40/1.95 {'None': (0.0173, 29.3, 2, True)}
+c01_B real ff/125/1.95 {'None': (0.0266, 27.9, 2, True)}
+c01_B pow2 ff/125/1.95 {'None': (0.023, 27.8, 2, True)}
+c01_B real sf/125/1.62 {'None': (0.0261, 27.0, 2, True)}
+c01_B pow2 sf/125/1.62 {'None': (0.0326, 26.9, 2, True)}
+c04_B real tt/27/1.8 {'None': (0.0226, 28.6, 2, True)}
+c04_B pow2 tt/27/1.8 {'None': (0.0231, 28.4, 2, True)}
+c04_B real ss/-40/1.62 {'None': (0.0233, 29.0, 2, True)}
+c04_B pow2 ss/-40/1.62 {'None': (0.0246, 28.8, 2, True)}
+c04_B real ss/125/1.62 {'None': (0.0304, 27.4, 2, True)}
+c04_B pow2 ss/125/1.62 {'None': (0.0308, 27.3, 2, True)}
+c04_B real ff/-40/1.95 {'None': (0.0175, 29.4, 2, True)}
+c04_B pow2 ff/-40/1.95 {'None': (0.0234, 29.2, 2, True)}
+c04_B real ff/125/1.95 {'None': (0.0264, 27.9, 2, True)}
+c04_B pow2 ff/125/1.95 {'None': (0.0261, 27.7, 2, True)}
+c04_B real sf/125/1.62 {'None': (0.034, 27.0, 2, True)}
+c04_B pow2 sf/125/1.62 {'None': (0.0292, 26.8, 2, True)}
+c01_nr128 real tt/27/1.8 {'None': (0.02, 28.5, 2, True)}
+c01_nr128 pow2 tt/27/1.8 {'None': (0.0247, 28.5, 2, True)}
+c01_nr128 real ss/-40/1.62 {'None': (0.0206, 29.0, 2, True)}
+c01_nr128 pow2 ss/-40/1.62 {'None': (0.0216, 28.9, 2, True)}
+c01_nr128 real ss/125/1.62 {'None': (0.03, 27.4, 2, True)}
+c01_nr128 pow2 ss/125/1.62 {'None': (0.0334, 27.4, 2, True)}
+c01_nr128 real ff/-40/1.95 {'None': (0.0176, 29.2, 2, True)}
+c01_nr128 pow2 ff/-40/1.95 {'None': (0.0218, 29.2, 2, True)}
+c01_nr128 real ff/125/1.95 {'None': (0.025, 27.8, 2, True)}
+c01_nr128 pow2 ff/125/1.95 {'None': (0.0282, 27.8, 2, True)}
+c01_nr128 real sf/125/1.62 {'None': (0.0297, 27.0, 2, True)}
+c01_nr128 pow2 sf/125/1.62 {'None': (0.0353, 26.9, 2, True)}
+c01_nr128_big real tt/27/1.8 {'None': (0.0293, 26.9, 2, True)}
+c01_nr128_big pow2 tt/27/1.8 {'None': (0.0369, 26.9, 2, True)}
+c01_nr128_big real ss/-40/1.62 {'None': (0.0249, 27.5, 2, True)}
+c01_nr128_big pow2 ss/-40/1.62 {'None': (0.0356, 27.5, 2, True)}
+c01_nr128_big real ss/125/1.62 {'None': (0.0412, 25.6, 2, False)}
+c01_nr128_big pow2 ss/125/1.62 {'None': (0.0508, 25.5, 2, False)}
+c01_nr128_big real ff/-40/1.95 {'None': (0.028, 27.9, 2, True)}
+c01_nr128_big pow2 ff/-40/1.95 {'None': (0.0304, 27.9, 2, True)}
+c01_nr128_big real ff/125/1.95 {'None': (0.0429, 26.0, 2, False)}
+c01_nr128_big pow2 ff/125/1.95 {'None': (0.0432, 26.0, 2, False)}
+c01_nr128_big real sf/125/1.62 {'None': (0.0482, 25.0, 2, False)}
+c01_nr128_big pow2 sf/125/1.62 {'None': (0.0531, 25.0, 2, False)}
+c04_nr128 real tt/27/1.8 {'None': (0.0354, 28.8, 2, True)}
+c04_nr128 pow2 tt/27/1.8 {'None': (0.0261, 28.8, 2, True)}
+c04_nr128 real ss/-40/1.62 {'None': (0.0267, 29.4, 2, True)}
+c04_nr128 pow2 ss/-40/1.62 {'None': (0.029, 29.3, 2, True)}
+c04_nr128 real ss/125/1.62 {'None': (0.0376, 27.7, 2, True)}
+c04_nr128 pow2 ss/125/1.62 {'None': (0.0412, 27.6, 2, False)}
+c04_nr128 real ff/-40/1.95 {'None': (0.0259, 29.5, 2, True)}
+c04_nr128 pow2 ff/-40/1.95 {'None': (0.026, 29.5, 2, True)}
+c04_nr128 real ff/125/1.95 {'None': (0.0324, 28.1, 2, True)}
+c04_nr128 pow2 ff/125/1.95 {'None': (0.0354, 28.1, 2, True)}
+c04_nr128 real sf/125/1.62 {'None': (0.0432, 27.2, 2, False)}
+c04_nr128 pow2 sf/125/1.62 {'None': (0.0446, 27.2, 2, False)}
+c04_nr128_big real tt/27/1.8 {'None': (0.0403, 27.1, 2, False)}
+c04_nr128_big pow2 tt/27/1.8 {'None': (0.0446, 27.1, 2, False)}
+c04_nr128_big real ss/-40/1.62 {'None': (0.0344, 27.8, 2, True)}
+c04_nr128_big pow2 ss/-40/1.62 {'None': (0.0353, 27.8, 2, True)}
+c04_nr128_big real ss/125/1.62 {'None': (0.059, 25.8, 2, False)}
+c04_nr128_big pow2 ss/125/1.62 {'None': (0.0608, 25.8, 2, False)}
+c04_nr128_big real ff/-40/1.95 {'None': (0.0344, 28.2, 2, True)}
+c04_nr128_big pow2 ff/-40/1.95 {'None': (0.0321, 28.2, 2, True)}
+c04_nr128_big real ff/125/1.95 {'None': (0.0508, 26.2, 2, False)}
+c04_nr128_big pow2 ff/125/1.95 {'None': (0.0518, 26.2, 2, False)}
+c04_nr128_big real sf/125/1.62 {'None': (0.0636, 25.2, 2, False)}
+c04_nr128_big pow2 sf/125/1.62 {'None': (0.0663, 25.2, 2, False)}
+4DRAW a05 real {'split': (0.0292, 0.0026, 'PASS', True, 27.9)}
+4DRAW a05 pow2 {'split': (0.0342, 0.0027, 'UNRESOLVED', True, 25.3)}
+4DRAW n07 real {'split': (0.0266, 0.0041, 'PASS', True, 27.6)}
+4DRAW n07 pow2 {'split': (0.0221, 0.0034, 'PASS', True, 28.4)}
+4DRAW c01_A real {'None': (0.0275, 0.0044, 'PASS', True, 28.5)}
+4DRAW c01_A pow2 {'None': (0.0272, 0.0044, 'PASS', True, 28.3)}
+4DRAW c04_A real {'None': (0.0303, 0.0015, 'PASS', True, 28.4)}
+4DRAW c04_A pow2 {'None': (0.0308, 0.0023, 'PASS', True, 28.2)}
+4DRAW c01_B real {'None': (0.0342, 0.0043, 'UNRESOLVED', True, 26.9)}
+4DRAW c01_B pow2 {'None': (0.0353, 0.0045, 'UNRESOLVED', True, 26.8)}
+4DRAW c04_B real {'None': (0.0342, 0.0011, 'PASS', True, 26.9)}
+4DRAW c04_B pow2 {'None': (0.0368, 0.0024, 'UNRESOLVED', True, 26.8)}
+4DRAW c01_nr128 real {'None': (0.0393, 0.0038, 'UNRESOLVED', True, 27.0)}
+4DRAW c01_nr128 pow2 {'None': (0.039, 0.0051, 'UNRESOLVED', True, 26.9)}
+4DRAW c01_nr128_big real {'None': (0.0576, 0.0046, 'FAIL', False, 25.0)}
+4DRAW c04_nr128 real {'None': (0.0441, 0.0021, 'UNRESOLVED', False, 27.2)}
+4DRAW c04_nr128 pow2 {'None': (0.0465, 0.0028, 'UNRESOLVED', False, 27.1)}
+DONE

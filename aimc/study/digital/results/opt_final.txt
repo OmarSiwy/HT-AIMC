@@ -1,0 +1,61 @@
+17 finalists
+native tt_25
+    0.423 (0.414..0.429) bx 5 csa cs2 lvl 2 fa True D 900 ncol 1 tx 0  t_clk 1.88  164.5 mm2
+    0.420 (0.407..0.425) bx 5 csa cs2 lvl 2 fa True D 900 ncol 1 tx 1.35  t_clk 1.99  157.0 mm2
+    0.417 (0.398..0.426) bx 5 csa heap lvl 1 fa None D 4000 ncol 1 tx 0  t_clk 1.25  252.1 mm2
+    0.417 (0.393..0.418) bx 5 csa cpa lvl 2 fa True D 900 ncol 1 tx 1.15  t_clk 2.14  146.8 mm2
+native tt_100
+    0.429 (0.406..0.430) bx 5 csa heap lvl 1 fa None D 4000 ncol 1 tx 1.15  t_clk 1.26  242.7 mm2
+    0.428 (0.419..0.432) bx 5 csa cs2 lvl 2 fa True D 900 ncol 1 tx 1.35  t_clk 1.95  157.2 mm2
+    0.428 (0.410..0.439) bx 5 csa heap lvl 1 fa None D 4000 ncol 1 tx 0  t_clk 1.22  252.1 mm2
+    0.427 (0.418..0.429) bx 5 csa cs2 lvl 2 fa True D 900 ncol 1 tx 0  t_clk 1.86  164.5 mm2
+native ss_m40
+    0.192 (0.183..0.199) bx 5 csa cpa lvl 2 fa True D 900 ncol 1 tx 1.15  t_clk 4.65  146.8 mm2
+    0.189 (0.187..0.191) bx 5 csa cpa lvl 2 fa True D 900 ncol 2 tx 0  t_clk 4.72  147.1 mm2
+    0.185 (0.179..0.190) bx 5 csa cs2 lvl 1 fa True D 900 ncol 1 tx 0  t_clk 3.50  201.7 mm2
+    0.184 (0.181..0.186) bx 5 csa heap lvl 1 fa None D 4000 ncol 1 tx 0  t_clk 2.82  252.1 mm2
+native ss_100
+    0.216 (0.208..0.221) bx 5 csa cs2 lvl 1 fa True D 900 ncol 1 tx 0  t_clk 3.06  198.9 mm2
+    0.215 (0.205..0.221) bx 5 csa heap lvl 1 fa None D 4000 ncol 1 tx 0  t_clk 2.47  246.4 mm2
+    0.209 (0.202..0.211) bx 5 csa heap lvl 1 fa None D 4000 ncol 1 tx 1.15  t_clk 2.60  241.7 mm2
+    0.209 (0.205..0.214) bx 5 csa cs2 lvl 1 fa True D 900 ncol 2 tx 0  t_clk 3.28  191.4 mm2
+native ff_m40
+    0.692 (0.683..0.698) bx 5 csa cs2 lvl 2 fa True D 900 ncol 1 tx 1.35  t_clk 1.20  157.4 mm2
+    0.687 (0.670..0.690) bx 5 csa cs2 lvl 2 fa True D 900 ncol 1 tx 0  t_clk 1.16  164.9 mm2
+    0.641 (0.609..0.664) bx 5 csa cs2 lvl 2 fa True D 900 ncol 2 tx 1.15  t_clk 1.34  152.9 mm2
+    0.638 (0.624..0.675) bx 5 csa cpa lvl 3 fa True D 4000 ncol 1 tx 1.15  t_clk 1.75  117.3 mm2
+native ff_100
+    0.693 (0.689..0.698) bx 5 csa cs2 lvl 2 fa True D 900 ncol 1 tx 1.35  t_clk 1.20  157.4 mm2
+    0.672 (0.670..0.677) bx 5 csa cs2 lvl 2 fa True D 900 ncol 1 tx 0  t_clk 1.18  165.9 mm2
+    0.658 (0.631..0.669) bx 5 csa cs2 lvl 2 fa True D 900 ncol 2 tx 1.15  t_clk 1.30  152.9 mm2
+    0.652 (0.618..0.670) bx 5 csa heap lvl 1 fa None D 4000 ncol 1 tx 1.15  t_clk 0.84  238.9 mm2
+d01 tt_25
+    0.336 (0.299..0.337) bx 3 csa cs2 lvl 1 fa True D 900 ncol 1 tx 1.15  t_clk 1.35  144.0 mm2
+    0.329 (0.317..0.337) bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 0  t_clk 1.25  159.7 mm2
+    0.325 (0.309..0.335) bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 1.15  t_clk 1.34  151.1 mm2
+    0.320 (0.306..0.330) bx 3 csa cs2 lvl 1 fa True D 4000 ncol 1 tx 1.15  t_clk 1.46  140.6 mm2
+d01 tt_100
+    0.336 (0.299..0.339) bx 3 csa cs2 lvl 1 fa True D 900 ncol 1 tx 1.15  t_clk 1.36  144.0 mm2
+    0.333 (0.319..0.338) bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 1.15  t_clk 1.29  152.4 mm2
+    0.330 (0.325..0.345) bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 0  t_clk 1.29  153.2 mm2
+    0.330 (0.312..0.339) bx 3 csa cs2 lvl 1 fa True D 4000 ncol 1 tx 1.15  t_clk 1.41  140.6 mm2
+d01 ss_m40
+    0.146 (0.129..0.148) bx 3 csa cs2 lvl 1 fa True D 900 ncol 1 tx 1.15  t_clk 3.11  144.6 mm2
+    0.145 (0.143..0.150) bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 0  t_clk 2.94  154.1 mm2
+    0.140 (0.132..0.149) bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 1.15  t_clk 3.10  151.1 mm2
+    0.138 (0.129..0.140) bx 3 csa cs2 lvl 1 fa True D 4000 ncol 1 tx 1.15  t_clk 3.38  140.6 mm2
+d01 ss_100
+    0.166 (0.161..0.168) bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 0  t_clk 2.41  164.2 mm2
+    0.163 (0.147..0.165) bx 3 csa cs2 lvl 1 fa True D 900 ncol 1 tx 1.15  t_clk 2.78  144.6 mm2
+    0.162 (0.152..0.167) bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 1.15  t_clk 2.66  152.4 mm2
+    0.159 (0.152..0.163) bx 3 csa cs2 lvl 1 fa True D 4000 ncol 1 tx 1.15  t_clk 2.93  140.6 mm2
+d01 ff_m40
+    0.524 (0.465..0.531) bx 3 csa cs2 lvl 1 fa True D 900 ncol 1 tx 1.15  t_clk 0.87  143.9 mm2
+    0.519 (0.505..0.529) bx 3 csa cpa lvl 2 fa True D 900 ncol 1 tx 1.35  t_clk 1.18  107.2 mm2
+    0.508 (0.500..0.520) bx 3 csa cpa lvl 2 fa True D 900 ncol 2 tx 0  t_clk 1.29  100.1 mm2
+    0.504 (0.490..0.520) bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 0  t_clk 0.85  153.2 mm2
+d01 ff_100
+    0.517 (0.502..0.524) bx 3 csa cpa lvl 2 fa True D 900 ncol 1 tx 1.35  t_clk 1.17  108.7 mm2
+    0.513 (0.460..0.528) bx 3 csa cs2 lvl 1 fa True D 900 ncol 1 tx 1.15  t_clk 0.89  143.9 mm2
+    0.511 (0.494..0.519) bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 1.15  t_clk 0.84  152.4 mm2
+    0.505 (0.497..0.525) bx 3 csa cs2 lvl 1 fa None D 900 ncol 1 tx 0  t_clk 0.81  159.7 mm2

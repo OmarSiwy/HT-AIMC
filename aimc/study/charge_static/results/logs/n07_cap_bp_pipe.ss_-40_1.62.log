@@ -1,0 +1,4 @@
+CMD python3 /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/phase1/floor.py eval n07_cap_bp_pipe --bits 4,6,8 --params c_u=1e-15,sigma_cu=0.0085,t_bit=1.980094197239349e-09,vdd_nom=1.62,t_cmp=1.37216231654485e-09,t_sh=1.2021946121406922e-09,c_par=8.490240771392399e-14,sigma_adc=0.06230205916846565,sigma_os=0.02654785946291262,e_dac=3.330004134123686e-14 --temp 233.14999999999998 --seeds 1,2 --nseq 48 --json /home/omare/Documents/Projects/Research/HT-AIMC/aimc/study/charge_static/results/n07_cap_bp_pipe.ss_-40_1.62.json
+n07_cap_bp_pipe  b=4 PASS enc split passes 2 d_loss +0.0334 SNR pool  31.6 min  28.6 clip 0.05 %  t_vec   31.68 ns      4.14 TOPS   291.71 fJ/MAC
+n07_cap_bp_pipe  b=6 PASS enc split passes 4 d_loss +0.0233 SNR pool  31.7 min  28.5 clip 0.09 %  t_vec   63.36 ns      2.07 TOPS   579.75 fJ/MAC
+n07_cap_bp_pipe  b=8 PASS enc split passes 4 d_loss +0.0286 SNR pool  31.8 min  28.0 clip 0.05 %  t_vec   63.36 ns      2.07 TOPS   583.97 fJ/MAC
