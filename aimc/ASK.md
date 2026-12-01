@@ -29,3 +29,11 @@ raised-stack build only. Agent conduct: it deleted one log that was evidence and
   the tile flow, so this blocks nothing here. Pick: leave the source alone until the human decides.
 - `tb_ml_layer` on c01 does not finish: nested `?:` with integer `/` or `%` doubles VerA's code size per level.
 - The bench measures the issue interval on a 50 ps grid, up to 11 % above the tile's own `t_iss` (n08 +11.4 %).
+
+## 6. Two source questions from phase 0 models
+- Hoist the weight index in `c01_tall_seg.va:67` and `c04_lora_border.va:66`, so the ML bench finishes on VerA?
+  The scratch variant ran in 13 s. The committed source is unchanged. Pick: hoist, but only after the same codes
+  are shown before and after. It is a source edit to a bench input, so it waits for phase 1's common floor.
+- `run_all.sh` uses Debug, which crashes all 22 tile benches. Pick: `--optimize=ReleaseFast` (4 to 8 h for all
+  44 tile runs serially). No edit made.
+Decided without asking: rank on each tile's own `t_iss` (PLAN.md), not the bench's 50 ps grid.
