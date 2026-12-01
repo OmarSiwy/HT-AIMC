@@ -162,21 +162,25 @@ Density and line settling both hang on this cell, so it is laid out before the a
 Decision record: table on sky130, same table on the second card if it exists, sources, runner-up.
 The human picks.
 
-### 3. Block spec. Stage 1 at block level. RUN, then DECIDE (G0b). 1 agent per block + 1
+**Agent budget from here on** (user, 2026-12-01: later phases should be specific, fewer agents, less usage). At most two agents at a time and one per phase by default;
+the orchestrator does what is a few tool calls itself. Loops run in scripts (an optimizer, `flow/center.py`), and an agent only writes and reads them. A verifier runs only where a
+decision is made (phases 2, 4, 7 and G7). Evidence and gates are unchanged: fewer agents, same checks.
+
+### 3. Block spec. Stage 1 at block level. RUN, then DECIDE (G0b). 1 agent
 
 Split the chosen tile into fundamental blocks. Per block: `spec.toml` with rows flowed down from the
 tile's parameters with margin, plus a pitch row from the cell spike; `model.va` with one parameter per
 effect; `bench.py`. One integration agent composes the block models into the tile and shows it matches
 the tile model on the tile bench before any transistor exists. Human signs; hashes freeze.
 
-### 4. Block topology. Stage 2 at block level. RUN, then DECIDE. 1 agent per block + 1 verifier
+### 4. Block topology. Stage 2 at block level. RUN, then DECIDE. 1 agent, only the blocks `study/topology` left open, + 1 verifier
 
 Three literature candidates per block, arithmetic at 1.8 V on the card: headroom, gain, speed as a
 fraction of f_T, noise, power, area. Verifier recomputes. One batched question, one block per item.
 
 ### 5. Sizing. Stage 3. LOOP per block, leaf first. G1, G1f
 
-One agent per leaf, at most four at once. Declared before the first iteration: goal G1 on that block,
+One agent for the leaves in turn (a second only for a leaf that is independent and slow), at most two at once. Declared before the first iteration: goal G1 on that block,
 budget 20 iterations or 2 simulator hours, stop on pass, no gain in 3, or budget.
 Size on the binding corner's table. Hold I_D/W for current-biased devices and read the other corners.
 Leaves, then parents, then the transistor-level tile with G1f.
