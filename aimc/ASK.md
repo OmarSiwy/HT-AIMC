@@ -147,3 +147,7 @@ As reported, tt, not inclusive for analog: A: digital native_fast 97.9, n08 51.0
   (author). Orchestrator's recompute of the tiles with those cells, rest unchanged: n01 75,855 um2 (+17 %), n04 57,288 (+12 %), n08 224,625 (+3 %). Before the missing items of study/AREA.md.
 - The frozen kit card carries capm.2a only and calls the KLayout deck "agreeing". The orchestrator checked the card's MIM density and not this rule. **Card gap: add capm.2b, 2b_a and Magic capm.11 at the next re-freeze.** Any other family that uses MIM
   with its own driven bottom plate has the same error; charge_static and current_domain told.
+
+**Digital, second correction (its author, 09:1x): re-sized with the missing endpoints, 5 seeds.** `study/digital/results/retime.json`. native_fast t_clk tt 1.28, ss 2.93, ff 0.84 ns (area +2.1 %); native_dense 1.59, 3.55, 1.02 (+0.2 %).
+So the "36 to 61 % slower" above holds for the old sizes only. Corrected, both values (area: tile area times the column area ratio; own arithmetic): native_fast A 102.4 tt / 44.8 ss-40, B 40.7 / 17.8; native_dense A 82.5 / 36.9, B 41.6 / 18.6.
+Files: gen.py, dflow.py and sta.py were changed for this, so the orchestrator's earlier checks of those three do not cover the new ones. d01_fast at ss/-40: retime.json says 2.67 for the reported design, params.json and the first record say 2.76; asked.
