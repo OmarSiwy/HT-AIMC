@@ -151,3 +151,6 @@ As reported, tt, not inclusive for analog: A: digital native_fast 97.9, n08 51.0
 **Digital, second correction (its author, 09:1x): re-sized with the missing endpoints, 5 seeds.** `study/digital/results/retime.json`. native_fast t_clk tt 1.28, ss 2.93, ff 0.84 ns (area +2.1 %); native_dense 1.59, 3.55, 1.02 (+0.2 %).
 So the "36 to 61 % slower" above holds for the old sizes only. Corrected, both values (area: tile area times the column area ratio; own arithmetic): native_fast A 102.4 tt / 44.8 ss-40, B 40.7 / 17.8; native_dense A 82.5 / 36.9, B 41.6 / 18.6.
 Files: gen.py, dflow.py and sta.py were changed for this, so the orchestrator's earlier checks of those three do not cover the new ones. d01_fast at ss/-40: retime.json says 2.67 for the reported design, params.json and the first record say 2.76; asked.
+
+## 12. Topology (user, 2026-12-01: "the architecture high level is good"; a Fable agent on the weak spots of the topology)
+Launched: `topo-fable`, scope n01's blocks only, high-level structure fixed, output in study/topology/. A high-level change it finds necessary is only reported.
