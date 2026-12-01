@@ -37,3 +37,11 @@ raised-stack build only. Agent conduct: it deleted one log that was evidence and
 - `run_all.sh` uses Debug, which crashes all 22 tile benches. Pick: `--optimize=ReleaseFast` (4 to 8 h for all
   44 tile runs serially). No edit made.
 Decided without asking: rank on each tile's own `t_iss` (PLAN.md), not the bench's 50 ps grid.
+
+## 7. Harness limits (accepted, for the human to know)
+- `bench.py` is trusted: it can run any program. Every deciding gate is rerun by the orchestrator from a fresh `run`.
+- An agent able to edit raw data and its manifest together can forge a run. Same answer: the orchestrator reruns.
+- `scan()` does not check the sign of kit parts' own parameters, and a kit subcircuit named `short` is accepted.
+- Parent blocks may instantiate only their own directory's subcircuits. Rule to decide when the first parent exists.
+- `run` compares sections only for the 8 in compared.json (tt ss ff sf fs and tt_mm ss_mm ff_mm); varactors, rf, esd, other
+  sections, 27 C and other seeds were not compared. Author's comparison, 62,393 values at zero difference; not rerun.
