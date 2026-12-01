@@ -205,6 +205,8 @@ No block topology beat the present ones. Two sizing changes (cell driver gate fa
 Its "for the user" item (signed pin digits, 2 passes, about 2x): **c01 already has that structure** (complementary row wires, sign and magnitude pins, 2 passes). So no pin-format change is needed for the leader. Orchestrator: hashes and frozen files consistent; nothing rerun.
 It now has the c01 redirect (message item in ASK 14).
 
-## 20. time domain: closed by the orchestrator from its files (2026-12-01 ~11:15), no report
-n03_tdac search (its own rule, 6 sizings, 8 corners, 48 sequences, 2 seeds, split): the only sizing passing every corner is wa3_l1: 121.8 mm2, B 18.0 tt, 11.5 ss/-40, 18.4 to 23.2 ff; digital B 42.0 tt, 19.2 ss-40. 2.3x below; no 192-sequence run done.
-The other five sizings fail at one or more corners (wa3_l0.75: B 24.8 at tt, passes five corners, fails ss/-40, sf/-40/1.62 and fs/-40; not all rows read by the orchestrator). a08 and c03 have no record: a08's shipped typed value was 3.9 TOPS; c03 unranked. Files unverified; the agent was idle without knowing its jobs had finished. Nothing decided on it beyond exclusion. search_table.json is in results/.
+## 20. time domain: closed by the orchestrator from its files (2026-12-01 ~11:15), no report. Corrected at 11:17: the first version read three log lines and named one passing sizing; three pass
+n03_tdac search (its own rule, 6 sizings, 8 corners, 48 sequences, 2 seeds, split 4 passes): 8/8 corners pass for wa2_l0.75, wa2_l1 and wa3_l1; 5/8, 4/8 and 1/8 for wa3_l0.75, wa2_l0.5, wa3_l0.5. Values in the next line. No 192-sequence run was done. Files unverified; the agent was idle without knowing its jobs had finished.
+a08 and c03 have no record (a08's shipped typed value was 3.9 TOPS; c03 unranked).
+A / B (TOPS / TOPS in 100 mm2): wa2_l0.75 tt/27/1.8: 19.9 / 16.9 (117.8 mm2); wa2_l0.75 ss/-40/1.62: 12.7 / 10.8 (117.8 mm2); wa2_l1 tt/27/1.8: 15.7 / 11.8 (132.8 mm2); wa2_l1 ss/-40/1.62: 10.1 / 7.6 (132.8 mm2); wa3_l1 tt/27/1.8: 21.9 / 18.0 (121.8 mm2); wa3_l1 ss/-40/1.62: 14.0 / 11.5 (121.8 mm2)
+Digital B 42.0 tt, 19.2 ss/-40; c01 205, 105. n03 is below both at every one of these corners.
