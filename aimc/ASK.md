@@ -138,3 +138,12 @@ weights and block adders. The missing part was guessed by the orchestrator at ab
 **Two values (user, later the same turn: "give two values then 256x256 and same area").** Every table carries A (TOPS at 256 x 256) and B (TOPS in 100 mm2). `study/AREA.md` and PLAN say so.
 Question: when A and B disagree, which gates and ranks? The frozen gate row is B, from your first message. A was the gate before it. Nothing is picked until you say.
 As reported, tt, not inclusive for analog: A: digital native_fast 97.9, n08 51.0, n01 42.1. B (TOPS in 100 mm2): n01 63.4, digital native_dense 41.5, native_fast 39.8, n08 22.8.
+
+**Withdrawn 2026-12-01 (after the tables above and in item 10): digital clocks and analog MIM areas.**
+- Digital: the path register -> forwarding buffer -> the next column's register was never a timing endpoint (verified in `study/digital/sta.py`: endpoints are register inputs only). Author's numbers: native_fast slower by 36 % tt,
+  61 % ss, 34 % ff (97.9 -> about 72 TOPS tt, 44.5 -> about 28 ss); native_dense tt and ff ok, ss 5.8 % slower; d01 12 to 40 % slower; a10_fast ok; four designs not checked yet. Corrected rows to come, with resizing. ASK 10's 97.9 / 44.5 / 148.9 are withdrawn.
+  The clocks "replaced the typed ones" statement stands for d01 and a10 only as a typed-was-too-fast direction.
+- charge_pipe: cell areas used 0.84 um plate spacing (card rule capm.2a). Each plate has its own driven bottom plate, so the KLayout deck's capm.2b/2b_a (1.2 um, `sky130A_mr.drc:810-822`) applies. Read and confirmed. Cell n01 388 -> 537 um2, n04/n08 181 -> 267
+  (author). Orchestrator's recompute of the tiles with those cells, rest unchanged: n01 75,855 um2 (+17 %), n04 57,288 (+12 %), n08 224,625 (+3 %). Before the missing items of study/AREA.md.
+- The frozen kit card carries capm.2a only and calls the KLayout deck "agreeing". The orchestrator checked the card's MIM density and not this rule. **Card gap: add capm.2b, 2b_a and Magic capm.11 at the next re-freeze.** Any other family that uses MIM
+  with its own driven bottom plate has the same error; charge_static and current_domain told.
