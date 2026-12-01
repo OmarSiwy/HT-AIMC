@@ -1,0 +1,43 @@
+# c01 A instance: inclusive 114008 um2, converters 58044 (51 %), cells+lines 15680 (14 %), n_il 8, LSB 266 uV at sf/125/1.62
+
+## a. kT/C of a hold capacitor at 398 K against the c01 LSB (document: 20 fF hold caps)
+  C    20 fF: sqrt(kT/C) 524 uV = 1.97 LSB; MIM area 10 um2 (card cap_mim_m3_1 20x20, 2.033 fF/um2)
+  C   100 fF: sqrt(kT/C) 234 uV = 0.88 LSB; MIM area 49 um2 (card cap_mim_m3_1 20x20, 2.033 fF/um2)
+  C  1000 fF: sqrt(kT/C) 74 uV = 0.28 LSB; MIM area 492 um2 (card cap_mim_m3_1 20x20, 2.033 fF/um2)
+
+## b. One pass with a 31-level (5-bit magnitude) row DAC instead of two passes with 7 levels
+  half-LSB settling needs ln(62)/ln(14) = 1.56 times the time constants of the 7-level DAC
+  tt/27/1.8    t_row 146 ps, line reset 263 ps, t_dac 405, t_sh 647, t_iss 1052 ps -> one pass t_iss 1052 ps: A x 2.00
+  ss/-40/1.62  t_row 254 ps, line reset 540 ps, t_dac 800, t_sh 1264, t_iss 2064 ps -> one pass t_iss 2064 ps: A x 2.00
+  sf/125/1.62  t_row 169 ps, line reset 489 ps, t_dac 680, t_sh 952, t_iss 1632 ps -> one pass t_iss 1632 ps: A x 2.00
+  area added per instance: switches 15891 um2 (dac_um2 x 24/7), level buffers 1427 to 14996 um2 (ASSUMED scaling range)
+  B factor if t_iss is unchanged: 2/(1+0.152) = 1.74 to 2/(1+0.271) = 1.57 (pass-recombination adders not credited)
+
+## c. Array capacitors reused as the SAR CDAC (no sampled copy, so no interleaving): c01's own n_il table
+  n_il 1: t_iss 16.51 ns, bare 24981 um2; n_il 8: 2.06 ns, bare 63285 um2 (ss/-40/1.62)
+  B ratio bare 0.32, inclusive about 0.26 (inclusive n_il 1 estimated: 54738 um2); A ratio 0.125
+  what it would remove: CDAC 225 of 1368 um2 per SAR (16 %); swing gain <= C_cdac/C_line = 107 fF / 1529 fF = 7 %
+
+## d. Gain-cell (2T) weight storage built from kit FETs (no DRAM capacitor in the kit)
+  storage node: read-gate 0.64 fF + write-drain 0.20 fF = 0.83 fF at W 0.42 um (card switch caps)
+  write device nfet_01v8     tt/125/1.62: leak 1.49e-11 A -> 16.7 us to lose 0.3 V (ASSUMED threshold; leak at |VDS| = VDD, an upper bound)
+  write device nfet_01v8     ff/125/1.62: leak 9.13e-11 A -> 2.7 us to lose 0.3 V (ASSUMED threshold; leak at |VDS| = VDD, an upper bound)
+  write device nfet_01v8     fs/125/1.62: leak 1.48e-12 A -> 169.1 us to lose 0.3 V (ASSUMED threshold; leak at |VDS| = VDD, an upper bound)
+  write device nfet_01v8     sf/125/1.62: leak 1.46e-10 A -> 1.7 us to lose 0.3 V (ASSUMED threshold; leak at |VDS| = VDD, an upper bound)
+  write device nfet_01v8     ss/125/1.62: leak 2.87e-12 A -> 87.0 us to lose 0.3 V (ASSUMED threshold; leak at |VDS| = VDD, an upper bound)
+  write device pfet_01v8_hvt tt/125/1.62: leak 3.19e-11 A -> 7.8 us to lose 0.3 V (ASSUMED threshold; leak at |VDS| = VDD, an upper bound)
+  write device pfet_01v8_hvt ff/125/1.62: leak 7.32e-10 A -> 0.3 us to lose 0.3 V (ASSUMED threshold; leak at |VDS| = VDD, an upper bound)
+  write device pfet_01v8_hvt fs/125/1.62: leak 2.57e-09 A -> 0.1 us to lose 0.3 V (ASSUMED threshold; leak at |VDS| = VDD, an upper bound)
+  write device pfet_01v8_hvt sf/125/1.62: leak 8.12e-13 A -> 307.0 us to lose 0.3 V (ASSUMED threshold; leak at |VDS| = VDD, an upper bound)
+  write device pfet_01v8_hvt ss/125/1.62: leak 1.51e-12 A -> 165.5 us to lose 0.3 V (ASSUMED threshold; leak at |VDS| = VDD, an upper bound)
+  cell 47.8 um2 (48 T) -> 31.8 um2 (32 T, ASSUMED 6T -> 2T per bit); instance -4076 um2 = -3.6 % -> B x 1.037, before any refresh circuit
+
+## e. Time-domain input: minimum pulse tick of 2 FO4 (ASSUMED 2; FO4 from card logic.svt), before integration and TDC
+  tt/27/1.8    FO4 66 ps; 7 ticks (3-bit rail) 0.93 ns, 15 ticks (4-bit rail) 1.98 ns; c01 whole 6-bit word (2 passes) 2.10 ns
+  ss/-40/1.62  FO4 122 ps; 7 ticks (3-bit rail) 1.70 ns, 15 ticks (4-bit rail) 3.65 ns; c01 whole 6-bit word (2 passes) 4.13 ns
+
+## f. Analog sum of 4 segments before one conversion (WaveCharge idea), 1 pF hold capacitors as in the orchestrator's model
+  unity-gain stage driving 1 pF to 0.3 % within t_iss 1.05 ns: gm 5.5 mS, at gm/ID 10.0 (card gamma point) 0.55 mA, differential 2.0 mW per stage
+  256 columns x 4 segments: 2.0 W for the stages (c01 tile at tt: 62.3 TOPS / 2.7 TOPS/W = 23 W)
+  200 uV offset without trim needs WL = (A_VT/200 uV)^2 = 619 um2 per input device (card A_VT 4.98 mV um): trim is needed
+  per column of 256 rows: converters saved 43533 um2, hold capacitors added 7870 um2 (buffers not sized); area -31 % -> B x 1.46 at most

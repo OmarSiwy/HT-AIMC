@@ -234,3 +234,6 @@ Not signed by this: the provisional freezes (kit card, G0a spec), G0b, G7. No wa
 
 ## 25. 3D hybrid bonding (user, 2026-12-01): an application, not part of the design
 Saved in `docs/application_3d.md` with the picture. No design decision, area or TOPS figure may use a second die. The agents were told.
+
+## 26. Literature check of the Gemini document (sota-lit, reported ~13:30)
+Verdict: no architecture in the document survives; c01 stays (the sky130 reading; ASAP7 section still to come, the redirect was sent after its reading started). The one idea with silicon behind it (28 nm, Lee VLSI 2021, abstract and table read): a one-pass 5-bit row DAC; A x 2.0, B x 1.57 to 1.74 if 31 levels hold to 0.6 % of full scale; the same as the orchestrator's one-pass model and needs a one-pass pin format in floor.py (frozen).
