@@ -231,3 +231,6 @@ Not signed by this: the provisional freezes (kit card, G0a spec), G0b, G7. No wa
 - ASAP7 r1p7 is on this machine (`~/pdks/asap7_pdk_r1p7`: TT, SS, FF models at 0.7 V, DRM, std cells with liberty) and ngspice + BSIM-CMG runs it. `study/asap7/card7.py` -> card7.json: FO4, R_on, leakage, latch tau at 27 corners.
 - **Not in the kit, so the architecture cannot be checked for it on ASAP7 without assumptions:** SF/FS corners, mismatch (no Monte Carlo), MIM capacitors, noise data. Any mismatch or capacitor number on ASAP7 is an assumption from the literature and will be marked.
 - sky130 stays as built; its results stand as a second-kit comparison. The frozen spec and floor do not change; the spec's corner set (sky130 sections, 1.62 to 1.98 V) does not apply to ASAP7, and a new corner set is needed when the tile is written.
+
+## 25. 3D hybrid bonding (user, 2026-12-01): an application, not part of the design
+Saved in `docs/application_3d.md` with the picture. No design decision, area or TOPS figure may use a second die. The agents were told.
