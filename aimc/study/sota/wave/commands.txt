@@ -1,0 +1,12 @@
+All inside `nix develop` at the repository root, OMP_NUM_THREADS=1, from study/sota/wave/. Scratch: <scratchpad>/p3_wave/ (decks, logs, kit section copies).
+python3 wfloor.py check sf/125/1.62 192 4 ; python3 wfloor.py check fs/125/1.62 192 4      -> results/check.log (numpy tile against the compiled c01 view, same draws)
+python3 stage.py smpn                    -> results/smpn.json   (sampler kT/C, .noise, 5 corners)
+python3 noisecheck.py                    -> results/noisecheck.json (time-domain Monte Carlo of the same network)
+python3 stage.py smp                     -> results/smp.json    (sampler transfer, 9 levels, 5 corners; first try stopped with 'timestep too small' at my own tolerances, rerun with study/topology's)
+python3 stage.py smpt sf/125/1.62 tt/27/1.8   -> stopped: 'timestep too small' (trnoise). Second occurrence of that error: no workaround, no result.
+python3 stage.py buf                     -> results/buf.json    (unity-gain buffer, two sizings, 5 corners; results/buf_first_levels.json = the first run, stepped around 0.76 VDD)
+sh batch.sh sf/125/1.62 {0,1,2} ; sh batch3.sh {0,1,2} ; sh batch4.sh    -> results/floor_<tag>_<corner>.json (192 sequences x 4 draws each; the exact arguments of every run are in these lists;
+                                            the four runs of the first, uncut list are in results/batch_first.log: c01_hn40_a, c01_hn40_s at both corners, c01_hn40_s_ch200 at both)
+python3 show.py                          -> every floor run on one line
+python3 derive.py                        -> results/derive.json, results/table.md (asserts: c01 A 30.34 mm2, its CDAC area, 62.3 TOPS, its TOPS/W and reference power)
+Not delivered: cmp2.py (two-pair comparator through study/topology's bench, read-only import): its noise run stopped on a vector name (devices above 50 um are split there); removed, nothing reported from it.

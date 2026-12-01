@@ -1,0 +1,9 @@
+waiting for another Nix process to finish fetching input 'git+file:///home/omare/Documents/Projects/Research/HT-AIMC'...
+waiting for another Nix process to finish fetching input 'git+file:///home/omare/Documents/Projects/Research/HT-AIMC'...
+
+
+waiting for another Nix process to finish fetching input 'git+file:///home/omare/Documents/Projects/EDA-Tools/Simulator/VerA?ref=refs/tags/v0.23.0&rev=0bc0092b345e7b87977e7240660ce6767ea78367&shallow=1'...
+sw_b128_n1.0   sf/125/1.62  96x2 D +0.0240 (0.0056) worst layer 30.38 dB (30.4 30.4) clip 0.00002 rows True
+sw_b64_n2.0    sf/125/1.62  96x2 D +0.0495 (0.0048) worst layer 24.79 dB (24.8 24.9) clip 0.00003 rows False
+sw_b128_n3.0   sf/125/1.62  96x2 D +0.0629 (0.0021) worst layer 24.39 dB (24.4 24.4) clip 0.00002 rows False
+sw_b128rep_n2.0 sf/125/1.62  96x2 D +0.0202 (0.0061) worst layer 27.13 dB (27.1 27.2) clip 0.00002 rows True

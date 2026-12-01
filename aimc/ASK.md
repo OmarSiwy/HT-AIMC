@@ -278,3 +278,14 @@ Three of its accuracy verdicts reproduce exactly (one pass fs/125 27.57 dB and s
 - The bus figure is for the simplest follower (ideal sink, ideal servo). Not layout. 265 uV comparator (the simulated c01 one) still fails at sf/125 (25.7) with one pass: hn40 is needed. Options (b), (c), (d) lose (its arithmetic, not simulated).
 - It needs a format change in frozen files (onepass.patch, tested in a copy); the user's decision. Its patched floor reproduces the old one within 0.02 dB at 10 points.
 - The orchestrator's commits 1743ea5 and 22e18e3 included study/sota/digit mid-work (git add study/sota). Fixed here by committing its final state.
+
+## 32. c01 and the one-pass tile do NOT pass once the converter's own sampling noise is counted (sota-wave, ~15:30; confirmed by the orchestrator)
+sota-wave: every converter samples the line onto its own small node (50 fF CDAC + 57 fF comparator gate); the opening switch leaves kT/C on it, 151 / 173 / 199 uV per node at -40 / 27 / 125 C (ngspice .noise; analytic 166 / 188 / 217), 281 uV differential at 125 C. It is not in c01's view (line kT/C only), floor.py, c01m.py or the topology agent's noise.
+**Checked by the orchestrator with its own arithmetic (107 fF against the 1.53 pF line, 310 uV differential at 398 K before sharing detail) and in its own c01 model: hn40 plus 281 uV (344 uV total) gives worst layer 24.0 dB for c01 (D 0.045) and 24.1 dB for one pass (D 0.035); without it 27.1 and 27.2. The 26.1 dB row fails for both.**
+The recommendation in item 31 ("approve the one-pass patch") is withdrawn: the patch is fine, the tile it describes does not pass with this noise in. Nothing frozen was changed.
+Summing two segments per conversion (P2, two lines of opposite sign on one converter's two inputs, no extra stage) survives in the model with the sampler noise (26.3 dB, needs 26.1; D 0.044 in c01m with no replication of the 64-row layers, its own floor 26.3 with replication, 26.4, D 0.028).
+LS4 (two level-shifted samples on 200 fF, one comparator) 27.1 dB in its floor, not simulated. Document's active-stage chain: cannot be built at this line level.
+**The n01 tile is not affected by this one** (c_pk kT/C is in its view).
+- Which tiles still pass on sky130 with every known noise: P2 with replication (0.2 dB margin), LS4 (not simulated), n01 NR 32 (27.3 dB, calculated converter noise), digital. Their same-area values with this: c01 is out until fixed; digital B 42.0 tt is the bar again only for tiles that pass.
+- Retracted from item 31: "c01p_onepass passes". Ratios there (one pass against c01, same noise) remain valid, the absolute PASS does not.
+- The three Fable agents are done and their reports recorded (items 26, 27, 31, 32).

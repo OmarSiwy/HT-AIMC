@@ -1,0 +1,6 @@
+
+
+sw_b64_n1.0    sf/125/1.62  96x2 D +0.0270 (0.0004) worst layer 28.91 dB (28.9 29.1) clip 0.00003 rows True
+sw_b128_n1.5   sf/125/1.62  96x2 D +0.0290 (0.0052) worst layer 28.73 dB (28.7 28.8) clip 0.00002 rows True
+sw_b64_n3.0    sf/125/1.62  96x2 D +0.0901 (0.0047) worst layer 21.72 dB (21.7 21.8) clip 0.00003 rows False
+sw_b256_n1.5   sf/125/1.62  96x2 D +0.0297 (0.0021) worst layer 29.57 dB (29.6 29.6) clip 0.00002 rows True
