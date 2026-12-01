@@ -190,3 +190,7 @@ TOPS/W it gave earlier (n01 1.33, n08 1.04, n04 0.81) are withdrawn by its autho
 ## 16. digital, equal-area bar (2026-12-01, reported 11:01). Supersedes item 11's digital figures
 Best digital TOPS/mm2 per corner, native 6 bit one pass, inclusive area, 5-seed median: tt 0.423, ss/-40/1.60 0.192, ss/100 0.216, ff/-40 0.692, ff/100 0.693 (B: 42.3, 19.2, 21.6, 69.2, 69.3). d01 best: 0.336, 0.146, 0.166, 0.523, 0.516. First two reports contained untimed paths and are invalid (author).
 A bar unchanged: native_fast, 102 tt / 44.8 ss-40 (from retime.json, its values). Its own uncertainty on B: +11 to 18 % if wires are isolated. Orchestrator checked: self-check passes, hashes, arithmetic of the table. Not rerun: the synthesis and timing.
+
+## 17. charge_static amendment (2026-12-01 ~11:03)
+c01 A with a power-of-two range: 30.3 mm2, A 31.7 ss/-40 and 62.3 tt, B 105 and 205, D 0.0272 +- 0.0044 at sf/125 (clear). TOPS/W with reference buffers 2.3 to 2.7 (the 6.5 to 8.1 of the report was too high). c01 128 rows B 164 to 360, passes the gate by a fifth of its s.e.: not called passed. c01 A is the safe choice.
+Orchestrator: hashes consistent, reported files unchanged, the pow2 rule agrees with its own earlier tests (item 14). Not rerun: amend.py. Droop message (item 14) was sent after the amendment and is not in it.
