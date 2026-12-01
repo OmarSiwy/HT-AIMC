@@ -179,3 +179,4 @@ Orchestrator's own tests on c01 A (96 sequences, 2 draws): power-of-two scale pa
 - The cell accounting (48 transistors at 0.8455 um2 each, 0.9 array utilisation, standard-cell-like density) was checked for consistency with n01, which uses latches of standard cells; the array's write access is in neither.
 - A family's messages are read only when it goes idle or between tool calls, so instructions sent during a run reach it late (p2-charge read five of mine after its report). Amendments in study/charge_static/amend/ keep reported files unchanged.
 - topo-fable redirected from n01 to c01 (the leader), per what the orchestrator had told the user it would do.
+- p2-pipe stopped by the orchestrator (c01 dominates n01 in A and B; saving usage). Its last, unreported work is in study/charge_pipe as left; the verified figures are those of item 13 (snapshot p2chk/pipe2.sha).
