@@ -90,8 +90,10 @@ def cases(corner, specs):
 if __name__ == "__main__":
     corner, cmp_, osv, tag = sys.argv[2], float(sys.argv[3]) * 1e-6, float(sys.argv[4]) * 1e-6, sys.argv[5]
     specs = sys.argv[6:]
-    base = dict(cu=2.64225e-15, ctp=5.3975e-15, scu=0.0296, scp=0.05, vref=0.7406, T=398.15, cmp=cmp_, osv=osv)
-    assert corner.endswith("/125/1.62")                                   # base is the 125 C, 1.62 V parameter set of charge_static (same c_u, c_tp, v_ref at ss, fs, sf)
+    base = dict(cu=2.64225e-15, ctp=5.3975e-15, scu=0.0296, scp=0.05, vref=0.7406, T=398.15, cmp=cmp_, osv=osv)      # c01m's set = charge_static at 125 C, 1.62 V (same c_u, c_tp, v_ref at ss, fs, sf)
+    if not corner.endswith("/125/1.62"):                                  # other corners: charge_static's parameters of that corner (added for tt and ss/-40)
+        q = CS["corners"][corner]["params"]
+        base.update(cu=q["c_u"], ctp=q["c_tp"], scu=q["sigma_cu"], vref=q["v_ref"], T=273.15 + float(corner.split("/")[1]))
     res = {}
     for name, (mode, case) in cases(corner, specs).items():
         D, mn, occ = [], [], None

@@ -7,7 +7,9 @@ and ONE 8-bit conversion on the block's own range (floor.py's calibrate with NR 
 Keys beyond the view's own parameters: H, mode, dummy (1: a dummy line's kT/C is in the conversion, as in c01; 0: the reference is another signal line),
 gsys (gain of segment s relative to the last, systematic: list), sg (sigma of a random gain error per segment and column), soff (V, sigma of an offset per segment and column),
 sn (V rms added per segment by its summing stage), kcmp (comparator noise multiplier: sqrt 2 for two input pairs), att (every segment scaled: 0.5 = two 128-row lines),
-ssmp (V rms, the kT/C that the opening samplers leave on the converter nodes: NOT in the view; from results/smpn.json).
+ssmp (V rms, the kT/C that the opening samplers leave on the converter nodes: NOT in the view; from results/smpn.json),
+rep (1: a layer with fewer rows than the block is written again into the idle segments, with its own mismatch, so its copies add: a mapping choice, 11 of the 13 layers have 64 rows),
+gate (1: H = 4 two-pair converter runs on one core and two samplers when two segments are idle).
 Command-line only: cmp=hn40|huge (c01's comparator and its simulated noise, c01_ref.json), nodes=N (sampled converter nodes: ssmp = sqrt(N) x the simulated value of one, scaled to the capacitor ch),
 ch=F (CDAC per side instead of c01's 50 fF: its kT/C, and its load on the line through c_tp).
 H = 1 with no extra key is c01; `check` compares it with the compiled view (the floor's own tile) on the same draws.
@@ -29,11 +31,19 @@ class Tile:
     def __init__(self, nr):
         self.NR, self.NC, self.stat = nr, 4, np.zeros(4)
     def reset(self, seed, temp=300.15, ylsb=1.0, vdd=1.8, w=None, params=None):
-        p = self.p = dict(sigma_cp=0.05, sigma_cd=0.002, dac_inl=0.002, nbit=8, H=1, mode="sum", dummy=1, gsys=None, sg=0.0, soff=0.0, sn=0.0, kcmp=1.0, att=1.0, ssmp=0.0)   # the view's typed defaults, then mine
+        p = self.p = dict(sigma_cp=0.05, sigma_cd=0.002, dac_inl=0.002, nbit=8, H=1, mode="sum", dummy=1, gsys=None, sg=0.0, soff=0.0, sn=0.0, kcmp=1.0, att=1.0, ssmp=0.0, rep=0, gate=0)   # the view's typed defaults, then mine
         p.update(params or {})
         r = np.random.default_rng(seed)
         H = self.H = int(p["H"]); assert self.NR == 64 * H
         m = np.asarray(w).reshape(self.NR, self.NC)
+        emp = [not np.any(m[64 * s:64 * s + 64]) for s in range(H)]
+        k = next((j for j in (1, 2) if j < H and H % j == 0 and all(emp[j:])), H) if p["rep"] else H      # rep: a layer narrower than the block is written again into the idle segments
+        self.src, self.R = [s % k for s in range(H)], H // k
+        m = np.concatenate([m[64 * q:64 * q + 64] for q in self.src])
+        self.idle = [not np.any(m[64 * q:64 * q + 64]) for q in range(H)]
+        self.kc, self.ss = p["kcmp"], p["ssmp"]
+        if p["gate"] and H == 4 and all(emp[2:]) and self.R == 1:                                          # gate: two-pair converter with its second core and samplers off when two segments are idle
+            self.kc, self.ss = 1.0, p["ssmp"] / math.sqrt(2)
         cw = np.abs(m) + p["sigma_cu"] * np.sqrt(np.abs(m)) * r.standard_normal(m.shape)
         cd = 1 + p["sigma_cd"] * r.standard_normal((self.NR, 1))
         self.P, self.Nn, self.cd = cw * (m > 0), cw * (m < 0), cd
@@ -44,27 +54,31 @@ class Tile:
         self.g = gs[:, None, None] * (1 + p["sg"] * r.standard_normal((H, 1, self.NC)))
         self.so = p["soff"] * r.standard_normal((H, 1, self.NC))
         self.kt = math.sqrt(K * temp / cl)
-        self.vu = p["v_ref"] * p["c_u"] / (8 * cl) * (1.0 / H if p["mode"] == "avg" else p["att"])
+        self.vu = p["v_ref"] * p["c_u"] / (8 * cl) * (1.0 / H if p["mode"] == "avg" else p["att"]) * self.R
         self.yl, self.amax, self.stat = ylsb, 2 ** (int(p["nbit"]) - 1) - 1, np.zeros(4)
     def reseed(self, sd):
         self.r = np.random.default_rng(sd)
     def run(self, x, tbase=1e-9):
         p, r, H = self.p, self.r, self.H
-        xs = np.asarray(x) - 8
-        f = np.abs(xs) / 8.0
-        xm = f + 4 * p["dac_inl"] * f * (1 - f)
-        ap, an = xm * (xs > 0), xm * (xs < 0)
-        V = len(xs); v = np.zeros((V, self.NC))
+        V = len(x); v = np.zeros((V, self.NC))
+        xb = np.ascontiguousarray(np.asarray(x).reshape(V, H, 64).transpose(1, 0, 2))      # one contiguous block per segment (a 256-column pass over the data was 4 x slower)
         for s in range(H):
             sl = slice(64 * s, 64 * s + 64)
-            q = ap[:, sl] @ self.P[sl] - (ap[:, sl] * self.cd[sl].T) @ self.Nn[sl] - (an[:, sl] * self.cd[sl].T) @ self.P[sl] + an[:, sl] @ self.Nn[sl]
+            if self.idle[s]:                                                   # no weight in this segment: no charge, only its noise (same random draws as before)
+                q = np.zeros((V, self.NC))
+            else:
+                xs = xb[self.src[s]] - 8
+                f = np.abs(xs) / 8.0
+                xm = f + 4 * p["dac_inl"] * f * (1 - f)
+                ap, an = xm * (xs > 0), xm * (xs < 0)
+                q = ap @ self.P[sl] - (ap * self.cd[sl].T) @ self.Nn[sl] - (an * self.cd[sl].T) @ self.P[sl] + an @ self.Nn[sl]
             vs = self.gl[s] * q + self.kt * r.standard_normal(q.shape)
             if p["mode"] == "avg":
                 v += vs / H
             else:
                 v += p["att"] * self.g[s] * vs + self.so[s] + p["sn"] * r.standard_normal(q.shape)
         vd = (self.kt / (math.sqrt(H) if p["mode"] == "avg" else 1.0)) * r.standard_normal(v.shape) * p["dummy"]
-        u = (v - vd + self.os + math.hypot(p["kcmp"] * p["sigma_cmp"], p["ssmp"]) * r.standard_normal(v.shape)) / (self.vu * self.yl)
+        u = (v - vd + self.os + math.hypot(self.kc * p["sigma_cmp"], self.ss) * r.standard_normal(v.shape)) / (self.vu * self.yl)
         code = np.clip(np.floor(u + 0.5), -self.amax - 1, self.amax).astype(np.int32)
         t = max(p["t_dac"] + p["t_sh"], p["nbit"] * p["t_bit"] / p["n_il"])
         self.stat[0] += V * t; self.stat[3] = max(self.stat[3], t)
@@ -87,10 +101,10 @@ def run(prm, corner, nseq=192, draws=4, compiled=False):
         n.tokens = lambda m, rng_seed=5, _t=11 + k: F.M.batch(n.va, m, np.random.default_rng(_t))
         ex = F.evaluate(n, VIEW, None, 6, None, nr, nseq, 1, backend="exact")["loss"]
         r = F.evaluate(n, VIEW, prm, 6, None, nr, nseq, 1 + k, temp=273.15 + float(corner.split("/")[1]), tile_obj=None if compiled else Tile(nr))
-        d.append(r["loss"] - ex); clip.append(r["clip"]); mins.append(r["snr_min"])
+        d.append(r["loss"] - ex); clip.append(r["clip"]); mins.append(r["snr_min"]); yl.append(r["snr_layers"])
     se = st.stdev(d) / draws ** 0.5 if draws > 1 else None
     v = None if se is None else "PASS" if st.mean(d) + 2.353 * se <= 0.04 else "FAIL" if st.mean(d) - 2.353 * se > 0.04 else "UNRESOLVED"
-    return dict(corner=corner, nseq=nseq, draws=draws, params=prm, d=d, mean=st.mean(d), se=se, snr_min_layers=mins, snr_min=min(mins), clip=st.mean(clip), verdict_004=v,
+    return dict(corner=corner, nseq=nseq, draws=draws, params=prm, d=d, mean=st.mean(d), se=se, snr_min_layers=mins, snr_min=min(mins), clip=st.mean(clip), verdict_004=v, snr_layers=yl,
                 rows=bool(st.mean(d) <= 0.04 and st.mean(clip) <= 0.016 and min(mins) >= 26.1))
 
 
