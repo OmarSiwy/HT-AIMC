@@ -1,8 +1,11 @@
 # Throughput is compared at equal area (user, 2026-12-01: "When we compare TOPS, we compare them at the same area usage")
 
-Metric 1 = TOPS at equal silicon area = TOPS/mm2 of the whole 256 x 256 tile, at the same corner (process, temperature; digital liberty at the nearest VDD, named).
-It merges the old priorities 1 and 2. A beats B if more than 10 % ahead; inside the band, TOPS/W decides. Accuracy rows unchanged (a tile that fails one is not ranked).
-TOPS at the fixed shape is still reported, but ranks nothing.
+**Two values are always given for every tile and corner** (user, same day: "give two values then 256x256 and same area"):
+- **A. TOPS at 256 x 256** = 2 K N / (passes x t_iss), one tile, whatever its area.
+- **B. TOPS at the same area** = TOPS/mm2 x 100 mm2, inclusive area (the reference 100 mm2 changes no ratio).
+At the same corner (process, temperature; digital liberty at the nearest VDD, named). Each family reports its best design for A and its best design for B (they may differ),
+and both values for each. TOPS/W is given next to both. Accuracy rows unchanged (a tile that fails one is not ranked). The frozen row `tops_mm2_vs_digital` is value B;
+which value gates and ranks when they disagree is the user's decision (ASK 11), and until it is made no architecture is picked on one of them alone.
 
 ## What every area must contain (digital and analog alike). State each: included / estimated (method) / missing
 1. Weight storage (bits, cell, per weight). 2. Multiply elements and lines. 3. Row and input drivers, DAC or input registers.

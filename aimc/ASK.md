@@ -134,3 +134,7 @@ independent d01 program agrees on all four draws, engine equals vamini on 22/22.
 Applied: spec row `tops_mm2_vs_digital` replaces `tops_vs_digital`, PLAN definitions updated, `study/AREA.md` sets what area includes, all families told. The earlier TOPS table, including "digital leads", is not the ranking any more.
 Not final: n01 as reported is 0.634 TOPS/mm2 at tt (digital 0.415) and 0.430 at ss/-40/1.62 (digital 0.185 at ss/-40/1.60). Its area leaves out recombination, block adders, the per-tile output scale and the reference. Digital includes
 weights and block adders. The missing part was guessed by the orchestrator at about a quarter of n01's area (not computed), which would leave n01 ahead but narrower. Families asked to recount.
+
+**Two values (user, later the same turn: "give two values then 256x256 and same area").** Every table carries A (TOPS at 256 x 256) and B (TOPS in 100 mm2). `study/AREA.md` and PLAN say so.
+Question: when A and B disagree, which gates and ranks? The frozen gate row is B, from your first message. A was the gate before it. Nothing is picked until you say.
+As reported, tt, not inclusive for analog: A: digital native_fast 97.9, n08 51.0, n01 42.1. B (TOPS in 100 mm2): n01 63.4, digital native_dense 41.5, native_fast 39.8, n08 22.8.

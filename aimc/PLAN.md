@@ -43,8 +43,8 @@ Kit: sky130A. Every number is derived from a kit card through gm/ID, so another 
 
 ## Definitions to sign at G0 (defaults)
 
-- Throughput is compared **at equal area**: TOPS/mm² of the whole 256 × 256 tile, inclusive area (`study/AREA.md`). Changed by the user, 2026-12-01
-  (was: TOPS on one fixed 256 × 256 MVM, area-free). TOPS = 2·K·N / (passes · t_iss).
+- Throughput is given as **two values** (user, 2026-12-01): A, TOPS at 256 × 256 = 2·K·N / (passes · t_iss); B, TOPS at the same area
+  (TOPS/mm² × 100 mm², inclusive area, `study/AREA.md`). First instruction: "When we compare TOPS, we compare them at the same area usage"; second: "give two values then 256x256 and same area".
 - Issue interval for ranking is the tile's own `t_iss`, derived from the card, never the value the bench
   measures on its 50 ps grid: that quantisation is up to 11 %, as large as the band (models agent, phase 0).
 - Order is lexicographic with a band: A beats B on equal-area throughput (TOPS/mm²) if more than 10 % ahead; inside the
