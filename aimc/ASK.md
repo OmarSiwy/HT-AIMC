@@ -45,3 +45,20 @@ Decided without asking: rank on each tile's own `t_iss` (PLAN.md), not the bench
 - Parent blocks may instantiate only their own directory's subcircuits. Rule to decide when the first parent exists.
 - `run` compares sections only for the 8 in compared.json (tt ss ff sf fs and tt_mm ss_mm ff_mm); varactors, rf, esd, other
   sections, 27 C and other seeds were not compared. Author's comparison, 62,393 values at zero difference; not rerun.
+- Orchestrator's own probe (28 attacks on a toy block, 2026-12-01): 24 caught or failed. The 4 that passed all used an
+  element named in spec `allow_ideal`, which is then not checked at all (negative, expression, parameter, tempco). One of
+  them, the tempco, is a legitimate different design. Rule: `allow_ideal` in a deciding spec is a waiver, so it is never
+  granted unattended.
+
+## 8. Kit card (phase 0)
+Checked by the orchestrator with its own decks: R_on within 0.4 % (6 points), MIM exact, gm/ID widths (5 corners),
+latch tau within 2.2 % once drain junctions are included (12 points; 365.0 vs 365.0 ps at svt ss/-40/1.62). MIM and tau
+use the same kit models, so they check the arithmetic, not the silicon. Pair mismatch, 3 cases of 200 pairs at one current:
+2 inside the card's range over gm/Id 5 to 15, the third 4 % below it (gm/Id at that current not computed; sampling error about 5 %).
+- **Card FO4 is 3 to 7 % fast** against a longer chain with the same junctions (6 points). Likely cause, not isolated: the
+  card reads an early stage with a sharp input edge. Use it with that margin.
+- `sf` in this kit is fast NMOS and slow PMOS; `fs` is the reverse (saturation current: n 0.584/0.419, p 0.135/0.266 mA).
+- tau is 365 ps (svt) and 1365 ps (hd) at ss, -40 C, 1.62 V, against 17 ps typical: the binding corner is cold, not hot.
+  How to keep latches fast there is a phase 2 question, not settled here.
+- VDD +10 % (1.98 V) is outside the kit's 1.95 V model range. Proposal pending in phase 1's spec, `ask` at G0a.
+- Not checked by anyone: thermal gamma, A_beta (up to 2x with fit window), published A_VT.
