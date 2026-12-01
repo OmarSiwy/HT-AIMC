@@ -194,3 +194,7 @@ A bar unchanged: native_fast, 102 tt / 44.8 ss-40 (from retime.json, its values)
 ## 17. charge_static amendment (2026-12-01 ~11:03)
 c01 A with a power-of-two range: 30.3 mm2, A 31.7 ss/-40 and 62.3 tt, B 105 and 205, D 0.0272 +- 0.0044 at sf/125 (clear). TOPS/W with reference buffers 2.3 to 2.7 (the 6.5 to 8.1 of the report was too high). c01 128 rows B 164 to 360, passes the gate by a fifth of its s.e.: not called passed. c01 A is the safe choice.
 Orchestrator: hashes consistent, reported files unchanged, the pow2 rule agrees with its own earlier tests (item 14). Not rerun: amend.py. Droop message (item 14) was sent after the amendment and is not in it.
+
+## 18. digital final (2026-12-01 ~11:12). Supersedes items 11 and 16
+A (256x256): native_fast 98.3 tt, 45.2 ss/-40, 51.4 ss/100, 149.7 ff/-40, 154.6 ff/100 (the resized netlist). B: best 42.0 tt, 19.2 ss/-40, 21.5 ss/100, 69.1 ff/-40, 69.3 ff/100. TOPS/W 0.33 to 0.83 depending on point.
+d01_fast 2.674 (column) vs 2.76 (tile): explained, two different quantities. ABC cannot check the forward path fully; its own ngspice path is 31 to 52 % faster than its STA (no layout parasitics). Orchestrator: hashes and arithmetic checked; synthesis and timing not rerun.
