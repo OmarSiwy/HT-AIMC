@@ -1,0 +1,54 @@
+sf/125/1.62  cmp 198 osv 66 uV | 2pass ideal DAC                                               : D +0.0308 (0.0033) PASS       worst layer 27.00 dB (27.3 27.0 27.1 27.0) rows pass
+sf/125/1.62  cmp 198 osv 66 uV | 1pass ideal DAC                                               : D +0.0336 (0.0038) UNRESOLVED worst layer 27.27 dB (27.4 27.3 27.3 27.3) rows pass
+sf/125/1.62  cmp 198 osv 66 uV | 2pass, 7 buffers x 2.14 mA (c01's 15 mA)                      : D +0.0414 (0.0089) UNRESOLVED worst layer 24.44 dB (25.3 25.4 24.4 24.5) rows FAIL
+sf/125/1.62  cmp 198 osv 66 uV | 1pass, 31 buffers x 0.5 mA                                    : D +0.1410 (0.0101) FAIL       worst layer 19.89 dB (20.1 20.2 19.9 19.9) rows FAIL
+sf/125/1.62  cmp 198 osv 66 uV | 1pass, 31 buffers x 0.5 mA, levels trimmed (static error 0)   : D +0.1270 (0.0085) FAIL       worst layer 20.15 dB (20.2 20.2 20.1 20.3) rows FAIL
+sf/125/1.62  cmp 198 osv 66 uV | 1pass, 31 buffers x 1 mA                                      : D +0.0436 (0.0032) UNRESOLVED worst layer 26.19 dB (26.4 26.6 26.2 26.4) rows FAIL
+sf/125/1.62  cmp 198 osv 66 uV | 1pass, 31 buffers x 1 mA, levels trimmed (static error 0)     : D +0.0343 (0.0036) UNRESOLVED worst layer 26.58 dB (26.7 26.7 26.6 27.0) rows pass
+sf/125/1.62  cmp 198 osv 66 uV | 1pass, 31 buffers x 2 mA                                      : D +0.0357 (0.0035) UNRESOLVED worst layer 27.14 dB (27.3 27.2 27.2 27.1) rows pass
+sf/125/1.62  cmp 198 osv 66 uV | 1pass, 31 buffers x 2 mA, levels trimmed (static error 0)     : D +0.0313 (0.0038) UNRESOLVED worst layer 27.28 dB (27.4 27.3 27.3 27.3) rows pass
+fs/125/1.62  cmp 181 osv 65 uV | 2pass ideal DAC                                               : D +0.0290 (0.0040) PASS       worst layer 27.40 dB (27.8 27.4 27.5 27.4) rows pass
+fs/125/1.62  cmp 181 osv 65 uV | 1pass ideal DAC                                               : D +0.0315 (0.0030) PASS       worst layer 27.66 dB (27.8 27.7 27.7 27.7) rows pass
+fs/125/1.62  cmp 181 osv 65 uV | 2pass, 7 buffers x 2.14 mA (c01's 15 mA)                      : D +0.3714 (0.0171) FAIL       worst layer 14.61 dB (14.8 14.9 14.6 14.6) rows FAIL
+fs/125/1.62  cmp 181 osv 65 uV | 1pass, 31 buffers x 0.5 mA                                    : D +0.7702 (0.0206) FAIL       worst layer 11.93 dB (12.0 12.0 11.9 11.9) rows FAIL
+fs/125/1.62  cmp 181 osv 65 uV | 1pass, 31 buffers x 0.5 mA, levels trimmed (static error 0)   : D +0.7623 (0.0171) FAIL       worst layer 11.96 dB (12.0 12.0 12.0 12.0) rows FAIL
+fs/125/1.62  cmp 181 osv 65 uV | 1pass, 31 buffers x 1 mA                                      : D +0.2300 (0.0122) FAIL       worst layer 17.26 dB (17.3 17.3 17.3 17.4) rows FAIL
+fs/125/1.62  cmp 181 osv 65 uV | 1pass, 31 buffers x 1 mA, levels trimmed (static error 0)     : D +0.2233 (0.0098) FAIL       worst layer 17.33 dB (17.3 17.3 17.3 17.5) rows FAIL
+fs/125/1.62  cmp 181 osv 65 uV | 1pass, 31 buffers x 2 mA                                      : D +0.0552 (0.0033) FAIL       worst layer 23.67 dB (23.7 23.8 23.7 23.9) rows FAIL
+fs/125/1.62  cmp 181 osv 65 uV | 1pass, 31 buffers x 2 mA, levels trimmed (static error 0)     : D +0.0538 (0.0057) FAIL       worst layer 23.80 dB (23.8 23.8 23.8 24.1) rows FAIL
+ss/125/1.62  cmp 173 osv 65 uV | 2pass ideal DAC                                               : D +0.0288 (0.0043) PASS       worst layer 27.59 dB (28.0 27.6 27.7 27.6) rows pass
+ss/125/1.62  cmp 173 osv 65 uV | 1pass ideal DAC                                               : D +0.0304 (0.0036) PASS       worst layer 27.85 dB (28.0 27.9 27.9 27.9) rows pass
+ss/125/1.62  cmp 173 osv 65 uV | 2pass, 7 buffers x 2.14 mA (c01's 15 mA)                      : D +0.1269 (0.0129) FAIL       worst layer 18.97 dB (19.3 19.4 19.0 19.0) rows FAIL
+ss/125/1.62  cmp 173 osv 65 uV | 1pass, 31 buffers x 0.5 mA                                    : D +0.4040 (0.0172) FAIL       worst layer 14.98 dB (15.0 15.1 15.0 15.0) rows FAIL
+ss/125/1.62  cmp 173 osv 65 uV | 1pass, 31 buffers x 0.5 mA, levels trimmed (static error 0)   : D +0.3930 (0.0123) FAIL       worst layer 15.05 dB (15.1 15.1 15.1 15.1) rows FAIL
+ss/125/1.62  cmp 173 osv 65 uV | 1pass, 31 buffers x 1 mA                                      : D +0.0792 (0.0053) FAIL       worst layer 21.78 dB (21.9 21.9 21.8 22.0) rows FAIL
+ss/125/1.62  cmp 173 osv 65 uV | 1pass, 31 buffers x 1 mA, levels trimmed (static error 0)     : D +0.0747 (0.0060) FAIL       worst layer 21.96 dB (22.0 22.0 22.0 22.2) rows FAIL
+ss/125/1.62  cmp 173 osv 65 uV | 1pass, 31 buffers x 2 mA                                      : D +0.0303 (0.0029) PASS       worst layer 27.59 dB (27.7 27.6 27.6 27.6) rows pass
+ss/125/1.62  cmp 173 osv 65 uV | 1pass, 31 buffers x 2 mA, levels trimmed (static error 0)     : D +0.0295 (0.0048) UNRESOLVED worst layer 27.73 dB (27.9 27.7 27.8 27.8) rows pass
+sf/125/1.62  cmp 265 osv 70 uV | 2pass ideal DAC                                               : D +0.0391 (0.0042) UNRESOLVED worst layer 25.47 dB (25.7 25.5 25.6 25.5) rows FAIL
+sf/125/1.62  cmp 265 osv 70 uV | 1pass ideal DAC                                               : D +0.0419 (0.0055) UNRESOLVED worst layer 25.76 dB (25.8 25.8 25.8 25.8) rows FAIL
+sf/125/1.62  cmp 265 osv 70 uV | 2pass, 7 buffers x 2.14 mA (c01's 15 mA)                      : D +0.0507 (0.0090) UNRESOLVED worst layer 24.09 dB (24.9 25.0 24.1 24.1) rows FAIL
+sf/125/1.62  cmp 265 osv 70 uV | 1pass, 31 buffers x 0.5 mA                                    : D +0.1487 (0.0113) FAIL       worst layer 19.77 dB (19.9 20.1 19.8 19.8) rows FAIL
+sf/125/1.62  cmp 265 osv 70 uV | 1pass, 31 buffers x 0.5 mA, levels trimmed (static error 0)   : D +0.1367 (0.0097) FAIL       worst layer 20.03 dB (20.0 20.0 20.0 20.1) rows FAIL
+sf/125/1.62  cmp 265 osv 70 uV | 1pass, 31 buffers x 1 mA                                      : D +0.0517 (0.0042) FAIL       worst layer 25.43 dB (25.6 25.5 25.5 25.4) rows FAIL
+sf/125/1.62  cmp 265 osv 70 uV | 1pass, 31 buffers x 1 mA, levels trimmed (static error 0)     : D +0.0426 (0.0049) UNRESOLVED worst layer 25.63 dB (25.8 25.6 25.6 25.7) rows FAIL
+sf/125/1.62  cmp 265 osv 70 uV | 1pass, 31 buffers x 2 mA                                      : D +0.0420 (0.0037) UNRESOLVED worst layer 25.67 dB (25.8 25.7 25.7 25.7) rows FAIL
+sf/125/1.62  cmp 265 osv 70 uV | 1pass, 31 buffers x 2 mA, levels trimmed (static error 0)     : D +0.0385 (0.0038) UNRESOLVED worst layer 25.77 dB (25.9 25.8 25.8 25.8) rows FAIL
+fs/125/1.62  cmp 227 osv 67 uV | 2pass ideal DAC                                               : D +0.0336 (0.0048) UNRESOLVED worst layer 26.33 dB (26.6 26.4 26.4 26.3) rows pass
+fs/125/1.62  cmp 227 osv 67 uV | 1pass ideal DAC                                               : D +0.0363 (0.0038) UNRESOLVED worst layer 26.62 dB (26.7 26.6 26.7 26.6) rows pass
+fs/125/1.62  cmp 227 osv 67 uV | 2pass, 7 buffers x 2.14 mA (c01's 15 mA)                      : D +0.3783 (0.0173) FAIL       worst layer 14.58 dB (14.7 14.8 14.6 14.6) rows FAIL
+fs/125/1.62  cmp 227 osv 67 uV | 1pass, 31 buffers x 0.5 mA                                    : D +0.7739 (0.0217) FAIL       worst layer 11.91 dB (11.9 12.0 11.9 11.9) rows FAIL
+fs/125/1.62  cmp 227 osv 67 uV | 1pass, 31 buffers x 0.5 mA, levels trimmed (static error 0)   : D +0.7688 (0.0183) FAIL       worst layer 11.96 dB (12.0 12.0 12.0 12.0) rows FAIL
+fs/125/1.62  cmp 227 osv 67 uV | 1pass, 31 buffers x 1 mA                                      : D +0.2323 (0.0107) FAIL       worst layer 17.22 dB (17.3 17.3 17.2 17.3) rows FAIL
+fs/125/1.62  cmp 227 osv 67 uV | 1pass, 31 buffers x 1 mA, levels trimmed (static error 0)     : D +0.2291 (0.0103) FAIL       worst layer 17.28 dB (17.3 17.3 17.3 17.4) rows FAIL
+fs/125/1.62  cmp 227 osv 67 uV | 1pass, 31 buffers x 2 mA                                      : D +0.0606 (0.0043) FAIL       worst layer 23.50 dB (23.6 23.6 23.5 23.8) rows FAIL
+fs/125/1.62  cmp 227 osv 67 uV | 1pass, 31 buffers x 2 mA, levels trimmed (static error 0)     : D +0.0562 (0.0059) FAIL       worst layer 23.60 dB (23.6 23.7 23.6 23.9) rows FAIL
+ss/125/1.62  cmp 222 osv 67 uV | 2pass ideal DAC                                               : D +0.0319 (0.0049) UNRESOLVED worst layer 26.45 dB (26.7 26.5 26.6 26.4) rows pass
+ss/125/1.62  cmp 222 osv 67 uV | 1pass ideal DAC                                               : D +0.0335 (0.0038) UNRESOLVED worst layer 26.73 dB (26.8 26.7 26.8 26.7) rows pass
+ss/125/1.62  cmp 222 osv 67 uV | 2pass, 7 buffers x 2.14 mA (c01's 15 mA)                      : D +0.1312 (0.0117) FAIL       worst layer 18.90 dB (19.2 19.3 18.9 18.9) rows FAIL
+ss/125/1.62  cmp 222 osv 67 uV | 1pass, 31 buffers x 0.5 mA                                    : D +0.4064 (0.0160) FAIL       worst layer 14.95 dB (15.0 15.1 14.9 15.0) rows FAIL
+ss/125/1.62  cmp 222 osv 67 uV | 1pass, 31 buffers x 0.5 mA, levels trimmed (static error 0)   : D +0.3993 (0.0140) FAIL       worst layer 15.03 dB (15.0 15.0 15.1 15.1) rows FAIL
+ss/125/1.62  cmp 222 osv 67 uV | 1pass, 31 buffers x 1 mA                                      : D +0.0868 (0.0054) FAIL       worst layer 21.65 dB (21.7 21.8 21.7 21.8) rows FAIL
+ss/125/1.62  cmp 222 osv 67 uV | 1pass, 31 buffers x 1 mA, levels trimmed (static error 0)     : D +0.0784 (0.0055) FAIL       worst layer 21.83 dB (21.8 21.8 21.8 22.1) rows FAIL
+ss/125/1.62  cmp 222 osv 67 uV | 1pass, 31 buffers x 2 mA                                      : D +0.0371 (0.0035) UNRESOLVED worst layer 26.54 dB (26.7 26.5 26.6 26.5) rows pass
+ss/125/1.62  cmp 222 osv 67 uV | 1pass, 31 buffers x 2 mA, levels trimmed (static error 0)     : D +0.0338 (0.0045) UNRESOLVED worst layer 26.64 dB (26.8 26.6 26.7 26.7) rows pass

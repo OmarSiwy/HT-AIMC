@@ -1,12 +1,18 @@
-diff --color -ruN a/aimc/arch/c01p_onepass.va b/aimc/arch/c01p_onepass.va
---- a/aimc/arch/c01p_onepass.va	1969-12-31 19:00:00.000000000 -0500
-+++ b/aimc/arch/c01p_onepass.va	2026-12-01 13:02:26.100555853 -0500
-@@ -0,0 +1,136 @@
+diff -ruN a/aimc/arch/c01p_onepass.va b/aimc/arch/c01p_onepass.va
+--- a/aimc/arch/c01p_onepass.va
++++ b/aimc/arch/c01p_onepass.va
+@@ -0,0 +1,153 @@
 +`include "disciplines.vams"
 +`include "constants.vams"
 +`include "aimc_defs.vh"
 +
 +// aimc_tile, view c01p_onepass  (c01_tall_seg with a 31-level row DAC: format Q5, a 6-bit word in one pass)
++// Added to c01, one parameter per effect, all neutral at 0: sigma_lev (error of each DAC level, common to the rows of a tile),
++// set_p / set_n (part of its level the +|x| / -|x| row wire has not reached when the line is sampled), cv_line (a cell
++// capacitor whose small-signal value depends on its level, e.g. a MOS capacitor: the line's total capacitance then depends
++// on the data). The level-dependent CHARGE of such a capacitor is a fixed common curve and is taken out by the choice of the
++// levels (pre-distortion); dac_inl and sigma_lev carry what is left of it. v_ref is the level of |x| = XFS; the top level is
++// v_ref (XFS - 1) / XFS and is what the kit limits (pass-switch region, or the flat window of the capacitor).
 +// Software side: activations are sign-magnitude, weights are a 4-bit sign-magnitude
 +// mantissa with one power-of-two exponent per block of BLK rows and column, and
 +// outputs live on a +-4 sigma statistical range, so the ADC LSB grows as sqrt(rows).
@@ -37,6 +43,10 @@ diff --color -ruN a/aimc/arch/c01p_onepass.va b/aimc/arch/c01p_onepass.va
 +  parameter real    sigma_cd  = `NI(0.002, 0)   from [0:inf);   // mismatch of the -|x| row wire against +|x|, per row
 +  parameter real    v_ref     = 0.8             from (0:inf);   // V, row DAC full scale (|x| = `XFS)
 +  parameter real    dac_inl   = `NI(0.002, 0)   from [0:inf);   // row DAC bow at mid-code, fraction of v_ref
++  parameter real    sigma_lev = 0               from [0:inf);   // sigma of each of the XFS - 1 levels, fraction of v_ref; one draw per level and tile
++  parameter real    set_p     = 0               from [0:1);     // fraction of its level the +|x| wire has not reached at the sampling instant
++  parameter real    set_n     = 0               from [0:1);     // same, -|x| wire (it is precharged while the line resets)
++  parameter real    cv_line   = 0               from (-inf:inf);// capacitance of a unit against its level: c_u (1 + cv_line (level / v_ref - 0.5))
 +  parameter real    ktc_on    = `NI(1, 0)       from [0:1];     // 1: kT/C noise on every segment line and dummy
 +  parameter real    lsb_seg   = `NI(`YLSB * sqrt(`BLK * 1.0 / `NR) / `ESCL, 1.0) from (0:inf);  // product units per segment-ADC LSB: the format's +-4 sigma range on 8 bits
 +  parameter integer clip_on   = `NI(1, 0)       from [0:1];     // 1: the segment ADC clips at nbit
@@ -60,7 +70,7 @@ diff --color -ruN a/aimc/arch/c01p_onepass.va b/aimc/arch/c01p_onepass.va
 +  integer mant[0:`NW-1], ex[0:`NW/`BLK-1], xs[0:`NR-1];
 +  real    cw[0:`NW-1], cd[0:`NR-1], gpe[0:`NW/`BLK-1], os[0:`NW/`BLK-1];
 +  real    c_line, v_unit, sig_kt, xm[0:`NR-1], acc[0:`NC-1];
-+  real    q, vl, vd, u, f, e_sw, csum;
++  real    q, vl, vd, u, f, e_sw, csum, csl, lv[0:`XOFF-1];
 +  integer sg, nseg, r, cr, amax, pr, ma;
 +
 +  analog begin
@@ -84,6 +94,9 @@ diff --color -ruN a/aimc/arch/c01p_onepass.va b/aimc/arch/c01p_onepass.va
 +      v_unit = v_ref * c_u / (`XFS * c_line);              // line volts per product unit
 +      sig_kt = ktc_on * sqrt(`P_K * $temperature / c_line);
 +      amax   = (1 << (nbit - 1)) - 1;
++      lv[0]  = 0;
++      for (i = 1; i < `XOFF; i = i + 1)                   // last draws of the static stream: every earlier draw is c01's
++        lv[i] = sigma_lev * $rdist_normal(s, 0, 1);
 +    end
 +
 +    @(cross(V(start, vss) - vth, +1)) begin
@@ -92,7 +105,7 @@ diff --color -ruN a/aimc/arch/c01p_onepass.va b/aimc/arch/c01p_onepass.va
 +      for (i = 0; i < `NR; i = i + 1) begin
 +        xs[i] = xc[i] - `XOFF;
 +        f     = abs(xs[i]) / `XFS;
-+        xm[i] = f + 4.0 * dac_inl * f * (1 - f);          // row DAC level, fraction of v_ref
++        xm[i] = f + 4.0 * dac_inl * f * (1 - f) + lv[abs(xs[i])];   // row DAC level, fraction of v_ref
 +        if (xs[i] != 0)
 +          e_op = e_op + n_avg * (e_dac + 2 * `NC * c_row * (xm[i] * v_ref) * (xm[i] * v_ref));
 +      end
@@ -102,19 +115,23 @@ diff --color -ruN a/aimc/arch/c01p_onepass.va b/aimc/arch/c01p_onepass.va
 +        for (j = 0; j < `NC; j = j + 1) begin
 +          q    = 0;
 +          e_sw = 0;
++          csl  = 0;
 +          for (i = sg * `BLK; i < (sg + 1) * `BLK; i = i + 1) begin
 +            m  = i * `NC + j;
 +            pr = xs[i] * mant[m];
-+            if (pr > 0)
-+              q = q + cw[m] * xm[i];
++            if (pr > 0) begin
++              q   = q + cw[m] * xm[i] * (1 - set_p);
++              csl = csl + cw[m] * (xm[i] - 0.5);        // this cell ends at its level
++            end else
++              csl = csl - cw[m] * 0.5;                  // every other cell ends at the base level
 +            if (pr < 0)
-+              q = q - cw[m] * xm[i] * (1 + cd[i]);
++              q = q - cw[m] * xm[i] * (1 + cd[i]) * (1 - set_n);
 +            if (pr != 0)
 +              e_sw = e_sw + cw[m] * c_u * (xm[i] * v_ref) * (xm[i] * v_ref);
 +          end
 +          csum = 0;
 +          for (r = 0; r < n_avg; r = r + 1) begin
-+            vl = v_ref * c_u * q / (c_line + `BLK * c_tp * gpe[sg * `NC + j])
++            vl = v_ref * c_u * q / (c_line + `BLK * c_tp * gpe[sg * `NC + j] + c_u * cv_line * csl)
 +               + sig_kt * $rdist_normal(s, 0, 1);
 +            vd = sig_kt * $rdist_normal(s, 0, 1);         // dummy line: same capacitance, no signal
 +            u  = (vl - vd + os[sg * `NC + j] + sigma_cmp * $rdist_normal(s, 0, 1)) / (v_unit * lsb_seg);
@@ -138,9 +155,9 @@ diff --color -ruN a/aimc/arch/c01p_onepass.va b/aimc/arch/c01p_onepass.va
 +`include "aimc_socket_post.vh"
 +  end
 +endmodule
-diff --color -ruN a/aimc/lib/aimc_defs.vh b/aimc/lib/aimc_defs.vh
---- a/aimc/lib/aimc_defs.vh	2026-12-01 13:02:02.510580155 -0500
-+++ b/aimc/lib/aimc_defs.vh	2026-12-01 13:02:26.100224519 -0500
+diff -ruN a/aimc/lib/aimc_defs.vh b/aimc/lib/aimc_defs.vh
+--- a/aimc/lib/aimc_defs.vh
++++ b/aimc/lib/aimc_defs.vh
 @@ -6,6 +6,7 @@
  //   A  default      x unsigned 4 bit (0..15), w signed 4 bit (-7..7), 16 rows, y / 4 on 8 bits
  //   Q  -D FMT_Q     x sign-magnitude (code - 8), w = 4-bit mantissa * 2^(block exponent),
@@ -191,9 +208,9 @@ diff --color -ruN a/aimc/lib/aimc_defs.vh b/aimc/lib/aimc_defs.vh
  `ifdef FMT_ML
  // codes unpacked from ml_data.vh: 4 bits per value, offset by 8; 7 activation vectors per word
  `define YLSB  (`ML_YLSB)
-diff --color -ruN a/aimc/study/phase1/engine.py b/aimc/study/phase1/engine.py
---- a/aimc/study/phase1/engine.py	2026-12-01 13:02:02.534083147 -0500
-+++ b/aimc/study/phase1/engine.py	2026-12-01 13:02:39.256561751 -0500
+diff -ruN a/aimc/study/phase1/engine.py b/aimc/study/phase1/engine.py
+--- a/aimc/study/phase1/engine.py
++++ b/aimc/study/phase1/engine.py
 @@ -24,7 +24,8 @@
  INC = [os.path.join(AIMC, d) for d in ('lib', 'arch', 'tb')]
  WORK = os.path.join(HERE, 'work')
@@ -221,9 +238,9 @@ diff --color -ruN a/aimc/study/phase1/engine.py b/aimc/study/phase1/engine.py
          src = self.tr.generate()
          h = hashlib.sha1(src.encode()).hexdigest()[:16]
          os.makedirs(os.path.join(WORK, 'c'), exist_ok=True)
-diff --color -ruN a/aimc/study/phase1/floor.py b/aimc/study/phase1/floor.py
---- a/aimc/study/phase1/floor.py	2026-12-01 13:02:02.534170735 -0500
-+++ b/aimc/study/phase1/floor.py	2026-12-01 13:02:26.100967826 -0500
+diff -ruN a/aimc/study/phase1/floor.py b/aimc/study/phase1/floor.py
+--- a/aimc/study/phase1/floor.py
++++ b/aimc/study/phase1/floor.py
 @@ -39,18 +39,20 @@
          p[k] = v * r
      return p
@@ -301,9 +318,9 @@ diff --color -ruN a/aimc/study/phase1/floor.py b/aimc/study/phase1/floor.py
      out = dict(view=view, params=dict(params or {}), tseed=tseed, seeds=list(seeds), nseq=nseq, nr=nr, ideal=ideal, guard=guard, bits={})
      for b in bits:
          ex = evaluate(n, view, None, b, opts[0], nr, nseq, 1, backend='exact')['loss']
-diff --color -ruN a/aimc/tb/views.vh b/aimc/tb/views.vh
---- a/aimc/tb/views.vh	2026-12-01 13:02:02.516334570 -0500
-+++ b/aimc/tb/views.vh	2026-12-01 13:02:26.100402326 -0500
+diff -ruN a/aimc/tb/views.vh b/aimc/tb/views.vh
+--- a/aimc/tb/views.vh
++++ b/aimc/tb/views.vh
 @@ -35,6 +35,9 @@
  `elsif ARCH_C01_TALL_SEG
  `define ARCH_NAME "c01_tall_seg"

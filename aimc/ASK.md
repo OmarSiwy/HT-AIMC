@@ -269,3 +269,12 @@ On sky130 the comparator's integration capacitors (about 410 um2 per converter i
   Accuracy limit measured with the model (one pass, hn40): unit mismatch 1, 2, 3, 5 % give worst layer 27.8, 27.6, 27.2, 26.2 dB (row 26.1), D 0.014, 0.015, 0.023, 0.031. sky130's MIM unit is 3.0 %. So a MOS capacitor up to about 3 % per unit is fine, and 5 % is the edge.
 - **Not resolved:** local layout effects (the deck: metal-boundary and gate-density V_T shifts are not all modelled), the real layout footprint with contacts and dummy gates (45 fF/um2 is gate plus fin pitch only, no diffusion breaks), whether ASAP7's fin pitch grid leaves 100-fin units on a 0.25 um pitch,
   charge injection of a switched gate capacitor (the gate is on the line), and silicon. The literature found no measured MOS capacitor in a compute-in-memory macro (all MOM).
+
+## 31. sota-digit: one pass per 6-bit word (reported ~15:10). Verified by the orchestrator in a scratch copy with its patch applied
+Three of its accuracy verdicts reproduce exactly (one pass fs/125 27.57 dB and sf/125 27.18, c01 sf/125 26.96; 192 x 4). Its new view compiles in VerA and runs the ideal bench (result below); the author had not compiled it.
+- **One pass works on c01's own cell, line and converters: A x2.0 and B x1.67 at all five corners** (31-level row DAC on a level bus, 2 x 5-bit magnitude). Simulated row DAC settling is no slower than c01's own.
+- **c01 itself fails with a realistic level bus.** Its 7 x 2.14 mA = 15 mA follower bus gives 18.5 / 26.9 / 19.0 / 14.6 / 24.4 dB at tt, ss/-40, ss/125, fs/125, sf/125 (needs 26.1). The bus c01 needs is 7 x 15 mA = 48.9 W per tile... for 256 x 256. With it: A 62.3, B 172, TOPS/W 0.93 at tt.
+- With the same kind of buffer, one pass: A 124.6 (tt), 50.1 (ss/-40); B 290 and 117; TOPS/W 1.65. A cheaper point (31 x 2 mA, reset 150 ps longer): A 109.1 / 50.1, B 275 / 127, TOPS/W 2.44 / 1.43, 29 W. This beats the sky130 digital bar on A at tt as well (98.3) and is near it at ss (45.2).
+- The bus figure is for the simplest follower (ideal sink, ideal servo). Not layout. 265 uV comparator (the simulated c01 one) still fails at sf/125 (25.7) with one pass: hn40 is needed. Options (b), (c), (d) lose (its arithmetic, not simulated).
+- It needs a format change in frozen files (onepass.patch, tested in a copy); the user's decision. Its patched floor reproduces the old one within 0.02 dB at 10 points.
+- The orchestrator's commits 1743ea5 and 22e18e3 included study/sota/digit mid-work (git add study/sota). Fixed here by committing its final state.

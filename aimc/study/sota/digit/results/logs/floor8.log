@@ -1,0 +1,2 @@
+c01p_onepass   sf/125/1.62  cmp 198 osv 66 uV 8 bit 192x4: passes 2 D +0.0265 (0.0035) worst layer 27.89 dB (28.0 27.9 27.9 28.0) clip 0.00002 t_iss 1632 ps
+c01_tall_seg   sf/125/1.62  cmp 198 osv 66 uV 8 bit 192x4: passes 3 D +0.0231 (0.0027) worst layer 28.37 dB (28.4 28.4 28.4 28.5) clip 0.00001 t_iss 1632 ps
