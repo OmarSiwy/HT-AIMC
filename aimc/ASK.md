@@ -225,3 +225,9 @@ Not signed by this: the provisional freezes (kit card, G0a spec), G0b, G7. No wa
 1. met2 row wires couple into the column line plate above them (not modelled). 2. Line and row-wire lengths were not recomputed for the 9.5 um column pitch with met3 islands. 3. Line behaviour above the converter range untested: a sum beyond about +-0.12 V reaches 0.16 V of headroom
 (0.12 V is about 750 product units at 0.16 mV each, the orchestrator's arithmetic, 14 times the rms at the shipped YLSB of 1.66; tiles with a larger YLSB use more of it). 4. Comparator noise is a formula fed by its decks, checked by nobody (the Fable agent's noise method, item 19, has not been compared with it yet).
 5. amend/droop.py must not be reused. 6. The 48-transistor cell and its 43 um2 rest on the kit's minimum transistor footprint and 0.9 utilisation; no layout.
+
+## 24. User, 2026-12-01 ~13:00: stop at architecture today; the selected architecture and its Verilog-A are made for ASAP7; no topologies
+- topo-fable stopped; three Fable agents (sota-lit, sota-wave, sota-digit, BRIEF3) are judging the Gemini document at architecture level only, retargeted to ASAP7.
+- ASAP7 r1p7 is on this machine (`~/pdks/asap7_pdk_r1p7`: TT, SS, FF models at 0.7 V, DRM, std cells with liberty) and ngspice + BSIM-CMG runs it. `study/asap7/card7.py` -> card7.json: FO4, R_on, leakage, latch tau at 27 corners.
+- **Not in the kit, so the architecture cannot be checked for it on ASAP7 without assumptions:** SF/FS corners, mismatch (no Monte Carlo), MIM capacitors, noise data. Any mismatch or capacitor number on ASAP7 is an assumption from the literature and will be marked.
+- sky130 stays as built; its results stand as a second-kit comparison. The frozen spec and floor do not change; the spec's corner set (sky130 sections, 1.62 to 1.98 V) does not apply to ASAP7, and a new corner set is needed when the tile is written.
