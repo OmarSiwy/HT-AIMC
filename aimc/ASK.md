@@ -154,3 +154,11 @@ Files: gen.py, dflow.py and sta.py were changed for this, so the orchestrator's 
 
 ## 12. Topology (user, 2026-12-01: "the architecture high level is good"; a Fable agent on the weak spots of the topology)
 Launched: `topo-fable`, scope n01's blocks only, high-level structure fixed, output in study/topology/. A high-level change it finds necessary is only reported.
+
+## 13. charge_pipe recount, inclusive area (2026-12-01, ~09:50). Supersedes the n01 figures in items 10, 11
+Best passing n01: NR 32, one fixed LSB of 4, n_il 6, M 3: 83.2 mm2, A 38.6 TOPS tt, B (TOPS in 100 mm2) 46.4 tt, 23.3 ss/-40, 26.3 ss/125, 62.6 ff/-40, 50.7 ff/125. Orchestrator reran: params_nr32_lsb4.json and area2_nr32_lsb4.json byte-identical;
+2 of its accuracy rows (ss/125 and fs/125, NR 32, 192 x 4) reproduce. NR 16 as first used: B 36.6 tt, BELOW digital native_dense 41.6. NR 64 is fastest at slow corners (27.9 ss/-40) but fails the per-layer row (25.8 dB, needs 26.1).
+- **At same area against digital native_dense: tt 1.12x, ss/-40 1.25x, ss/125 1.20x (digital is ss/100), ff/-40 0.97x, ff/125 0.78x. The frozen row says "same corner, every corner", needs 1.1x at every corner: n01 FAILS it at both ff corners.** Question for the user: judge each tile at its own slowest guaranteed clock (then
+  n01 1.25x, digital 1.0x at ss) or at every corner? The row is frozen at the second; it is yours to change.
+- Not safe: converter noise (calculated, +25 % fails), MIM over logic (31.0 tt if not allowed, then below digital), FO4 counts assumed. +12 % at tt is at the edge of the 10 % band.
+- 'The missing part is about a quarter of n01's area' (orchestrator) was wrong as a basis for a lead: at NR 16 the inclusive B is 36.6, the orchestrator's estimate was 43.
