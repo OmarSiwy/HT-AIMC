@@ -79,3 +79,10 @@ use the same kit models, so they check the arithmetic, not the silicon. Pair mis
   How to keep latches fast there is a phase 2 question, not settled here.
 - VDD +10 % (1.98 V) is outside the kit's 1.95 V model range. Proposal pending in phase 1's spec, `ask` at G0a.
 - Not checked by anyone: thermal gamma, A_beta (up to 2x with fit window), published A_VT.
+- A rebuild gives the same data but not always the same bytes: threads write `card.counts` in finishing order. Decided: compare
+  parsed data, fix the ordering at the next re-freeze. The kit agent's own from-empty build of the frozen script was compared with the frozen card that way.
+- About 1.4 GB in `/tmp/nix-shell.*/kit_*`, probably the kit agent's. It asked to delete what it can show is its own. Not approved:
+  it says one could be another build's, and 1.4 GB does not change the disk position. Delete by hand if wanted.
+- Further from the kit agent: before the added assertions, sample count 200 was a typed constant, simulator return codes were not
+  read and a Magic or noise failure became an empty entry; it killed one build at about 01:20 without checking its simulators
+  died. No name-based kill or delete of its own was authorized.
