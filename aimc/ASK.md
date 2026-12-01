@@ -126,3 +126,6 @@ independent d01 program agrees on all four draws, engine equals vamini on 22/22.
 - Its author says the digital generator and placement were improved four times after seeing results, each time faster, and the fast/dense/cool rule was written after a preliminary sweep: the 97.9 carries selection.
 - It used more than 3 processes at times.
 - At this point every analog result in (charge_pipe, 24.8 to 51.0 TOPS) is below the bar in TOPS at its own corner; TOPS/W is above it, and TOPS/mm2 is above it for n01 only (tt). The first priority is not met by what has reported. Others are still running.
+- digital, correction by its author after the mapping message (08:53): a10 as synthesised is 16.1 TOPS tt (4-pass `split`, worst layer 26.7 dB), not 32.2; its 2-pass rows need a bias constant that is not in the area.
+  Native at 8 bit needs a per-column accumulator not in its area. The bar (native_fast, 6 bit) is unchanged. Files: only record.md and results/sha256.txt changed and select_map.py, results/selection.json added;
+  params.json, derive.py and the sweeps are the ones checked before. Scratch: it deleted 142 of its own sweep netlists (list kept) and compressed 450 files. Nothing outside its scratch.
