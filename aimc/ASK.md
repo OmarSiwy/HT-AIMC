@@ -210,3 +210,8 @@ n03_tdac search (its own rule, 6 sizings, 8 corners, 48 sequences, 2 seeds, spli
 a08 and c03 have no record (a08's shipped typed value was 3.9 TOPS; c03 unranked).
 A / B (TOPS / TOPS in 100 mm2): wa2_l0.75 tt/27/1.8: 19.9 / 16.9 (117.8 mm2); wa2_l0.75 ss/-40/1.62: 12.7 / 10.8 (117.8 mm2); wa2_l1 tt/27/1.8: 15.7 / 11.8 (132.8 mm2); wa2_l1 ss/-40/1.62: 10.1 / 7.6 (132.8 mm2); wa3_l1 tt/27/1.8: 21.9 / 18.0 (121.8 mm2); wa3_l1 ss/-40/1.62: 14.0 / 11.5 (121.8 mm2)
 Digital B 42.0 tt, 19.2 ss/-40; c01 205, 105. n03 is below both at every one of these corners.
+
+## 21. charge_static second amendment (2026-12-01 ~11:35): droop unmeasured and worse than thought; a05 and n07 withdrawn
+c01 A, power-of-two range, 14 corners at each rule's smallest LSB, droop NOT included: ss/-40/1.62 A 30.9, B 102, TOPS/W 2.3. Fixed LSB 4 without range hardware passes c01 A and c04 A with about 0.5 dB. c01 B and 128 rows fail or are unresolved.
+Droop: its deck failed twice and it stopped (right). The longest hold is the sampled CDAC, 17.2 ns: an upper bound of 4.9 mV at fs/125/1.62 and 1.4 mV at ff/125/1.62 against an LSB of 0.27 mV. The orchestrator's 0.2 mV test and the 0.69 mV line figure did not include it. **c01 is not passed at fs/125.**
+Orchestrator declined to have it rerun (the Fable agent has the job); p2-charge told to stop. a05 and n07: lines rise above the rail at full input, rows in the earlier files unusable. Hashes of all three sums verify.
