@@ -1,0 +1,310 @@
+schemify 1 shcomp
+  doc "Floating Inverter Amplifier (FIA) fine comparator (LVT push-pull core behind RVT C_RES switches + delayed lightweight SLVT latch)"
+  category analog
+
+pin INP in -80 -20
+pin INN in -80 0
+pin CLK in -80 20
+pin CLKB in -80 40
+pin OUTP out 80 -20
+pin OUTN out 80 0
+pin VDD inout 80 20
+pin VSS inout 80 40
+
+impl sch schematic
+
+rect -60 -40 60 56
+line -80 -20 -60 -20
+line -80 0 -60 0
+line -80 20 -60 20
+line -80 40 -60 40
+line 60 -20 80 -20
+line 60 0 80 0
+line 60 20 80 20
+line 60 40 80 40
+stext -55 -26 R0 INP
+  size 0.1
+stext -55 -6 R0 INN
+  size 0.1
+stext -55 14 R0 CLK
+  size 0.1
+stext -55 34 R0 CLKB
+  size 0.1
+stext 5 -26 R0 OUTP
+  size 0.1
+stext 5 -6 R0 OUTN
+  size 0.1
+stext 5 14 R0 VDD
+  size 0.1
+stext 5 34 R0 VSS
+  size 0.1
+stext -40 -54 R0 {name}
+
+# Floating Reservoir Cap C_RES (450f physical MOM) + RVT precharge/isolation switches (blocks FF/125C idle leakage!)
+inst 000001 asap7:momcap
+  at 0 0 R0
+  name C_RES
+  nf 15
+  l 1.5
+  layers 4
+  m 40
+inst 000002 asap7:pmos_rvt
+  at 180 0 R0
+  name M_PRE_HI
+  nfin 60
+inst 000003 asap7:nmos_rvt
+  at 380 0 R0
+  name M_PRE_LO
+  nfin 60
+inst 000004 asap7:pmos_rvt
+  at 580 0 R0
+  name M_EN_HI
+  nfin 100
+inst 000005 asap7:nmos_rvt
+  at 780 0 R0
+  name M_EN_LO
+  nfin 100
+
+# Push-pull LVT FIA Differential Inverter Core (2x gm/Id current reuse, complementary Cgd kickback cancellation)
+inst 000006 asap7:pmos_lvt
+  at 0 200 R0
+  name M_FP1
+  nfin 120
+inst 000007 asap7:nmos_lvt
+  at 200 200 R0
+  name M_FN1
+  nfin 120
+inst 000008 asap7:pmos_lvt
+  at 400 200 R0
+  name M_FP2
+  nfin 120
+inst 000009 asap7:nmos_lvt
+  at 600 200 R0
+  name M_FN2
+  nfin 120
+inst 00000a asap7:momcap
+  at 800 200 R0
+  name C_ON
+  nf 8
+  l 1.0
+  layers 4
+  m 20
+inst 00000b asap7:momcap
+  at 960 200 R0
+  name C_OP
+  nf 8
+  l 1.0
+  layers 4
+  m 20
+inst 00000c asap7:nmos_slvt
+  at 1140 200 R0
+  name M_EQ
+  nfin 32
+
+# 2-inverter FIA-to-latch clock delay (~12ps) so FIA amplifies vop-von before Stage-2 latch fires
+inst 00000d cells:sar_inv
+  at 0 420 R0
+  name U_DLY1
+inst 00000e cells:sar_inv
+  at 240 420 R0
+  name U_DLY2
+
+# Lightweight zero-crowbar SLVT Stage-2 latch (no extra C_int -> ~15 fJ total Stage-2 energy)
+inst 00000f asap7:nmos_slvt
+  at 500 420 R0
+  name M_LTAIL
+  nfin 48
+inst 000010 asap7:nmos_slvt
+  at 700 420 R0
+  name M_LINP
+  nfin 24
+inst 000011 asap7:nmos_slvt
+  at 900 420 R0
+  name M_LINN
+  nfin 24
+inst 000012 asap7:pmos_slvt
+  at 1100 420 R0
+  name M_LRSTN
+  nfin 16
+inst 000013 asap7:pmos_slvt
+  at 1300 420 R0
+  name M_LRSTP
+  nfin 16
+
+inst 000014 asap7:pmos_slvt
+  at 0 640 R0
+  name M_P2N
+  nfin 24
+inst 000015 asap7:pmos_slvt
+  at 200 640 R0
+  name M_P2P
+  nfin 24
+inst 000016 asap7:pmos_slvt
+  at 400 640 R0
+  name M_LP1
+  nfin 24
+inst 000017 asap7:pmos_slvt
+  at 600 640 R0
+  name M_LP2
+  nfin 24
+inst 000018 asap7:nmos_slvt
+  at 800 640 R0
+  name M_LN1
+  nfin 18
+inst 000019 asap7:nmos_slvt
+  at 1000 640 R0
+  name M_LN2
+  nfin 18
+inst 00001a asap7:nmos_slvt
+  at 1200 640 R0
+  name M_S2RN
+  nfin 12
+inst 00001b asap7:nmos_slvt
+  at 1400 640 R0
+  name M_S2RP
+  nfin 12
+
+# Reservoir & RVT switch nets
+label 100001 0 -30 R0 vres_p
+label 100002 0 30 R0 vres_n
+label 100067 20 0 R0 VSS
+
+label 100003 160 0 R0 CLK
+label 100004 200 -30 R0 VDD
+label 100005 200 30 R0 vres_p
+label 100006 200 0 R0 VDD
+
+label 100007 360 0 R0 CLKB
+label 100008 400 -30 R0 vres_n
+label 100009 400 30 R0 VSS
+label 10000a 400 0 R0 VSS
+
+label 10000b 560 0 R0 CLKB
+label 10000c 600 -30 R0 vres_p
+label 10000d 600 30 R0 vdd_f
+label 10000e 600 0 R0 VDD
+
+label 10000f 760 0 R0 CLK
+label 100010 800 -30 R0 vss_f
+label 100011 800 30 R0 vres_n
+label 100012 800 0 R0 VSS
+
+# FIA Inverter pair (INP -> von, INN -> vop)
+label 100013 -20 200 R0 INP
+label 100014 20 170 R0 vdd_f
+label 100015 20 230 R0 von
+label 100016 20 200 R0 VDD
+
+label 100017 180 200 R0 INP
+label 100018 220 170 R0 von
+label 100019 220 230 R0 vss_f
+label 10001a 220 200 R0 VSS
+
+label 10001b 380 200 R0 INN
+label 10001c 420 170 R0 vdd_f
+label 10001d 420 230 R0 vop
+label 10001e 420 200 R0 VDD
+
+label 10001f 580 200 R0 INN
+label 100020 620 170 R0 vop
+label 100021 620 230 R0 vss_f
+label 100022 620 200 R0 VSS
+
+label 100023 800 170 R0 von
+label 100024 800 230 R0 VSS
+label 100068 820 200 R0 VSS
+label 100025 960 170 R0 vop
+label 100026 960 230 R0 VSS
+label 100069 980 200 R0 VSS
+
+label 100027 1120 200 R0 CLKB
+label 100028 1160 170 R0 vop
+label 100029 1160 230 R0 von
+label 10002a 1160 200 R0 VSS
+
+# Clock delay chain (CLK -> clkd_b -> clk_d)
+label 10002b -80 400 R0 CLK
+label 10002c 80 400 R0 clkd_b
+label 10002d 80 420 R0 VDD
+label 10002e 80 440 R0 VSS
+
+label 10002f 160 400 R0 clkd_b
+label 100030 320 400 R0 clk_d
+label 100031 320 420 R0 VDD
+label 100032 320 440 R0 VSS
+
+# Lightweight Stage-2 preamp (vop/von -> fn/fp)
+label 100033 480 420 R0 clk_d
+label 100034 520 390 R0 ltail
+label 100035 520 450 R0 VSS
+label 100036 520 420 R0 VSS
+
+label 100037 680 420 R0 vop
+label 100038 720 390 R0 fn
+label 100039 720 450 R0 ltail
+label 10003a 720 420 R0 VSS
+
+label 10003b 880 420 R0 von
+label 10003c 920 390 R0 fp
+label 10003d 920 450 R0 ltail
+label 10003e 920 420 R0 VSS
+
+label 10003f 1080 420 R0 clk_d
+label 100040 1120 390 R0 VDD
+label 100041 1120 450 R0 fn
+label 100042 1120 420 R0 VDD
+
+label 100043 1280 420 R0 clk_d
+label 100044 1320 390 R0 VDD
+label 100045 1320 450 R0 fp
+label 100046 1320 420 R0 VDD
+
+# Lightweight zero-crowbar Stage-2 output latch
+label 100047 -20 640 R0 fn
+label 100048 20 610 R0 VDD
+label 100049 20 670 R0 s2_p
+label 10004a 20 640 R0 VDD
+
+label 10004b 180 640 R0 fp
+label 10004c 220 610 R0 VDD
+label 10004d 220 670 R0 s2_n
+label 10004e 220 640 R0 VDD
+
+label 10004f 380 640 R0 OUTN
+label 100050 420 610 R0 s2_p
+label 100051 420 670 R0 OUTP
+label 100052 420 640 R0 VDD
+
+label 100053 580 640 R0 OUTP
+label 100054 620 610 R0 s2_n
+label 100055 620 670 R0 OUTN
+label 100056 620 640 R0 VDD
+
+label 100057 780 640 R0 OUTN
+label 100058 820 610 R0 OUTP
+label 100059 820 670 R0 VSS
+label 10005a 820 640 R0 VSS
+
+label 10005b 980 640 R0 OUTP
+label 10005c 1020 610 R0 OUTN
+label 10005d 1020 670 R0 VSS
+label 10005e 1020 640 R0 VSS
+
+label 10005f 1180 640 R0 fn
+label 100060 1220 610 R0 OUTP
+label 100061 1220 670 R0 VSS
+label 100062 1220 640 R0 VSS
+
+label 100063 1380 640 R0 fp
+label 100064 1420 610 R0 OUTN
+label 100065 1420 670 R0 VSS
+label 100066 1420 640 R0 VSS
+
+port 200001 -400 -400 R0 INP
+port 200002 -400 -360 R0 INN
+port 200003 -400 -320 R0 CLK
+port 200004 -400 -280 R0 CLKB
+port 200005 -400 -240 R0 OUTP
+port 200006 -400 -200 R0 OUTN
+port 200007 -400 -160 R0 VDD
+port 200008 -400 -120 R0 VSS

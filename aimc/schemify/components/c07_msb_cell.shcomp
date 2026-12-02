@@ -1,0 +1,176 @@
+schemify 1 shcomp
+  doc "c07 Writable Digital-MSB (m2=+-4) Bitcell (>82% sparse zero-gated ternary product for 7nm CSA column tree)"
+  category digital
+
+pin WL_WR in -80 -60
+pin BL_M2 inout -80 -40
+pin BLB_M2 inout -80 -20
+pin BL_S inout -80 0
+pin BLB_S inout -80 20
+pin X_MAG in -80 40
+pin X_SIGN in -80 60
+pin P_POS out 80 -20
+pin P_NEG out 80 0
+pin VDD inout 80 20
+pin VSS inout 80 40
+
+impl sch schematic
+
+rect -60 -80 60 80
+line -80 -60 -60 -60
+line -80 -40 -60 -40
+line -80 -20 -60 -20
+line -80 0 -60 0
+line -80 20 -60 20
+line -80 40 -60 40
+line -80 60 -60 60
+line 60 -20 80 -20
+line 60 0 80 0
+line 60 20 80 20
+line 60 40 80 40
+stext -55 -66 R0 WL_WR
+  size 0.1
+stext -55 34 R0 X_MAG
+  size 0.1
+stext 5 -26 R0 P_POS
+  size 0.1
+stext 5 -6 R0 P_NEG
+  size 0.1
+stext -40 -94 R0 {name}
+
+# 2 Writable 6T SRAM bits: MSB enable m2 (qm2) + weight sign (qs)
+inst 000001 cells:c07_sram6t
+  at 0 0 R0
+  name U_M2
+inst 000002 cells:c07_sram6t
+  at 0 180 R0
+  name U_SIGN
+
+# Product sign XOR (X_SIGN XOR qs) + sparse zero-gated P_POS / P_NEG outputs
+inst 000003 cells:sar_inv
+  at 260 280 R0
+  name U_IXS
+inst 000004 cells:sar_nand2
+  at 480 180 R0
+  name U_X1
+inst 000005 cells:sar_nand2
+  at 480 280 R0
+  name U_X2
+inst 000006 cells:sar_nand2
+  at 720 220 R0
+  name U_PSIGN
+inst 000007 cells:sar_inv
+  at 940 220 R0
+  name U_PSIGNB
+
+# Gate X_MAG with qm2 (>82% zero-gated!) -> x_act, then steer to P_POS or P_NEG
+inst 000008 cells:sar_nand2
+  at 480 0 R0
+  name U_GATE_N
+inst 000009 cells:sar_inv
+  at 720 0 R0
+  name U_GATE_I
+inst 00000a cells:sar_nand2
+  at 1160 40 R0
+  name U_PP_N
+inst 00000b cells:sar_inv
+  at 1380 40 R0
+  name U_PP_I
+inst 00000c cells:sar_nand2
+  at 1160 180 R0
+  name U_PN_N
+inst 00000d cells:sar_inv
+  at 1380 180 R0
+  name U_PN_I
+
+# SRAM nets
+label 100001 -80 -20 R0 WL_WR
+label 100002 -80 0 R0 BL_M2
+label 100003 -80 20 R0 BLB_M2
+label 100004 80 -20 R0 qm2
+label 100005 80 0 R0 qm2b
+label 100006 80 20 R0 VDD
+label 100007 80 40 R0 VSS
+
+label 100008 -80 160 R0 WL_WR
+label 100009 -80 180 R0 BL_S
+label 10000a -80 200 R0 BLB_S
+label 10000b 80 160 R0 qs
+label 10000c 80 180 R0 qsb
+label 10000d 80 200 R0 VDD
+label 10000e 80 220 R0 VSS
+
+# X_SIGN invert & XOR
+label 10000f 180 260 R0 X_SIGN
+label 100010 340 260 R0 xsb
+label 100011 340 280 R0 VDD
+label 100012 340 300 R0 VSS
+
+label 100013 400 160 R0 X_SIGN
+label 100014 400 180 R0 qsb
+label 100015 560 160 R0 x1
+label 100016 560 180 R0 VDD
+label 100017 560 200 R0 VSS
+
+label 100018 400 260 R0 xsb
+label 100019 400 280 R0 qs
+label 10001a 560 260 R0 x2
+label 10001b 560 280 R0 VDD
+label 10001c 560 300 R0 VSS
+
+label 10001d 640 200 R0 x1
+label 10001e 640 220 R0 x2
+label 10001f 800 200 R0 psgn
+label 100020 800 220 R0 VDD
+label 100021 800 240 R0 VSS
+
+label 100022 860 200 R0 psgn
+label 100023 1020 200 R0 psgnb
+label 100024 1020 220 R0 VDD
+label 100025 1020 240 R0 VSS
+
+# Sparse magnitude gating + output steering
+label 100026 400 -20 R0 qm2
+label 100027 400 0 R0 X_MAG
+label 100028 560 -20 R0 xactb
+label 100029 560 0 R0 VDD
+label 10002a 560 20 R0 VSS
+
+label 10002b 640 -20 R0 xactb
+label 10002c 800 -20 R0 xact
+label 10002d 800 0 R0 VDD
+label 10002e 800 20 R0 VSS
+
+label 10002f 1080 20 R0 xact
+label 100030 1080 40 R0 psgnb
+label 100031 1240 20 R0 pp_n
+label 100032 1240 40 R0 VDD
+label 100033 1240 60 R0 VSS
+
+label 100034 1300 20 R0 pp_n
+label 100035 1460 20 R0 P_POS
+label 100036 1460 40 R0 VDD
+label 100037 1460 60 R0 VSS
+
+label 100038 1080 160 R0 xact
+label 100039 1080 180 R0 psgn
+label 10003a 1240 160 R0 pn_n
+label 10003b 1240 180 R0 VDD
+label 10003c 1240 200 R0 VSS
+
+label 10003d 1300 160 R0 pn_n
+label 10003e 1460 160 R0 P_NEG
+label 10003f 1460 180 R0 VDD
+label 100040 1460 200 R0 VSS
+
+port 200001 -400 -400 R0 WL_WR
+port 200002 -400 -360 R0 BL_M2
+port 200003 -400 -320 R0 BLB_M2
+port 200004 -400 -280 R0 BL_S
+port 200005 -400 -240 R0 BLB_S
+port 200006 -400 -200 R0 X_MAG
+port 200007 -400 -160 R0 X_SIGN
+port 200008 -400 -120 R0 P_POS
+port 200009 -400 -80 R0 P_NEG
+port 20000a -400 -40 R0 VDD
+port 20000b -400 0 R0 VSS

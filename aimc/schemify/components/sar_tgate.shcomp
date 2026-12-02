@@ -1,0 +1,58 @@
+schemify 1 shcomp
+  doc "CMOS transmission gate lvt (4n/4p, low mid-rail Ron at 0.63V SS, low hot leakage)"
+  category analog
+
+pin A inout -80 -20
+pin B inout 80 -20
+pin EN in -80 0
+pin ENB in -80 20
+pin VDD inout 80 0
+pin VSS inout 80 20
+
+impl sch schematic
+
+rect -60 -40 60 40
+line -80 -20 -60 -20
+line -80 0 -60 0
+line -80 20 -60 20
+line 60 -20 80 -20
+line 60 0 80 0
+line 60 20 80 20
+stext -55 -26 R0 A
+  size 0.1
+stext -55 -6 R0 EN
+  size 0.1
+stext -55 14 R0 ENB
+  size 0.1
+stext 5 -26 R0 B
+  size 0.1
+stext 5 -6 R0 VDD
+  size 0.1
+stext 5 14 R0 VSS
+  size 0.1
+stext -40 -54 R0 {name}
+
+inst 000001 asap7:nmos_lvt
+  at 0 0 R0
+  name MN
+  nfin 4
+inst 000002 asap7:pmos_lvt
+  at 200 0 R0
+  name MP
+  nfin 4
+
+label 100001 -20 0 R0 EN
+label 100002 20 -30 R0 A
+label 100003 20 30 R0 B
+label 100004 20 0 R0 VSS
+label 100005 180 0 R0 ENB
+label 100006 220 -30 R0 A
+label 100007 220 30 R0 B
+label 100008 220 0 R0 VDD
+
+port 200001 -400 -400 R0 A
+port 200002 -400 -360 R0 B
+port 200003 -400 -320 R0 EN
+port 200004 -400 -280 R0 ENB
+port 200005 -400 -240 R0 VDD
+port 200006 -400 -200 R0 VSS

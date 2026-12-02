@@ -1,0 +1,77 @@
+schemify 1 shbench
+  doc "ASAP7 physical passives testbench: verifies asap7:momcap, asap7:res, asap7:ind in RLC step response at tt27"
+  corner tt27
+
+inst 000001 core:vsource
+  at 0 0 R0
+  name VIN
+  value "pulse(0 0.7 20p 2p 2p 400p 1000p)"
+inst 000002 asap7:res
+  at 200 0 R0
+  name R1
+  w_nm 22
+  l_um 1.0
+  rsh 50
+  m 1
+inst 000003 asap7:momcap
+  at 400 0 R0
+  name C1
+  nf 8
+  l 1.0
+  layers 4
+  m 5
+inst 000004 asap7:ind
+  at 600 0 R0
+  name L1
+  turns 3
+  w_nm 120
+  s_nm 120
+  din_nm 1000
+  m 1
+inst 000005 asap7:res
+  at 800 0 R0
+  name R2
+  w_nm 22
+  l_um 0.5
+  rsh 50
+  m 1
+inst 000006 asap7:nmos_slvt
+  at 0 200 R0
+  name MOSDI
+  nfin 1
+
+label 100001 0 -30 R0 vin
+label 100002 0 30 R0 0
+label 100003 200 -30 R0 vin
+label 100004 200 30 R0 vrc
+label 100005 220 0 R0 0
+label 100006 400 -30 R0 vrc
+label 100007 400 30 R0 0
+label 100008 420 0 R0 0
+label 100009 600 -30 R0 vin
+label 10000a 600 30 R0 vrl
+label 10000b 620 0 R0 0
+label 10000c 800 -30 R0 vrl
+label 10000d 800 30 R0 0
+label 10000e 820 0 R0 0
+label 10000f 20 170 R0 0
+label 100010 -20 200 R0 0
+label 100011 20 230 R0 0
+label 100012 20 200 R0 0
+
+corner tt27
+  lib ${PDK_MODELS} tt
+
+output rc_t50 "cross(v(vrc), 0.35, 1, 1) - 21p"
+  unit s
+output rc_v_end "at(v(vrc), 380p)"
+  unit V
+output rl_v_end "at(v(vrl), 380p)"
+  unit V
+output rl_v_peak "ymax(v(vrl))"
+  unit V
+
+code tran spice
+  | .temp 27
+  | .options reltol=1e-6 vntol=1e-9 abstol=1e-15 method=gear maxord=2
+  | .tran 0.2p 400p

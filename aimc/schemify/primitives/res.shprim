@@ -1,0 +1,49 @@
+schemify 1 shprim
+  doc "ASAP7 BEOL/LIG serpentine precision resistor (physical geometry params w_nm, l_um, rsh, m; distributed pi-RC model)"
+  prefix XR
+  category resistor
+
+pin p inout 0 -30
+pin n inout 0 30
+pin sub in 20 0
+
+param w_nm 22
+  doc "resistor strip width in nm (22nm for LIG, 18nm for M2/M3)"
+param l_um 1.0
+  doc "effective resistor strip length in um"
+param rsh 50
+  doc "sheet resistance in Ohm/sq (50 for LIG, 14 for M2/M3)"
+param m 1
+  doc "parallel multiplier"
+
+impl spice spice
+  format spice "X{name} {p} {n} {sub} asap7_res w_nm={w_nm} l_um={l_um} rsh={rsh} m={m}"
+  format spectre "{name} ({p} {n} {sub}) asap7_res w_nm={w_nm} l_um={l_um} rsh={rsh} m={m}"
+
+line 0 -30 0 -16
+line 0 -16 -8 -12
+line -8 -12 8 -6
+line 8 -6 -8 0
+line -8 0 8 6
+line 8 6 -8 12
+line -8 12 0 16
+line 0 16 0 30
+line 8 0 20 0
+
+stext 22 -22 R0 {name}
+  size 0.14
+stext 22 -8 R0 RES
+  size 0.12
+stext 22 6 R0 l={l_um}u
+  size 0.12
+
+body spice
+  | .subckt asap7_res p n sub w_nm=22 l_um=1.0 rsh=50 m=1
+  | .param r_tot = {(rsh * (l_um * 1000.0 / w_nm)) / m}
+  | .param c_ox  = {max(0.05e-15, (w_nm * 1e-3) * l_um * 0.18e-15 * m)}
+  | R1 p mid {r_tot * 0.5}
+  | R2 mid n {r_tot * 0.5}
+  | C1 p sub {c_ox * 0.25}
+  | Cmid mid sub {c_ox * 0.5}
+  | C2 n sub {c_ox * 0.25}
+  | .ends asap7_res

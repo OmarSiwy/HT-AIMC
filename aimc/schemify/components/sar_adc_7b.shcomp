@@ -1,0 +1,256 @@
+schemify 1 shcomp
+  doc "c07 7-bit hybrid coarse-Miyahara / fine-FIA 1-bit-redundant async SAR ADC (N_eff=1.50, 500ps TT)"
+  category mixed
+
+pin LINE_A in -100 -80
+pin LINE_B in -100 -60
+pin SMP in -100 -40
+pin CLK_C in -100 -20
+pin CLK_F in -100 0
+pin RSTB in -100 20
+pin VREF_P in -100 40
+pin VREF_N in -100 60
+pin D6 out 100 -80
+pin D5 out 100 -60
+pin D4 out 100 -40
+pin D3 out 100 -20
+pin D2R out 100 0
+pin D2 out 100 20
+pin D1 out 100 40
+pin D0 out 100 60
+pin EOC out 100 80
+pin VDD inout 100 100
+pin VSS inout 100 120
+
+impl sch schematic
+
+rect -80 -100 80 140
+line -100 -80 -80 -80
+line -100 -60 -80 -60
+line -100 -40 -80 -40
+line -100 -20 -80 -20
+line -100 0 -80 0
+line -100 20 -80 20
+line -100 40 -80 40
+line -100 60 -80 60
+line 80 -80 100 -80
+line 80 -60 100 -60
+line 80 -40 100 -40
+line 80 -20 100 -20
+line 80 0 100 0
+line 80 20 100 20
+line 80 40 100 40
+line 80 60 100 60
+line 80 80 100 80
+line 80 100 100 100
+line 80 120 100 120
+stext -75 -86 R0 LINE_A
+  size 0.1
+stext -75 -66 R0 LINE_B
+  size 0.1
+stext 25 -86 R0 D6
+  size 0.1
+stext 25 74 R0 EOC
+  size 0.1
+stext -45 -114 R0 {name}
+
+# Clock complement inverters
+inst 000001 cells:sar_inv
+  at 0 -160 R0
+  name U_ISMP
+inst 000002 cells:sar_inv
+  at 240 -160 R0
+  name U_ICLKF
+
+# 7-bit + 1-bit redundant differential C-DAC (samples LINE_A - LINE_B directly)
+inst 000003 cells:sar_cdac_7b
+  at 0 120 R0
+  name U_CDAC
+
+# Coarse fast Miyahara SLVT comparator (runs upper 7 trials: D6..D1 + redundant D2R)
+inst 000004 cells:sar_miyahara_cmp
+  at 340 40 R0
+  name U_CMP_COARSE
+
+# Quiet FIA fine comparator (fires ONLY ONCE on final LSB D0 -> N_eff=1.50, zero VDD^2 waste!)
+inst 000005 cells:sar_fia_cmp
+  at 340 220 R0
+  name U_CMP_FINE
+
+# 8 async SAR bit-register slices (7 upper coarse trials + 1 fine LSB trial)
+inst 000006 cells:sar_bitcell
+  at 700 -80 R0
+  name U_B6
+inst 000007 cells:sar_bitcell
+  at 700 80 R0
+  name U_B5
+inst 000008 cells:sar_bitcell
+  at 700 240 R0
+  name U_B4
+inst 000009 cells:sar_bitcell
+  at 700 400 R0
+  name U_B3
+inst 00000a cells:sar_bitcell
+  at 1040 -80 R0
+  name U_B2R
+inst 00000b cells:sar_bitcell
+  at 1040 80 R0
+  name U_B2
+inst 00000c cells:sar_bitcell
+  at 1040 240 R0
+  name U_B1
+inst 00000d cells:sar_bitcell
+  at 1040 400 R0
+  name U_B0
+
+# Clock complement nets
+label 100001 -80 -180 R0 SMP
+label 100002 80 -180 R0 smpb
+label 100003 80 -160 R0 VDD
+label 100004 80 -140 R0 VSS
+
+label 100005 160 -180 R0 CLK_F
+label 100006 320 -180 R0 clkfb
+label 100007 320 -160 R0 VDD
+label 100008 320 -140 R0 VSS
+
+# U_CDAC nets (at 0, 120)
+label 100009 -100 40 R0 LINE_A
+label 10000a -100 60 R0 LINE_B
+label 10000b -100 80 R0 SMP
+label 10000c -100 100 R0 smpb
+label 10000d -100 120 R0 VREF_P
+label 10000e -100 140 R0 VREF_N
+label 10000f -100 160 R0 D6
+label 100010 -100 180 R0 D5
+label 100011 -100 200 R0 D4
+label 100012 -100 220 R0 D3
+label 100013 -100 240 R0 D2R
+label 100014 -100 260 R0 D2
+label 100015 -100 280 R0 D1
+label 100016 -100 300 R0 D0
+label 100017 100 80 R0 dacp
+label 100018 100 100 R0 dacn
+label 100019 100 120 R0 VDD
+label 10001a 100 140 R0 VSS
+
+# U_CMP_COARSE nets (at 340, 40)
+label 10001b 260 20 R0 dacp
+label 10001c 260 40 R0 dacn
+label 10001d 260 60 R0 CLK_C
+label 10001e 420 20 R0 cp_c
+label 10001f 420 40 R0 cn_c
+label 100020 420 60 R0 VDD
+label 100021 420 80 R0 VSS
+
+# U_CMP_FINE nets (at 340, 220)
+label 100022 260 200 R0 dacp
+label 100023 260 220 R0 dacn
+label 100024 260 240 R0 CLK_F
+label 100025 260 260 R0 clkfb
+label 100026 420 200 R0 cp_f
+label 100027 420 220 R0 cn_f
+label 100028 420 240 R0 VDD
+label 100029 420 260 R0 VSS
+
+# Bit slices U_B6..U_B1 (daisy-chained DONE -> next EN, driven by coarse Miyahara cmp)
+label 10002a 620 -120 R0 smpb
+label 10002b 620 -100 R0 cp_c
+label 10002c 620 -80 R0 cn_c
+label 10002d 620 -60 R0 RSTB
+label 10002e 780 -120 R0 D6
+label 10002f 780 -100 R0 d6b
+label 100030 780 -80 R0 en5
+label 100031 780 -60 R0 VDD
+label 100032 780 -40 R0 VSS
+
+label 100033 620 40 R0 en5
+label 100034 620 60 R0 cp_c
+label 100035 620 80 R0 cn_c
+label 100036 620 100 R0 RSTB
+label 100037 780 40 R0 D5
+label 100038 780 60 R0 d5b
+label 100039 780 80 R0 en4
+label 10003a 780 100 R0 VDD
+label 10003b 780 120 R0 VSS
+
+label 10003c 620 200 R0 en4
+label 10003d 620 220 R0 cp_c
+label 10003e 620 240 R0 cn_c
+label 10003f 620 260 R0 RSTB
+label 100040 780 200 R0 D4
+label 100041 780 220 R0 d4b
+label 100042 780 240 R0 en3
+label 100043 780 260 R0 VDD
+label 100044 780 280 R0 VSS
+
+label 100045 620 360 R0 en3
+label 100046 620 380 R0 cp_c
+label 100047 620 400 R0 cn_c
+label 100048 620 420 R0 RSTB
+label 100049 780 360 R0 D3
+label 10004a 780 380 R0 d3b
+label 10004b 780 400 R0 en2r
+label 10004c 780 420 R0 VDD
+label 10004d 780 440 R0 VSS
+
+label 10004e 960 -120 R0 en2r
+label 10004f 960 -100 R0 cp_c
+label 100050 960 -80 R0 cn_c
+label 100051 960 -60 R0 RSTB
+label 100052 1120 -120 R0 D2R
+label 100053 1120 -100 R0 d2rb
+label 100054 1120 -80 R0 en2
+label 100055 1120 -60 R0 VDD
+label 100056 1120 -40 R0 VSS
+
+label 100057 960 40 R0 en2
+label 100058 960 60 R0 cp_c
+label 100059 960 80 R0 cn_c
+label 10005a 960 100 R0 RSTB
+label 10005b 1120 40 R0 D2
+label 10005c 1120 60 R0 d2b
+label 10005d 1120 80 R0 en1
+label 10005e 1120 100 R0 VDD
+label 10005f 1120 120 R0 VSS
+
+label 100060 960 200 R0 en1
+label 100061 960 220 R0 cp_c
+label 100062 960 240 R0 cn_c
+label 100063 960 260 R0 RSTB
+label 100064 1120 200 R0 D1
+label 100065 1120 220 R0 d1b
+label 100066 1120 240 R0 en0
+label 100067 1120 260 R0 VDD
+label 100068 1120 280 R0 VSS
+
+# Final LSB slice U_B0 driven by quiet FIA fine comparator!
+label 100069 960 360 R0 en0
+label 10006a 960 380 R0 cp_f
+label 10006b 960 400 R0 cn_f
+label 10006c 960 420 R0 RSTB
+label 10006d 1120 360 R0 D0
+label 10006e 1120 380 R0 d0b
+label 10006f 1120 400 R0 EOC
+label 100070 1120 420 R0 VDD
+label 100071 1120 440 R0 VSS
+
+port 200001 -400 -400 R0 LINE_A
+port 200002 -400 -360 R0 LINE_B
+port 200003 -400 -320 R0 SMP
+port 200004 -400 -280 R0 CLK_C
+port 200005 -400 -240 R0 CLK_F
+port 200006 -400 -200 R0 RSTB
+port 200007 -400 -160 R0 VREF_P
+port 200008 -400 -120 R0 VREF_N
+port 200009 -400 -80 R0 D6
+port 20000a -400 -40 R0 D5
+port 20000b -400 0 R0 D4
+port 20000c -400 40 R0 D3
+port 20000d -400 80 R0 D2R
+port 20000e -400 120 R0 D2
+port 20000f -400 160 R0 D1
+port 200010 -400 200 R0 D0
+port 200011 -400 240 R0 EOC
+port 200012 -400 280 R0 VDD
+port 200013 -400 320 R0 VSS

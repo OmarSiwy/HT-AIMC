@@ -1,0 +1,102 @@
+schemify 1 shcomp
+  doc "ASAP7 writable 6T SRAM weight bitcell (nmos_sram/pmos_sram, ~1ns write, 1.5 fJ/bit)"
+  category memory
+
+pin WL_WR in -80 -20
+pin BL_WR inout -80 0
+pin BLB_WR inout -80 20
+pin Q out 80 -20
+pin QB out 80 0
+pin VDD inout 80 20
+pin VSS inout 80 40
+
+impl sch schematic
+
+rect -60 -40 60 56
+line -80 -20 -60 -20
+line -80 0 -60 0
+line -80 20 -60 20
+line 60 -20 80 -20
+line 60 0 80 0
+line 60 20 80 20
+line 60 40 80 40
+stext -55 -26 R0 WL_WR
+  size 0.1
+stext -55 -6 R0 BL_WR
+  size 0.1
+stext -55 14 R0 BLB_WR
+  size 0.1
+stext 5 -26 R0 Q
+  size 0.1
+stext 5 -6 R0 QB
+  size 0.1
+stext 5 14 R0 VDD
+  size 0.1
+stext 5 34 R0 VSS
+  size 0.1
+stext -40 -54 R0 {name}
+
+# Cross-coupled SRAM inverters (nmos_sram/pmos_sram for low leakage & SNM)
+inst 000001 asap7:pmos_sram
+  at 0 0 R0
+  name M_PU1
+  nfin 1
+inst 000002 asap7:nmos_sram
+  at 200 0 R0
+  name M_PD1
+  nfin 2
+inst 000003 asap7:pmos_sram
+  at 400 0 R0
+  name M_PU2
+  nfin 1
+inst 000004 asap7:nmos_sram
+  at 600 0 R0
+  name M_PD2
+  nfin 2
+# Write access pass gates
+inst 000005 asap7:nmos_sram
+  at 800 0 R0
+  name M_PG1
+  nfin 1
+inst 000006 asap7:nmos_sram
+  at 1000 0 R0
+  name M_PG2
+  nfin 1
+
+label 100001 -20 0 R0 QB
+label 100002 20 -30 R0 VDD
+label 100003 20 30 R0 Q
+label 100004 20 0 R0 VDD
+
+label 100005 180 0 R0 QB
+label 100006 220 -30 R0 Q
+label 100007 220 30 R0 VSS
+label 100008 220 0 R0 VSS
+
+label 100009 380 0 R0 Q
+label 10000a 420 -30 R0 VDD
+label 10000b 420 30 R0 QB
+label 10000c 420 0 R0 VDD
+
+label 10000d 580 0 R0 Q
+label 10000e 620 -30 R0 QB
+label 10000f 620 30 R0 VSS
+label 100010 620 0 R0 VSS
+
+label 100011 780 0 R0 WL_WR
+label 100012 820 -30 R0 BL_WR
+label 100013 820 30 R0 Q
+label 100014 820 0 R0 VSS
+
+label 100015 980 0 R0 WL_WR
+label 100016 1020 -30 R0 BLB_WR
+label 100017 1020 30 R0 QB
+label 100018 1020 0 R0 VSS
+
+port 200001 -400 -400 R0 WL_WR
+port 200002 -400 -360 R0 BL_WR
+port 200003 -400 -320 R0 BLB_WR
+port 200004 -400 -280 R0 Q
+port 200005 -400 -240 R0 QB
+port 200006 -400 -200 R0 VDD
+port 200007 -400 -160 R0 VSS

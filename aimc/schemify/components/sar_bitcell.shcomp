@@ -1,0 +1,114 @@
+schemify 1 shcomp
+  doc "1-bit async SAR register slice (tapered SLVT NAND2 gate + SR latch + active-low RSTB, zero NAND3)"
+  category digital
+
+pin EN in -80 -40
+pin CMP_P in -80 -20
+pin CMP_N in -80 0
+pin RSTB in -80 20
+pin Q out 80 -40
+pin QB out 80 -20
+pin DONE out 80 0
+pin VDD inout 80 20
+pin VSS inout 80 40
+
+impl sch schematic
+
+rect -60 -56 60 56
+line -80 -40 -60 -40
+line -80 -20 -60 -20
+line -80 0 -60 0
+line -80 20 -60 20
+line 60 -40 80 -40
+line 60 -20 80 -20
+line 60 0 80 0
+line 60 20 80 20
+line 60 40 80 40
+stext -55 -46 R0 EN
+  size 0.1
+stext -55 -26 R0 CMP_P
+  size 0.1
+stext -55 -6 R0 CMP_N
+  size 0.1
+stext -55 14 R0 RSTB
+  size 0.1
+stext 5 -46 R0 Q
+  size 0.1
+stext 5 -26 R0 QB
+  size 0.1
+stext 5 -6 R0 DONE
+  size 0.1
+stext 5 14 R0 VDD
+  size 0.1
+stext 5 34 R0 VSS
+  size 0.1
+stext -40 -68 R0 {name}
+
+# Qualify comparator outputs with EN using tapered SLVT NAND2
+inst 000001 cells:sar_nand2
+  at 0 0 R0
+  name U_GP
+inst 000002 cells:sar_nand2
+  at 0 140 R0
+  name U_GN
+# Active-low reset AND gate: rb_eff = rb_int AND RSTB (forces Q=0 whenever RSTB=0)
+inst 000003 cells:sar_nand2
+  at 240 200 R0
+  name U_RST_N
+inst 000004 cells:sar_inv
+  at 480 200 R0
+  name U_RST_I
+# Async SR latch holds bit decision Q/QB and drives C-DAC immediately
+inst 000005 cells:sar_srlatch
+  at 480 40 R0
+  name U_SR
+# Fast 1-gate DONE detector: DONE = NAND(sb_int, rb_int) -> goes HIGH when either fires!
+inst 000006 cells:sar_nand2
+  at 760 0 R0
+  name U_DONE
+
+label 100001 -80 -20 R0 EN
+label 100002 -80 0 R0 CMP_P
+label 100003 80 -20 R0 sb_int
+label 100004 80 0 R0 VDD
+label 100005 80 20 R0 VSS
+
+label 100006 -80 120 R0 EN
+label 100007 -80 140 R0 CMP_N
+label 100008 80 120 R0 rb_int
+label 100009 80 140 R0 VDD
+label 10000a 80 160 R0 VSS
+
+label 10000b 160 180 R0 rb_int
+label 10000c 160 200 R0 RSTB
+label 10000d 320 180 R0 rb_nand
+label 10000e 320 200 R0 VDD
+label 10000f 320 220 R0 VSS
+
+label 100010 400 180 R0 rb_nand
+label 100011 560 180 R0 rb_eff
+label 100012 560 200 R0 VDD
+label 100013 560 220 R0 VSS
+
+label 100014 400 20 R0 sb_int
+label 100015 400 40 R0 rb_eff
+label 100016 560 20 R0 Q
+label 100017 560 40 R0 QB
+label 100018 560 60 R0 VDD
+label 100019 560 80 R0 VSS
+
+label 10001a 680 -20 R0 sb_int
+label 10001b 680 0 R0 rb_int
+label 10001c 840 -20 R0 DONE
+label 10001d 840 0 R0 VDD
+label 10001e 840 20 R0 VSS
+
+port 200001 -400 -400 R0 EN
+port 200002 -400 -360 R0 CMP_P
+port 200003 -400 -320 R0 CMP_N
+port 200004 -400 -280 R0 RSTB
+port 200005 -400 -240 R0 Q
+port 200006 -400 -200 R0 QB
+port 200007 -400 -160 R0 DONE
+port 200008 -400 -120 R0 VDD
+port 200009 -400 -80 R0 VSS

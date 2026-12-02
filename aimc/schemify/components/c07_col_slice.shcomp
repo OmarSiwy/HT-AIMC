@@ -1,0 +1,327 @@
+schemify 1 shcomp
+  doc "c07 Top-Level Paired Column Slice (replaces c06: Hybrid Dig-MSB + 3*cu BEOL MOM Line A/B + Passive Row C-DAC + 4x Interleaved 7b Miyahara/FIA SAR)"
+  category mixed
+
+pin V_SUB in -100 -120
+pin V_REST in -100 -100
+pin VREF_P in -100 -80
+pin VREF_N in -100 -60
+pin PHI_EVAL in -100 -40
+pin PHI_REC in -100 -20
+pin SMP0 in -100 0
+pin SMP1 in -100 20
+pin SMP2 in -100 40
+pin SMP3 in -100 60
+pin CLK_C in -100 80
+pin CLK_F in -100 100
+pin RSTB in -100 120
+pin WL_WRA in -100 140
+pin WL_WRB in -100 160
+pin X_MAG in -100 180
+pin X_SIGN in -100 200
+pin MSB_PA out 100 -80
+pin MSB_NA out 100 -60
+pin MSB_PB out 100 -40
+pin MSB_NB out 100 -20
+pin EOC0 out 100 0
+pin EOC1 out 100 20
+pin EOC2 out 100 40
+pin EOC3 out 100 60
+pin VDD inout 100 80
+pin VSS inout 100 100
+
+impl sch schematic
+
+rect -80 -140 80 220
+line -100 -120 -80 -120
+line -100 -100 -80 -100
+line -100 -80 -80 -80
+line -100 -60 -80 -60
+line -100 -40 -80 -40
+line -100 -20 -80 -20
+line -100 0 -80 0
+line -100 20 -80 20
+line -100 40 -80 40
+line -100 60 -80 60
+line -100 80 -80 80
+line -100 100 -80 100
+line -100 120 -80 120
+line -100 140 -80 140
+line -100 160 -80 160
+line -100 180 -80 180
+line -100 200 -80 200
+line 80 -80 100 -80
+line 80 -60 100 -60
+line 80 -40 100 -40
+line 80 -20 100 -20
+line 80 0 100 0
+line 80 20 100 20
+line 80 40 100 40
+line 80 60 100 60
+line 80 80 100 80
+line 80 100 100 100
+stext -75 -126 R0 V_SUB
+  size 0.1
+stext 25 -86 R0 MSB_PA
+  size 0.1
+stext 25 -6 R0 EOC0
+  size 0.1
+stext -45 -154 R0 {name}
+
+# 1. Per-Row Passive 6-Bit Charge-Sharing Row C-DACs (Line A rep row + Line B opposite-polarity rep row)
+inst 000001 cells:c07_row_cdac_6b
+  at 0 0 R0
+  name U_RDAC_A
+inst 000002 cells:c07_row_cdac_6b
+  at 0 300 R0
+  name U_RDAC_B
+
+# 2. Paired Analog-LSB Writable MOM Bitcells (Line A = +, Line B = - via swapped V_POS/V_NEG, ZERO dummy line!)
+inst 000003 cells:c07_analog_cell
+  at 320 0 R0
+  name U_CELL_A
+inst 000004 cells:c07_analog_cell
+  at 320 300 R0
+  name U_CELL_B
+
+# 3. Companion Writable Digital-MSB (m2=+-4) Bitcells (exact 7nm column CSA path!)
+inst 000005 cells:c07_msb_cell
+  at 320 600 R0
+  name U_MSB_A
+inst 000006 cells:c07_msb_cell
+  at 620 600 R0
+  name U_MSB_B
+
+# 4. Remaining Line-A / Line-B Bulk Capacitance (representing the other 63 rows of each 64-row paired line: 220x4fF = 880fF MOM)
+inst 000007 asap7:momcap
+  at 560 0 R0
+  name C_LINE_A_BULK
+  nf 8
+  l 1.0
+  layers 4
+  m 220
+inst 000008 asap7:momcap
+  at 560 300 R0
+  name C_LINE_B_BULK
+  nf 8
+  l 1.0
+  layers 4
+  m 220
+
+# 5. 4x Interleaved 7-bit Hybrid Miyahara/FIA Redundant SAR ADCs (n_il=4 enabled by fast 500ps T_conv -> cuts C_h 2x!)
+inst 000009 cells:sar_adc_7b
+  at 900 -120 R0
+  name U_SAR0
+inst 00000a cells:sar_adc_7b
+  at 900 180 R0
+  name U_SAR1
+inst 00000b cells:sar_adc_7b
+  at 1260 -120 R0
+  name U_SAR2
+inst 00000c cells:sar_adc_7b
+  at 1260 180 R0
+  name U_SAR3
+
+# Row C-DAC A nets (at 0, 0)
+label 100001 -100 -80 R0 V_SUB
+label 100002 -100 -60 R0 V_REST
+label 100003 -100 -40 R0 X_MAG
+label 100004 -100 -20 R0 X_MAG
+label 100005 -100 0 R0 X_MAG
+label 100006 -100 20 R0 X_MAG
+label 100007 -100 40 R0 X_MAG
+label 100008 -100 60 R0 X_MAG
+label 100009 -100 80 R0 PHI_EVAL
+label 10000a -100 100 R0 PHI_REC
+label 10000b 100 -40 R0 vpa
+label 10000c 100 -20 R0 vna
+label 10000d 100 0 R0 VDD
+label 10000e 100 20 R0 VSS
+
+# Row C-DAC B nets (at 0, 300)
+label 10000f -100 220 R0 V_SUB
+label 100010 -100 240 R0 V_REST
+label 100011 -100 260 R0 X_MAG
+label 100012 -100 280 R0 X_MAG
+label 100013 -100 300 R0 X_MAG
+label 100014 -100 320 R0 X_MAG
+label 100015 -100 340 R0 X_MAG
+label 100016 -100 360 R0 X_MAG
+label 100017 -100 380 R0 PHI_EVAL
+label 100018 -100 400 R0 PHI_REC
+label 100019 100 260 R0 vpb
+label 10001a 100 280 R0 vnb
+label 10001b 100 300 R0 VDD
+label 10001c 100 320 R0 VSS
+
+# Analog Cell A nets (at 320, 0 -> drives line_a with + polarity)
+label 10001d 220 -80 R0 WL_WRA
+label 10001e 220 -60 R0 bl_sa
+label 10001f 220 -40 R0 blb_sa
+label 100020 220 -20 R0 bl_w1a
+label 100021 220 0 R0 blb_w1a
+label 100022 220 20 R0 bl_w0a
+label 100023 220 40 R0 blb_w0a
+label 100024 220 60 R0 vpa
+label 100025 220 80 R0 vna
+label 100026 220 100 R0 V_REST
+label 100027 420 -20 R0 line_a
+label 100028 420 0 R0 VDD
+label 100029 420 20 R0 VSS
+
+# Analog Cell B nets (at 320, 300 -> drives line_b with OPPOSITE polarity: vnb/vpb swapped so A - B = Sum A + Sum B!)
+label 10002a 220 220 R0 WL_WRB
+label 10002b 220 240 R0 bl_sb
+label 10002c 220 260 R0 blb_sb
+label 10002d 220 280 R0 bl_w1b
+label 10002e 220 300 R0 blb_w1b
+label 10002f 220 320 R0 bl_w0b
+label 100030 220 340 R0 blb_w0b
+label 100031 220 360 R0 vnb
+label 100032 220 380 R0 vpb
+label 100033 220 400 R0 V_REST
+label 100034 420 280 R0 line_b
+label 100035 420 300 R0 VDD
+label 100036 420 320 R0 VSS
+
+# Digital MSB cells nets (at 320, 600 and 620, 600)
+label 100037 240 540 R0 WL_WRA
+label 100038 240 560 R0 bl_m2a
+label 100039 240 580 R0 blb_m2a
+label 10003a 240 600 R0 bl_sa
+label 10003b 240 620 R0 blb_sa
+label 10003c 240 640 R0 X_MAG
+label 10003d 240 660 R0 X_SIGN
+label 10003e 400 580 R0 MSB_PA
+label 10003f 400 600 R0 MSB_NA
+label 100040 400 620 R0 VDD
+label 100041 400 640 R0 VSS
+
+label 100042 540 540 R0 WL_WRB
+label 100043 540 560 R0 bl_m2b
+label 100044 540 580 R0 blb_m2b
+label 100045 540 600 R0 bl_sb
+label 100046 540 620 R0 blb_sb
+label 100047 540 640 R0 X_MAG
+label 100048 540 660 R0 X_SIGN
+label 100049 700 580 R0 MSB_PB
+label 10004a 700 600 R0 MSB_NB
+label 10004b 700 620 R0 VDD
+label 10004c 700 640 R0 VSS
+
+# Bulk line caps (physical MOM caps with VSS substrate shield)
+label 10004d 560 -30 R0 line_a
+label 10004e 560 30 R0 V_REST
+label 1000a1 580 0 R0 VSS
+label 10004f 560 270 R0 line_b
+label 100050 560 330 R0 V_REST
+label 1000a2 580 300 R0 VSS
+
+# 4x Interleaved SAR ADCs (U_SAR0..U_SAR3)
+label 100051 800 -200 R0 line_a
+label 100052 800 -180 R0 line_b
+label 100053 800 -160 R0 SMP0
+label 100054 800 -140 R0 CLK_C
+label 100055 800 -120 R0 CLK_F
+label 100056 800 -100 R0 RSTB
+label 100057 800 -80 R0 VREF_P
+label 100058 800 -60 R0 VREF_N
+label 100059 1000 -200 R0 s0_d6
+label 10005a 1000 -180 R0 s0_d5
+label 10005b 1000 -160 R0 s0_d4
+label 10005c 1000 -140 R0 s0_d3
+label 10005d 1000 -120 R0 s0_d2r
+label 10005e 1000 -100 R0 s0_d2
+label 10005f 1000 -80 R0 s0_d1
+label 100060 1000 -60 R0 s0_d0
+label 100061 1000 -40 R0 EOC0
+label 100062 1000 -20 R0 VDD
+label 100063 1000 0 R0 VSS
+
+label 100064 800 100 R0 line_a
+label 100065 800 120 R0 line_b
+label 100066 800 140 R0 SMP1
+label 100067 800 160 R0 CLK_C
+label 100068 800 180 R0 CLK_F
+label 100069 800 200 R0 RSTB
+label 10006a 800 220 R0 VREF_P
+label 10006b 800 240 R0 VREF_N
+label 10006c 1000 100 R0 s1_d6
+label 10006d 1000 120 R0 s1_d5
+label 10006e 1000 140 R0 s1_d4
+label 10006f 1000 160 R0 s1_d3
+label 100070 1000 180 R0 s1_d2r
+label 100071 1000 200 R0 s1_d2
+label 100072 1000 220 R0 s1_d1
+label 100073 1000 240 R0 s1_d0
+label 100074 1000 260 R0 EOC1
+label 100075 1000 280 R0 VDD
+label 100076 1000 300 R0 VSS
+
+label 100077 1160 -200 R0 line_a
+label 100078 1160 -180 R0 line_b
+label 100079 1160 -160 R0 SMP2
+label 10007a 1160 -140 R0 CLK_C
+label 10007b 1160 -120 R0 CLK_F
+label 10007c 1160 -100 R0 RSTB
+label 10007d 1160 -80 R0 VREF_P
+label 10007e 1160 -60 R0 VREF_N
+label 10007f 1360 -200 R0 s2_d6
+label 100080 1360 -180 R0 s2_d5
+label 100081 1360 -160 R0 s2_d4
+label 100082 1360 -140 R0 s2_d3
+label 100083 1360 -120 R0 s2_d2r
+label 100084 1360 -100 R0 s2_d2
+label 100085 1360 -80 R0 s2_d1
+label 100086 1360 -60 R0 s2_d0
+label 100087 1360 -40 R0 EOC2
+label 100088 1360 -20 R0 VDD
+label 100089 1360 0 R0 VSS
+
+label 10008a 1160 100 R0 line_a
+label 10008b 1160 120 R0 line_b
+label 10008c 1160 140 R0 SMP3
+label 10008d 1160 160 R0 CLK_C
+label 10008e 1160 180 R0 CLK_F
+label 10008f 1160 200 R0 RSTB
+label 100090 1160 220 R0 VREF_P
+label 100091 1160 240 R0 VREF_N
+label 100092 1360 100 R0 s3_d6
+label 100093 1360 120 R0 s3_d5
+label 100094 1360 140 R0 s3_d4
+label 100095 1360 160 R0 s3_d3
+label 100096 1360 180 R0 s3_d2r
+label 100097 1360 200 R0 s3_d2
+label 100098 1360 220 R0 s3_d1
+label 100099 1360 240 R0 s3_d0
+label 10009a 1360 260 R0 EOC3
+label 10009b 1360 280 R0 VDD
+label 10009c 1360 300 R0 VSS
+
+port 200001 -400 -400 R0 V_SUB
+port 200002 -400 -360 R0 V_REST
+port 200003 -400 -320 R0 VREF_P
+port 200004 -400 -280 R0 VREF_N
+port 200005 -400 -240 R0 PHI_EVAL
+port 200006 -400 -200 R0 PHI_REC
+port 200007 -400 -160 R0 SMP0
+port 200008 -400 -120 R0 SMP1
+port 200009 -400 -80 R0 SMP2
+port 20000a -400 -40 R0 SMP3
+port 20000b -400 0 R0 CLK_C
+port 20000c -400 40 R0 CLK_F
+port 20000d -400 80 R0 RSTB
+port 20000e -400 120 R0 WL_WRA
+port 20000f -400 160 R0 WL_WRB
+port 200010 -400 200 R0 X_MAG
+port 200011 -400 240 R0 X_SIGN
+port 200012 -400 280 R0 MSB_PA
+port 200013 -400 320 R0 MSB_NA
+port 200014 -400 360 R0 MSB_PB
+port 200015 -400 400 R0 MSB_NB
+port 200016 -400 440 R0 EOC0
+port 200017 -400 480 R0 EOC1
+port 200018 -400 520 R0 EOC2
+port 200019 -400 560 R0 EOC3
+port 20001a -400 600 R0 VDD
+port 20001b -400 640 R0 VSS

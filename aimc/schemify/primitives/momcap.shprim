@@ -1,0 +1,48 @@
+schemify 1 shprim
+  doc "ASAP7 BEOL M3-M6 interdigitated MOM capacitor (physical geometry params nf, l[um], layers, m; includes Cu R_ser and substrate C_sub)"
+  prefix XC
+  category capacitor
+
+pin p inout 0 -30
+pin n inout 0 30
+pin sub in 20 0
+
+param nf 8
+  doc "number of interdigitated finger gaps per metal layer"
+param l 1.0
+  doc "finger overlap length in um"
+param layers 4
+  doc "number of stacked BEOL metal layers (default 4 = M3..M6)"
+param m 1
+  doc "parallel unit multiplier"
+
+impl spice spice
+  format spice "X{name} {p} {n} {sub} asap7_momcap nf={nf} l={l} layers={layers} m={m}"
+  format spectre "{name} ({p} {n} {sub}) asap7_momcap nf={nf} l={l} layers={layers} m={m}"
+
+line 0 -30 0 -6
+line 0 6 0 30
+line -16 -6 16 -6
+  width 2
+line -16 6 16 6
+  width 2
+line 10 0 20 0
+
+stext 22 -22 R0 {name}
+  size 0.14
+stext 22 -8 R0 MOM
+  size 0.12
+stext 22 6 R0 m={m}
+  size 0.12
+
+body spice
+  | .subckt asap7_momcap p n sub nf=8 l=1.0 layers=4 m=1
+  | .param c_main = {nf * l * layers * 0.125e-15 * m}
+  | .param r_ser  = {max(0.5, 4.0 * l / (nf * layers * m))}
+  | .param c_sub  = {nf * l * 0.015e-15 * m}
+  | Rp p pi {r_ser}
+  | Rn n ni {r_ser}
+  | Cmain pi ni {c_main}
+  | Csubp pi sub {c_sub}
+  | Csubn ni sub {c_sub}
+  | .ends asap7_momcap

@@ -1,0 +1,301 @@
+schemify 1 shcomp
+  doc "c07 Per-Row 6-bit Passive Charge-Sharing Row C-DAC + Charge-Recycling Reset (replaces 169M-fin global 31-level mux, bus_eff=1.17x)"
+  category analog
+
+pin V_SUB in -100 -80
+pin V_REST in -100 -60
+pin X5 in -100 -40
+pin X4 in -100 -20
+pin X3 in -100 0
+pin X2 in -100 20
+pin X1 in -100 40
+pin X0 in -100 60
+pin PHI_EVAL in -100 80
+pin PHI_REC in -100 100
+pin V_POS out 100 -40
+pin V_NEG out 100 -20
+pin VDD inout 100 0
+pin VSS inout 100 20
+
+impl sch schematic
+
+rect -80 -100 80 120
+line -100 -80 -80 -80
+line -100 -60 -80 -60
+line -100 -40 -80 -40
+line -100 -20 -80 -20
+line -100 0 -80 0
+line -100 20 -80 20
+line -100 40 -80 40
+line -100 60 -80 60
+line -100 80 -80 80
+line -100 100 -80 100
+line 80 -40 100 -40
+line 80 -20 100 -20
+line 80 0 100 0
+line 80 20 100 20
+stext -75 -86 R0 V_SUB
+  size 0.1
+stext -75 74 R0 PHI_EVAL
+  size 0.1
+stext 25 -46 R0 V_POS
+  size 0.1
+stext 25 -26 R0 V_NEG
+  size 0.1
+stext -50 -114 R0 {name}
+
+# Control inverters
+inst 000001 cells:sar_inv
+  at 0 -160 R0
+  name U_IEV
+inst 000002 cells:sar_inv
+  at 240 -160 R0
+  name U_IREC
+
+# 6-bit binary passive charge-sharing C-DAC (matched unit ASAP7 BEOL MOM: nf=5, l=1.25um, layers=4 -> 3.125fF/unit)
+inst 000003 asap7:momcap
+  at 0 0 R0
+  name C_R5
+  nf 5
+  l 1.25
+  layers 4
+  m 32
+inst 000004 asap7:momcap
+  at 120 0 R0
+  name C_R4
+  nf 5
+  l 1.25
+  layers 4
+  m 16
+inst 000005 asap7:momcap
+  at 240 0 R0
+  name C_R3
+  nf 5
+  l 1.25
+  layers 4
+  m 8
+inst 000006 asap7:momcap
+  at 360 0 R0
+  name C_R2
+  nf 5
+  l 1.25
+  layers 4
+  m 4
+inst 000007 asap7:momcap
+  at 480 0 R0
+  name C_R1
+  nf 5
+  l 1.25
+  layers 4
+  m 2
+inst 000008 asap7:momcap
+  at 600 0 R0
+  name C_R0
+  nf 5
+  l 1.25
+  layers 4
+  m 1
+
+# Complementary negative-branch C-DAC for V_NEG (identical matched MOM units)
+inst 000009 asap7:momcap
+  at 0 220 R0
+  name CN_R5
+  nf 5
+  l 1.25
+  layers 4
+  m 32
+inst 00000a asap7:momcap
+  at 120 220 R0
+  name CN_R4
+  nf 5
+  l 1.25
+  layers 4
+  m 16
+inst 00000b asap7:momcap
+  at 240 220 R0
+  name CN_R3
+  nf 5
+  l 1.25
+  layers 4
+  m 8
+inst 00000c asap7:momcap
+  at 360 220 R0
+  name CN_R2
+  nf 5
+  l 1.25
+  layers 4
+  m 4
+inst 00000d asap7:momcap
+  at 480 220 R0
+  name CN_R1
+  nf 5
+  l 1.25
+  layers 4
+  m 2
+inst 00000e asap7:momcap
+  at 600 220 R0
+  name CN_R0
+  nf 5
+  l 1.25
+  layers 4
+  m 1
+
+# Bit drivers (spaced 240 apart at y=380 so adjacent sar_inv pins never collide; powered by V_SUB / VSS!)
+inst 00000f cells:sar_inv
+  at 0 380 R0
+  name U_D5
+inst 000010 cells:sar_inv
+  at 240 380 R0
+  name U_D4
+inst 000011 cells:sar_inv
+  at 480 380 R0
+  name U_D3
+inst 000012 cells:sar_inv
+  at 720 380 R0
+  name U_D2
+inst 000013 cells:sar_inv
+  at 960 380 R0
+  name U_D1
+inst 000014 cells:sar_inv
+  at 1200 380 R0
+  name U_D0
+
+# Eval switches (dac_p -> V_POS, dac_n -> V_NEG) + Charge-Recycling Reset switch (shorts V_POS <-> V_NEG to V_REST!)
+inst 000015 cells:sar_tgate
+  at 940 0 R0
+  name U_SWP
+inst 000016 cells:sar_tgate
+  at 940 220 R0
+  name U_SWN
+inst 000017 cells:sar_tgate
+  at 1180 110 R0
+  name U_REC_PN
+inst 000018 cells:sar_tgate
+  at 1180 220 R0
+  name U_REC_RST
+
+# Control nets
+label 100001 -80 -180 R0 PHI_EVAL
+label 100002 80 -180 R0 phi_evb
+label 100003 80 -160 R0 VDD
+label 100004 80 -140 R0 VSS
+
+label 100005 160 -180 R0 PHI_REC
+label 100006 320 -180 R0 phi_recb
+label 100007 320 -160 R0 VDD
+label 100008 320 -140 R0 VSS
+
+# P-branch cap nets (sub pins tied to VSS)
+label 100009 0 -30 R0 dac_p
+label 10000a 0 30 R0 X5
+label 100061 20 0 R0 VSS
+label 10000b 120 -30 R0 dac_p
+label 10000c 120 30 R0 X4
+label 100062 140 0 R0 VSS
+label 10000d 240 -30 R0 dac_p
+label 10000e 240 30 R0 X3
+label 100063 260 0 R0 VSS
+label 10000f 360 -30 R0 dac_p
+label 100010 360 30 R0 X2
+label 100064 380 0 R0 VSS
+label 100011 480 -30 R0 dac_p
+label 100012 480 30 R0 X1
+label 100065 500 0 R0 VSS
+label 100013 600 -30 R0 dac_p
+label 100014 600 30 R0 X0
+label 100066 620 0 R0 VSS
+
+# N-branch cap nets (driven by inverted x5b..x0b scaled by V_SUB, sub pins tied to VSS)
+label 100015 0 190 R0 dac_n
+label 100016 0 250 R0 x5b
+label 100067 20 220 R0 VSS
+label 100017 120 190 R0 dac_n
+label 100018 120 250 R0 x4b
+label 100068 140 220 R0 VSS
+label 100019 240 190 R0 dac_n
+label 10001a 240 250 R0 x3b
+label 100069 260 220 R0 VSS
+label 10001b 360 190 R0 dac_n
+label 10001c 360 250 R0 x2b
+label 10006a 380 220 R0 VSS
+label 10001d 480 190 R0 dac_n
+label 10001e 480 250 R0 x1b
+label 10006b 500 220 R0 VSS
+label 10001f 600 190 R0 dac_n
+label 100020 600 250 R0 x0b
+label 10006c 620 220 R0 VSS
+
+# Bit inverter nets (at x=0,240,480,720,960,1200, y=380; powered by V_SUB / VSS)
+label 100021 -80 360 R0 X5
+label 100022 80 360 R0 x5b
+label 100023 80 380 R0 V_SUB
+label 100024 80 400 R0 VSS
+
+label 100025 160 360 R0 X4
+label 100026 320 360 R0 x4b
+label 100027 320 380 R0 V_SUB
+label 100028 320 400 R0 VSS
+
+label 100029 400 360 R0 X3
+label 10002a 560 360 R0 x3b
+label 10002b 560 380 R0 V_SUB
+label 10002c 560 400 R0 VSS
+
+label 10002d 640 360 R0 X2
+label 10002e 800 360 R0 x2b
+label 10002f 800 380 R0 V_SUB
+label 100030 800 400 R0 VSS
+
+label 100031 880 360 R0 X1
+label 100032 1040 360 R0 x1b
+label 100033 1040 380 R0 V_SUB
+label 100034 1040 400 R0 VSS
+
+label 100035 1120 360 R0 X0
+label 100036 1280 360 R0 x0b
+label 100037 1280 380 R0 V_SUB
+label 100038 1280 400 R0 VSS
+
+# Eval & charge-recycling reset switch nets
+label 100039 860 -20 R0 dac_p
+label 10003a 1020 -20 R0 V_POS
+label 10003b 860 0 R0 PHI_EVAL
+label 10003c 860 20 R0 phi_evb
+label 10003d 1020 0 R0 VDD
+label 10003e 1020 20 R0 VSS
+
+label 10003f 860 200 R0 dac_n
+label 100040 1020 200 R0 V_NEG
+label 100041 860 220 R0 PHI_EVAL
+label 100042 860 240 R0 phi_evb
+label 100043 1020 220 R0 VDD
+label 100044 1020 240 R0 VSS
+
+label 100045 1100 90 R0 V_POS
+label 100046 1260 90 R0 V_NEG
+label 100047 1100 110 R0 PHI_REC
+label 100048 1100 130 R0 phi_recb
+label 100049 1260 110 R0 VDD
+label 10004a 1260 130 R0 VSS
+
+label 10004b 1100 200 R0 V_NEG
+label 10004c 1260 200 R0 V_REST
+label 10004d 1100 220 R0 PHI_REC
+label 10004e 1100 240 R0 phi_recb
+label 10004f 1260 220 R0 VDD
+label 100050 1260 240 R0 VSS
+
+port 200001 -400 -400 R0 V_SUB
+port 200002 -400 -360 R0 V_REST
+port 200003 -400 -320 R0 X5
+port 200004 -400 -280 R0 X4
+port 200005 -400 -240 R0 X3
+port 200006 -400 -200 R0 X2
+port 200007 -400 -160 R0 X1
+port 200008 -400 -120 R0 X0
+port 200009 -400 -80 R0 PHI_EVAL
+port 20000a -400 -40 R0 PHI_REC
+port 20000b -400 0 R0 V_POS
+port 20000c -400 40 R0 V_NEG
+port 20000d -400 80 R0 VDD
+port 20000e -400 120 R0 VSS

@@ -1,0 +1,20 @@
+seed 0 | sar=0 | D +0.0291 worst layer 28.8 dB
+seed 0 | sar=1 cratio=1 red=0 | D +0.0236 worst layer 28.9 dB
+seed 0 | sar=1 cratio=4 red=0 | D +0.0388 worst layer 26.6 dB
+seed 0 | sar=1 cratio=1 red=1 | D +0.0312 worst layer 29.0 dB
+seed 0 | sar=1 cratio=4 red=1 | D +0.0314 worst layer 29.0 dB
+seed 1 | sar=0 | D +0.0241 worst layer 28.8 dB
+seed 1 | sar=1 cratio=1 red=0 | D +0.0258 worst layer 29.0 dB
+seed 1 | sar=1 cratio=4 red=0 | D +0.0384 worst layer 26.6 dB
+seed 1 | sar=1 cratio=1 red=1 | D +0.0245 worst layer 28.9 dB
+seed 1 | sar=1 cratio=4 red=1 | D +0.0245 worst layer 28.9 dB
+seed 2 | sar=0 | D +0.0229 worst layer 28.9 dB
+seed 2 | sar=1 cratio=1 red=0 | D +0.0232 worst layer 29.0 dB
+seed 2 | sar=1 cratio=4 red=0 | D +0.0367 worst layer 26.6 dB
+seed 2 | sar=1 cratio=1 red=1 | D +0.0247 worst layer 29.0 dB
+seed 2 | sar=1 cratio=4 red=1 | D +0.0235 worst layer 29.0 dB
+seed 3 | sar=0 | D +0.0260 worst layer 28.8 dB
+seed 3 | sar=1 cratio=1 red=0 | D +0.0269 worst layer 29.0 dB
+seed 3 | sar=1 cratio=4 red=0 | D +0.0391 worst layer 26.5 dB
+seed 3 | sar=1 cratio=1 red=1 | D +0.0264 worst layer 29.0 dB
+seed 3 | sar=1 cratio=4 red=1 | D +0.0259 worst layer 29.0 dB

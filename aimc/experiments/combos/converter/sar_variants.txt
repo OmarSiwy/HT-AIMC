@@ -1,0 +1,12 @@
+gate pair.py: g                          seg 64 H 2 passes 1 cmp 51 uV cl 9042 fF vu 10.0 uV/unit noise/conv 93 uV = 9.35 units: D +0.0408 worst layer 27.1 dB
+gate copy sar=0: g                          sar 0 nc 5 cycles 9 seg 64 H 2 passes 1 cmp 51 uV cl 9042 fF vu 10.0 uV/unit noise/conv 93 uV = 9.35 units: D +0.0408 worst layer 27.1 dB
+sar=0 :: c06                        sar 0 nc 5 cycles 9 seg 64 H 2 passes 1 cmp 41 uV cl 14144 fF vu 10.1 uV/unit noise/conv 75 uV = 7.38 units: D +0.0291 worst layer 28.8 dB
+sar=1 cratio=1 nc=5 red=0 :: c06                        sar 1 nc 5 cycles 8 seg 64 H 2 passes 1 cmp 41 uV cl 14144 fF vu 10.1 uV/unit noise/conv 62 uV = 6.17 units: D +0.0236 worst layer 28.9 dB
+sar=1 cratio=1 nc=5 red=1 :: c06                        sar 1 nc 5 cycles 9 seg 64 H 2 passes 1 cmp 41 uV cl 14144 fF vu 10.1 uV/unit noise/conv 62 uV = 6.17 units: D +0.0312 worst layer 29.0 dB
+sar=1 cratio=4 nc=5 red=0 :: c06                        sar 1 nc 5 cycles 8 seg 64 H 2 passes 1 cmp 41 uV cl 14144 fF vu 10.1 uV/unit noise/conv 62 uV = 6.17 units: D +0.0388 worst layer 26.6 dB
+sar=1 cratio=4 nc=5 red=1 :: c06                        sar 1 nc 5 cycles 9 seg 64 H 2 passes 1 cmp 41 uV cl 14144 fF vu 10.1 uV/unit noise/conv 62 uV = 6.17 units: D +0.0314 worst layer 29.0 dB
+sar=1 cratio=2 nc=5 red=0 :: c06                        sar 1 nc 5 cycles 8 seg 64 H 2 passes 1 cmp 41 uV cl 14144 fF vu 10.1 uV/unit noise/conv 62 uV = 6.17 units: D +0.0264 worst layer 28.5 dB
+sar=1 cratio=2 nc=5 red=1 :: c06                        sar 1 nc 5 cycles 9 seg 64 H 2 passes 1 cmp 41 uV cl 14144 fF vu 10.1 uV/unit noise/conv 62 uV = 6.17 units: D +0.0312 worst layer 29.0 dB
+sar=1 cratio=4 nc=4 red=1 :: c06                        sar 1 nc 4 cycles 9 seg 64 H 2 passes 1 cmp 41 uV cl 14144 fF vu 10.1 uV/unit noise/conv 62 uV = 6.17 units: D +0.0305 worst layer 29.0 dB
+sar=1 cratio=4 nc=3 red=1 :: c06                        sar 1 nc 3 cycles 9 seg 64 H 2 passes 1 cmp 41 uV cl 14144 fF vu 10.1 uV/unit noise/conv 62 uV = 6.17 units: D +0.0283 worst layer 29.0 dB
+sar=1 cratio=2 nc=4 red=1 :: c06                        sar 1 nc 4 cycles 9 seg 64 H 2 passes 1 cmp 41 uV cl 14144 fF vu 10.1 uV/unit noise/conv 62 uV = 6.17 units: D +0.0305 worst layer 29.0 dB

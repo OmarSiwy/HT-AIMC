@@ -1,0 +1,233 @@
+{
+ "fine 4400/2933 TT": {
+  "20000uV": 52.1,
+  "2000uV": 61.4,
+  "400uV": 66.6,
+  "100uV": 70.7,
+  "20uV": 75.1,
+  "xy_gain_at_0.25V_drop": 1.26,
+  "gm_over_id_eff": 5.06
+ },
+ "fine 4400/2933 SS": {
+  "20000uV": 85.7,
+  "2000uV": 105.9,
+  "400uV": 119.5,
+  "100uV": 130.0,
+  "20uV": 141.7,
+  "xy_gain_at_0.25V_drop": 1.68,
+  "gm_over_id_eff": 6.71
+ },
+ "fine 4400/2933 FF": {
+  "20000uV": 35.4,
+  "2000uV": 41.3,
+  "400uV": 44.8,
+  "100uV": 47.5,
+  "20uV": 50.6,
+  "xy_gain_at_0.25V_drop": 1.0,
+  "gm_over_id_eff": 4.02
+ },
+ "coarse 275/183 TT": {
+  "20000uV": 48.8,
+  "2000uV": 62.3,
+  "400uV": 70.8,
+  "100uV": 77.3,
+  "20uV": 84.3,
+  "xy_gain_at_0.25V_drop": 1.26,
+  "gm_over_id_eff": 5.05
+ },
+ "coarse 275/183 SS": {
+  "20000uV": 70.5,
+  "2000uV": 91.0,
+  "400uV": 110.3,
+  "100uV": 128.7,
+  "20uV": 149.7,
+  "xy_gain_at_0.25V_drop": 1.68,
+  "gm_over_id_eff": 6.7
+ },
+ "coarse 275/183 FF": {
+  "20000uV": 36.7,
+  "2000uV": 45.2,
+  "400uV": 50.3,
+  "100uV": 54.4,
+  "20uV": 59.0,
+  "xy_gain_at_0.25V_drop": 1.0,
+  "gm_over_id_eff": 3.98
+ },
+ "fine 4400/2933 reference sign for -20 uV": 0.6999992,
+ "fine 4400/2933 reset 20 ps rni 0.25": {
+  "correct": false,
+  "td2_ps": null,
+  "fresh_ps": 75.09626999999999
+ },
+ "fine 4400/2933 reset 20 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 17.86774,
+  "fresh_ps": 75.09626999999999
+ },
+ "fine 4400/2933 reset 40 ps rni 0.25": {
+  "correct": false,
+  "td2_ps": null,
+  "fresh_ps": 75.09626999999999
+ },
+ "fine 4400/2933 reset 40 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 43.947160000000004,
+  "fresh_ps": 75.09626999999999
+ },
+ "fine 4400/2933 reset 80 ps rni 0.25": {
+  "correct": true,
+  "td2_ps": 26.187170000000002,
+  "fresh_ps": 75.09626999999999
+ },
+ "fine 4400/2933 reset 80 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 64.45616,
+  "fresh_ps": 75.09626999999999
+ },
+ "fine 4400/2933 reset 120 ps rni 0.25": {
+  "correct": true,
+  "td2_ps": 41.15446,
+  "fresh_ps": 75.09626999999999
+ },
+ "fine 4400/2933 reset 120 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 72.60677000000001,
+  "fresh_ps": 75.09626999999999
+ },
+ "fine 4400/2933 reset 160 ps rni 0.25": {
+  "correct": true,
+  "td2_ps": 50.58173,
+  "fresh_ps": 75.09626999999999
+ },
+ "fine 4400/2933 reset 160 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 74.22341,
+  "fresh_ps": 75.09626999999999
+ },
+ "fine 4400/2933 reset 200 ps rni 0.25": {
+  "correct": true,
+  "td2_ps": 56.81115,
+  "fresh_ps": 75.09626999999999
+ },
+ "fine 4400/2933 reset 200 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 74.31249,
+  "fresh_ps": 75.09626999999999
+ },
+ "fine 4400/2933 reset 300 ps rni 0.25": {
+  "correct": true,
+  "td2_ps": 65.75775,
+  "fresh_ps": 75.09626999999999
+ },
+ "fine 4400/2933 reset 300 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 74.32653,
+  "fresh_ps": 75.09626999999999
+ },
+ "coarse 275/183 reference sign for -20 uV": 0.6999992,
+ "coarse 275/183 reset 20 ps rni 0.25": {
+  "correct": false,
+  "td2_ps": null,
+  "fresh_ps": 84.32614000000001
+ },
+ "coarse 275/183 reset 20 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 20.50061,
+  "fresh_ps": 84.32614000000001
+ },
+ "coarse 275/183 reset 40 ps rni 0.25": {
+  "correct": false,
+  "td2_ps": null,
+  "fresh_ps": 84.32614000000001
+ },
+ "coarse 275/183 reset 40 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 42.887859999999996,
+  "fresh_ps": 84.32614000000001
+ },
+ "coarse 275/183 reset 80 ps rni 0.25": {
+  "correct": true,
+  "td2_ps": 32.93483,
+  "fresh_ps": 84.32614000000001
+ },
+ "coarse 275/183 reset 80 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 68.4223,
+  "fresh_ps": 84.32614000000001
+ },
+ "coarse 275/183 reset 120 ps rni 0.25": {
+  "correct": true,
+  "td2_ps": 38.37681,
+  "fresh_ps": 84.32614000000001
+ },
+ "coarse 275/183 reset 120 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 81.08319,
+  "fresh_ps": 84.32614000000001
+ },
+ "coarse 275/183 reset 160 ps rni 0.25": {
+  "correct": true,
+  "td2_ps": 48.15936,
+  "fresh_ps": 84.32614000000001
+ },
+ "coarse 275/183 reset 160 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 83.7265,
+  "fresh_ps": 84.32614000000001
+ },
+ "coarse 275/183 reset 200 ps rni 0.25": {
+  "correct": true,
+  "td2_ps": 55.70756,
+  "fresh_ps": 84.32614000000001
+ },
+ "coarse 275/183 reset 200 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 83.87179,
+  "fresh_ps": 84.32614000000001
+ },
+ "coarse 275/183 reset 300 ps rni 0.25": {
+  "correct": true,
+  "td2_ps": 68.89051,
+  "fresh_ps": 84.32614000000001
+ },
+ "coarse 275/183 reset 300 ps rni 1.0": {
+  "correct": true,
+  "td2_ps": 83.88837,
+  "fresh_ps": 84.32614000000001
+ },
+ "vcm 0.35 VDD": {
+  "gm_over_id_eff": 24.33,
+  "t20uV_ps": NaN,
+  "t2mV": NaN
+ },
+ "vcm 0.45 VDD": {
+  "gm_over_id_eff": 16.31,
+  "t20uV_ps": 263.0,
+  "t2mV": 225.9
+ },
+ "vcm 0.50 VDD": {
+  "gm_over_id_eff": 13.42,
+  "t20uV_ps": 188.4,
+  "t2mV": 162.2
+ },
+ "vcm 0.55 VDD": {
+  "gm_over_id_eff": 11.22,
+  "t20uV_ps": 146.6,
+  "t2mV": 125.9
+ },
+ "vcm 0.60 VDD": {
+  "gm_over_id_eff": 9.55,
+  "t20uV_ps": 121.2,
+  "t2mV": 103.4
+ },
+ "vcm 0.86 VDD": {
+  "gm_over_id_eff": 5.06,
+  "t20uV_ps": 75.1,
+  "t2mV": 61.4
+ },
+ "vcm 0.95 VDD": {
+  "gm_over_id_eff": 4.17,
+  "t20uV_ps": 70.1,
+  "t2mV": 56.9
+ }
+}

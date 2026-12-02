@@ -1,0 +1,255 @@
+schemify 1 shcomp
+  doc "c07 Writable Analog-LSB Bitcell (3*cu BEOL M3-M6 MOM over FEOL, W=0.55V, cv1=0, 46T analog, constant C_line)"
+  category mixed
+
+pin WL_WR in -100 -80
+pin BL_S inout -100 -60
+pin BLB_S inout -100 -40
+pin BL_W1 inout -100 -20
+pin BLB_W1 inout -100 0
+pin BL_W0 inout -100 20
+pin BLB_W0 inout -100 40
+pin V_POS in -100 60
+pin V_NEG in -100 80
+pin V_REST in -100 100
+pin BL_COL inout 100 -20
+pin VDD inout 100 0
+pin VSS inout 100 20
+
+impl sch schematic
+
+rect -80 -100 80 120
+line -100 -80 -80 -80
+line -100 -60 -80 -60
+line -100 -40 -80 -40
+line -100 -20 -80 -20
+line -100 0 -80 0
+line -100 20 -80 20
+line -100 40 -80 40
+line -100 60 -80 60
+line -100 80 -80 80
+line -100 100 -80 100
+line 80 -20 100 -20
+line 80 0 100 0
+line 80 20 100 20
+stext -75 -86 R0 WL_WR
+  size 0.1
+stext -75 54 R0 V_POS
+  size 0.1
+stext -75 74 R0 V_NEG
+  size 0.1
+stext 20 -26 R0 BL_COL
+  size 0.1
+stext -45 -114 R0 {name}
+
+# 3 Writable 6T SRAM bits: weight sign (qs/qsb) + 2-bit analog LSB magnitude (w1=2*cu, w0=1*cu)
+inst 000001 cells:c07_sram6t
+  at 0 0 R0
+  name U_WSIGN
+inst 000002 cells:c07_sram6t
+  at 0 160 R0
+  name U_W1
+inst 000003 cells:c07_sram6t
+  at 0 320 R0
+  name U_W0
+
+# Single-stage active-low decode for 2*cu (w1) and 1*cu (w0) -> LVT T-gate switches (12-16 fins total, 80ps SS safe!)
+inst 000004 cells:sar_nand2
+  at 320 120 R0
+  name U_D1P
+inst 000005 cells:sar_nand2
+  at 320 220 R0
+  name U_D1N
+inst 000006 cells:sar_inv
+  at 560 120 R0
+  name U_I1P
+inst 000007 cells:sar_inv
+  at 560 220 R0
+  name U_I1N
+
+inst 000008 cells:sar_nand2
+  at 320 340 R0
+  name U_D0P
+inst 000009 cells:sar_nand2
+  at 320 440 R0
+  name U_D0N
+inst 00000a cells:sar_inv
+  at 560 340 R0
+  name U_I0P
+inst 00000b cells:sar_inv
+  at 560 440 R0
+  name U_I0N
+
+# 3-way LVT T-gate switches routing bottom plate of 2*cu (n_c1) and 1*cu (n_c0) to V_POS, V_NEG, or V_REST
+inst 00000c cells:sar_tgate
+  at 860 100 R0
+  name U_SW1P
+inst 00000d cells:sar_tgate
+  at 860 200 R0
+  name U_SW1N
+inst 00000e cells:sar_tgate
+  at 860 300 R0
+  name U_SW1R
+
+inst 00000f cells:sar_tgate
+  at 860 420 R0
+  name U_SW0P
+inst 000010 cells:sar_tgate
+  at 860 520 R0
+  name U_SW0N
+inst 000011 cells:sar_tgate
+  at 860 620 R0
+  name U_SW0R
+
+# BEOL M3-M6 MOM capacitors stacked directly over FEOL (zero extra XY area, W=0.55V, cv1=0, top plates permanently tied to BL_COL!)
+inst 000012 asap7:momcap
+  at 1140 200 R0
+  name C_MOM_2U
+  nf 8
+  l 1.0
+  layers 4
+  m 2
+inst 000013 asap7:momcap
+  at 1140 520 R0
+  name C_MOM_1U
+  nf 8
+  l 1.0
+  layers 4
+  m 1
+
+# SRAM nets
+label 100001 -80 -20 R0 WL_WR
+label 100002 -80 0 R0 BL_S
+label 100003 -80 20 R0 BLB_S
+label 100004 80 -20 R0 qs
+label 100005 80 0 R0 qsb
+label 100006 80 20 R0 VDD
+label 100007 80 40 R0 VSS
+
+label 100008 -80 140 R0 WL_WR
+label 100009 -80 160 R0 BL_W1
+label 10000a -80 180 R0 BLB_W1
+label 10000b 80 140 R0 qw1
+label 10000c 80 160 R0 qw1b
+label 10000d 80 180 R0 VDD
+label 10000e 80 200 R0 VSS
+
+label 10000f -80 300 R0 WL_WR
+label 100010 -80 320 R0 BL_W0
+label 100011 -80 340 R0 BLB_W0
+label 100012 80 300 R0 qw0
+label 100013 80 320 R0 qw0b
+label 100014 80 340 R0 VDD
+label 100015 80 360 R0 VSS
+
+# Decode nets for 2*cu (qs=0 -> +weight -> V_POS, qs=1 -> -weight -> V_NEG)
+label 100016 240 100 R0 qw1
+label 100017 240 120 R0 qsb
+label 100018 400 100 R0 en1pb
+label 100019 400 120 R0 VDD
+label 10001a 400 140 R0 VSS
+
+label 10001b 240 200 R0 qw1
+label 10001c 240 220 R0 qs
+label 10001d 400 200 R0 en1nb
+label 10001e 400 220 R0 VDD
+label 10001f 400 240 R0 VSS
+
+label 100020 480 100 R0 en1pb
+label 100021 640 100 R0 en1p
+label 100022 640 120 R0 VDD
+label 100023 640 140 R0 VSS
+
+label 100024 480 200 R0 en1nb
+label 100025 640 200 R0 en1n
+label 100026 640 220 R0 VDD
+label 100027 640 240 R0 VSS
+
+# Decode nets for 1*cu
+label 100028 240 320 R0 qw0
+label 100029 240 340 R0 qsb
+label 10002a 400 320 R0 en0pb
+label 10002b 400 340 R0 VDD
+label 10002c 400 360 R0 VSS
+
+label 10002d 240 420 R0 qw0
+label 10002e 240 440 R0 qs
+label 10002f 400 420 R0 en0nb
+label 100030 400 440 R0 VDD
+label 100031 400 460 R0 VSS
+
+label 100032 480 320 R0 en0pb
+label 100033 640 320 R0 en0p
+label 100034 640 340 R0 VDD
+label 100035 640 360 R0 VSS
+
+label 100036 480 420 R0 en0nb
+label 100037 640 420 R0 en0n
+label 100038 640 440 R0 VDD
+label 100039 640 460 R0 VSS
+
+# 3-way T-gate switch nets for 2*cu (n_c1)
+label 10003a 780 80 R0 V_POS
+label 10003b 940 80 R0 n_c1
+label 10003c 780 100 R0 en1p
+label 10003d 780 120 R0 en1pb
+label 10003e 940 100 R0 VDD
+label 10003f 940 120 R0 VSS
+
+label 100040 780 180 R0 V_NEG
+label 100041 940 180 R0 n_c1
+label 100042 780 200 R0 en1n
+label 100043 780 220 R0 en1nb
+label 100044 940 200 R0 VDD
+label 100045 940 220 R0 VSS
+
+label 100046 780 280 R0 V_REST
+label 100047 940 280 R0 n_c1
+label 100048 780 300 R0 qw1b
+label 100049 780 320 R0 qw1
+label 10004a 940 300 R0 VDD
+label 10004b 940 320 R0 VSS
+
+# 3-way T-gate switch nets for 1*cu (n_c0)
+label 10004c 780 400 R0 V_POS
+label 10004d 940 400 R0 n_c0
+label 10004e 780 420 R0 en0p
+label 10004f 780 440 R0 en0pb
+label 100050 940 420 R0 VDD
+label 100051 940 440 R0 VSS
+
+label 100052 780 500 R0 V_NEG
+label 100053 940 500 R0 n_c0
+label 100054 780 520 R0 en0n
+label 100055 780 540 R0 en0nb
+label 100056 940 520 R0 VDD
+label 100057 940 540 R0 VSS
+
+label 100058 780 600 R0 V_REST
+label 100059 940 600 R0 n_c0
+label 10005a 780 620 R0 qw0b
+label 10005b 780 640 R0 qw0
+label 10005c 940 620 R0 VDD
+label 10005d 940 640 R0 VSS
+
+# MOM capacitor top/bottom/sub nets (top plates ALWAYS tied to BL_COL, sub shield to VSS)
+label 10005e 1140 170 R0 BL_COL
+label 10005f 1140 230 R0 n_c1
+label 100062 1160 200 R0 VSS
+label 100060 1140 490 R0 BL_COL
+label 100061 1140 550 R0 n_c0
+label 100063 1160 520 R0 VSS
+
+port 200001 -400 -400 R0 WL_WR
+port 200002 -400 -360 R0 BL_S
+port 200003 -400 -320 R0 BLB_S
+port 200004 -400 -280 R0 BL_W1
+port 200005 -400 -240 R0 BLB_W1
+port 200006 -400 -200 R0 BL_W0
+port 200007 -400 -160 R0 BLB_W0
+port 200008 -400 -120 R0 V_POS
+port 200009 -400 -80 R0 V_NEG
+port 20000a -400 -40 R0 V_REST
+port 20000b -400 0 R0 BL_COL
+port 20000c -400 40 R0 VDD
+port 20000d -400 80 R0 VSS

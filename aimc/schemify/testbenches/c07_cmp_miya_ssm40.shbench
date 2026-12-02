@@ -1,0 +1,93 @@
+schemify 1 shbench
+  doc "c07 sar_miyahara_cmp at ssm40: +80 uV on 980f C_h, decision time, kickback, energy"
+  corner ssm40
+
+inst 000001 core:vsource
+  at 0 0 R0
+  name VDD
+  value 0.63
+inst 000004 core:vsource
+  at 300 0 R0
+  name VCK
+  value "pulse(0 0.63 50p 5p 5p 150p 400p)"
+inst 000007 core:cap
+  at 600 0 R0
+  name CHP
+  value 980f
+inst 00000a core:cap
+  at 900 0 R0
+  name CHN
+  value 980f
+inst 00000d cells:sar_miyahara_cmp
+  at 1200 0 R0
+  name X1
+inst 00000p core:bsource
+  at 1500 0 R0
+  name BK
+  src V
+  func v(inp)-v(inn)
+inst 00000s core:bsource
+  at 1800 0 R0
+  name BD
+  src V
+  func abs(v(outp)-v(outn))
+inst 00000w core:bsource
+  at 2100 0 R0
+  name BS
+  src V
+  func v(outp)-v(outn)
+inst 00000z asap7:nmos_slvt
+  at 0 200 R0
+  name MOSDI
+  nfin 1
+
+label 100002 0 -30 R0 vdd
+label 100003 0 30 R0 0
+label 100005 300 -30 R0 clk
+label 100006 300 30 R0 0
+label 100008 600 -30 R0 inp
+label 100009 600 30 R0 0
+label 10000b 900 -30 R0 inn
+label 10000c 900 30 R0 0
+label 10000e 1120 -20 R0 inp
+label 10000f 1120 0 R0 inn
+label 10000g 1120 20 R0 clk
+label 10000h 1280 -20 R0 outp
+label 10000j 1280 0 R0 outn
+label 10000k 1280 20 R0 vdd
+label 10000m 1280 40 R0 0
+label 10000q 1500 -30 R0 kd
+label 10000r 1500 30 R0 0
+label 10000t 1800 -30 R0 dd
+label 10000v 1800 30 R0 0
+label 10000x 2100 -30 R0 od
+label 10000y 2100 30 R0 0
+label 100010 20 170 R0 0
+label 100011 -20 200 R0 0
+label 100012 20 230 R0 0
+label 100013 20 200 R0 0
+
+corner ssm40
+  lib ${PDK_MODELS} ss
+
+output t_dec "cross(v(dd), 0.315, 1, 1) - 52.5p"
+  unit s
+output decision "sign(at(v(od), 190p))"
+output out_diff_end "at(v(od), 190p)"
+  unit V
+output loser_level "at(min(v(outp), v(outn)), 190p)"
+  unit V
+output kick_max "ymax(abs(v(kd) - 8e-05))"
+  unit V
+output kick_left "at(v(kd), 440p) - 8e-05"
+  unit V
+output E_vdd "-at(integ(i(vdd)), 449p)*0.63"
+  unit J
+output E_clk "-at(integ(i(vck)*v(clk)), 449p)"
+  unit J
+
+code tran spice
+  | .temp -40
+  | .options reltol=1e-6 vntol=1e-9 abstol=1e-15 method=gear maxord=2
+  | .ic v(inp)=0.34504 v(inn)=0.34496 v(outp)=0 v(outn)=0 v(x1.fn)=0.63 v(x1.fp)=0.63
+  | .tran 0.2p 450p

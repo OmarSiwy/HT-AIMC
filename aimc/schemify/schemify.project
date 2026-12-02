@@ -1,0 +1,9 @@
+schemify 1 project
+
+lib cells path components
+lib asap7 path primitives
+lib testbenches path testbenches
+lib tech map /home/omare/Documents/Projects/EDA-Tools/Schematic/Schemify-zig/examples/asap7/.schemify/pdks/asap7/local/tech.map
+
+set PDK_ROOT /home/omare/pdks/asap7_pdk_r1p7
+set PDK_MODELS /home/omare/Documents/Projects/EDA-Tools/Schematic/Schemify-zig/examples/asap7/.schemify/pdks/asap7/local/models/corners.lib

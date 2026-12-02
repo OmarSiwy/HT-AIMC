@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<klayout-macro>
+ <description>ASAP7 KLayout Device &amp; Passive Extraction (MOSFETs + MOM Cap + Resistor + Inductor)</description>
+ <version>1.0</version>
+ <category>lvs</category>
+ <prolog/>
+ <epilog/>
+ <doc/>
+ <autorun>false</autorun>
+ <autorun-early>false</autorun-early>
+ <priority>0</priority>
+ <shortcut/>
+ <show-in-menu>true</show-in-menu>
+ <group-name>lvs_scripts</group-name>
+ <menu-path>tools_menu.lvs.end</menu-path>
+ <interpreter>dsl</interpreter>
+ <dsl-interpreter-name>lvs-dsl-xml</dsl-interpreter-name>
+ <text># ASAP7 KLayout Extraction Script using ASAP7_for_KLayout layer map
+# Batch run: klayout -b -r asap7_extract.lylvs -rd input=cell.gds -rd topcell=cell -rd out_net=cell.ext.spice
+
+if $input
+  if $topcell
+    source($input, $topcell)
+  else
+    source($input)
+  end
+end
+
+deep
+report_lvs($report || "asap7_lvs.lvsdb")
+
+# Layer map matching laurentc2/ASAP7_for_KLayout
+nwell   = input(1, 0)
+fin     = input(2, 0)
+gate    = input(7, 0)
+active  = input(11, 0)
+nselect = input(12, 0)
+pselect = input(13, 0)
+lig     = input(16, 0)
+lisd    = input(17, 0)
+v0      = input(18, 0)
+m1      = input(19, 0)
+m1_pin  = labels(19, 2)
+m2      = input(20, 0)
+m2_pin  = labels(20, 2)
+v1      = input(21, 0)
+v2      = input(25, 0)
+m3      = input(30, 0)
+m3_pin  = labels(30, 2)
+v3      = input(35, 0)
+m4      = input(40, 0)
+m4_pin  = labels(40, 2)
+v4      = input(45, 0)
+m5      = input(50, 0)
+m5_pin  = labels(50, 2)
+v5      = input(55, 0)
+m6      = input(60, 0)
+m6_pin  = labels(60, 2)
+v6      = input(65, 0)
+m7      = input(70, 0)
+m7_pin  = labels(70, 2)
+v7      = input(75, 0)
+m8      = input(80, 0)
+m8_pin  = labels(80, 2)
+v8      = input(85, 0)
+m9      = input(90, 0)
+m9_pin  = labels(90, 2)
+slvt    = input(97, 0)
+lvt     = input(98, 0)
+sramvt  = input(110, 0)
+
+# Derived layers
+bulk    = polygon_layer
+nsd     = active &amp; nselect - nwell
+psd     = active &amp; pselect &amp; nwell
+ntap    = active &amp; nselect &amp; nwell
+ptap    = active &amp; pselect - nwell
+
+nmos_ch = nsd &amp; gate
+pmos_ch = psd &amp; gate
+n_sd    = nsd - gate
+p_sd    = psd - gate
+
+# Extract FinFETs by VT class
+extract_devices(mos4("nmos_slvt"), { "SD" =&gt; n_sd, "G" =&gt; nmos_ch &amp; slvt, "tS" =&gt; n_sd, "tD" =&gt; n_sd, "tG" =&gt; gate, "W" =&gt; bulk })
+extract_devices(mos4("nmos_lvt"),  { "SD" =&gt; n_sd, "G" =&gt; nmos_ch &amp; lvt,  "tS" =&gt; n_sd, "tD" =&gt; n_sd, "tG" =&gt; gate, "W" =&gt; bulk })
+extract_devices(mos4("nmos_rvt"),  { "SD" =&gt; n_sd, "G" =&gt; nmos_ch - slvt - lvt, "tS" =&gt; n_sd, "tD" =&gt; n_sd, "tG" =&gt; gate, "W" =&gt; bulk })
+
+extract_devices(mos4("pmos_slvt"), { "SD" =&gt; p_sd, "G" =&gt; pmos_ch &amp; slvt, "tS" =&gt; p_sd, "tD" =&gt; p_sd, "tG" =&gt; gate, "W" =&gt; nwell })
+extract_devices(mos4("pmos_lvt"),  { "SD" =&gt; p_sd, "G" =&gt; pmos_ch &amp; lvt,  "tS" =&gt; p_sd, "tD" =&gt; p_sd, "tG" =&gt; gate, "W" =&gt; nwell })
+extract_devices(mos4("pmos_rvt"),  { "SD" =&gt; p_sd, "G" =&gt; pmos_ch - slvt - lvt, "tS" =&gt; p_sd, "tD" =&gt; p_sd, "tG" =&gt; gate, "W" =&gt; nwell })
+
+# Connectivity FEOL -> M9
+connect(n_sd, lisd)
+connect(p_sd, lisd)
+connect(ntap, lisd)
+connect(ptap, lisd)
+connect(ntap, nwell)
+connect(ptap, bulk)
+connect(gate, lig)
+connect(lisd, v0)
+connect(lig, v0)
+connect(v0, m1)
+connect(m1, m1_pin)
+connect(m1, v1)
+connect(v1, m2)
+connect(m2, m2_pin)
+connect(m2, v2)
+connect(v2, m3)
+connect(m3, m3_pin)
+connect(m3, v3)
+connect(v3, m4)
+connect(m4, m4_pin)
+connect(m4, v4)
+connect(v4, m5)
+connect(m5, m5_pin)
+connect(m5, v5)
+connect(v5, m6)
+connect(m6, m6_pin)
+connect(m6, v6)
+connect(v6, m7)
+connect(m7, m7_pin)
+connect(m7, v7)
+connect(v7, m8)
+connect(m8, m8_pin)
+connect(m8, v8)
+connect(v8, m9)
+connect(m9, m9_pin)
+
+netlist
+if $out_net
+  target_netlist($out_net, write_spice, "Extracted by ASAP7 KLayout LVS/Extraction")
+end
+</text>
+</klayout-macro>

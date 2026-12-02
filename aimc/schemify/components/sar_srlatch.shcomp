@@ -1,0 +1,58 @@
+schemify 1 shcomp
+  doc "Async SAR SR latch (2x tapered SLVT NAND2)"
+  category digital
+
+pin SB in -80 -20
+pin RB in -80 0
+pin Q out 80 -20
+pin QB out 80 0
+pin VDD inout 80 20
+pin VSS inout 80 40
+
+impl sch schematic
+
+rect -60 -40 60 56
+line -80 -20 -60 -20
+line -80 0 -60 0
+line 60 -20 80 -20
+line 60 0 80 0
+line 60 20 80 20
+line 60 40 80 40
+stext -55 -26 R0 SB
+  size 0.1
+stext -55 -6 R0 RB
+  size 0.1
+stext 5 -26 R0 Q
+  size 0.1
+stext 5 -6 R0 QB
+  size 0.1
+stext 5 14 R0 VDD
+  size 0.1
+stext 5 34 R0 VSS
+  size 0.1
+stext -40 -54 R0 {name}
+
+inst 000001 cells:sar_nand2
+  at 0 0 R0
+  name U_SET
+inst 000002 cells:sar_nand2
+  at 300 0 R0
+  name U_RST
+
+label 100001 -80 -20 R0 SB
+label 100002 -80 0 R0 QB
+label 100003 80 -20 R0 Q
+label 100004 80 0 R0 VDD
+label 100005 80 20 R0 VSS
+label 100006 220 -20 R0 RB
+label 100007 220 0 R0 Q
+label 100008 380 -20 R0 QB
+label 100009 380 0 R0 VDD
+label 10000a 380 20 R0 VSS
+
+port 200001 -400 -400 R0 SB
+port 200002 -400 -360 R0 RB
+port 200003 -400 -320 R0 Q
+port 200004 -400 -280 R0 QB
+port 200005 -400 -240 R0 VDD
+port 200006 -400 -200 R0 VSS

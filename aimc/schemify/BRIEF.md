@@ -1,0 +1,14 @@
+# Brief: benches for the corrected Free tile (Schemify, ASAP7)
+
+Read first: `design.py` (all parameters), `gen.py` (how cells and benches are written), `cells.py` (comparator `dtfb`, bitcell `free_cell`, helpers `m c v b`, `wctl`, examples of benches), the proposal (`~/Downloads/ASAP7 Analog IMC Tile Design.pdf`, the Free tile), and `../docs/architecture/README.md` for the background.
+
+## The tile (corrected Free)
+64 rows per conversion: line A = rows 0..31, line B = rows 32..63 with A_i/B_i swapped. Cell = 15 MOM sub-caps C_ij = 2^(i+j) CMIN, top plate on the line, bottom plate switched (static, by weight) to A_i, B_i or VSS. **Correction**: row wires rest at VDD/2 and step to VDD or 0 (A_i and B_i opposite) — the proposal's 0 -> VDD drive loses negative products (`sign_*` benches prove both). Reset: line to V_cm, wires to mid. Then evaluate; the line is sampled onto C_h by a bootstrapped NMOS lvt switch; a 7-cycle nonbinary partial loop-unrolled SAR (1b, 2b, 2b, then 4 x 1b alternating fine comparators, CDAC 10 % of C_h) converts A - B; 6 channels interleave per block. All capacitors are K x the proposal's (design.py), because the signal halves.
+
+## Rules
+- Work only in `aimc/schemify/`, in your own files: `<block>.py` (cells + benches, using gen.py), benches named `<block>_*`. Do not edit gen.py, design.py, cells.py (ask the lead through SendMessage if you need a change there). Never touch `~/Documents/Projects/EDA-Tools/Schematic/` (another session works there; use its binary read-only).
+- Run: from the Schemify-zig repo, `nix develop --command bash -c "cd <this dir>; <schemify> --project <this dir> run <bench>.shbench --dialect ngspice --corner <c>"`, binary `~/Documents/Projects/EDA-Tools/Schematic/Schemify-zig/zig-out/bin/schemify`. Temperature goes in the bench code (`.temp`); corners in design.CORNERS: tt27, ssm40, ss125, ff125. Use `.options reltol=1e-6 vntol=1e-9 abstol=1e-15 method=gear maxord=2` whenever a result is below 1 mV, `.ic` to start from a real reset state (uic starts every node at 0 and lies), and check BOTH signs of any differential result.
+- At most 4 simulations at once; kill only your own processes by PID; no pkill. Stop below 15 GB free disk. No commits.
+- Every bench must report its energy: `integ` of each supply's current x its voltage over one cycle (both VDD and the mid rail), per operation.
+- Report numbers at all four corners. Mark [sim] (this simulation), [model] or [assumed]. If the proposal's number does not hold, say so plainly with yours; if you change the proposal's circuit, say what and why (as the comparator's stage-2 tail in cells.py).
+- Deliver `<block>.md` (at most 80 lines): what was built (devices, sizes), each bench, a table of results per corner, energy per operation, area (fins x 0.00146 um2 x 1.3, caps / density), what is not modelled. Then reply in at most 20 lines with the numbers the scorecard needs (listed in your task).

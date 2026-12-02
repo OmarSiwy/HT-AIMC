@@ -1,0 +1,52 @@
+schemify 1 shprim
+  doc "ASAP7 M8/M9 planar spiral inductor (physical geometry params turns, w_nm, s_nm, din_nm; modified Wheeler pi-model)"
+  prefix XL
+  category inductor
+
+pin p inout 0 -30
+pin n inout 0 30
+pin sub in 20 0
+
+param turns 3
+  doc "number of square spiral turns on M9 with M8 underpass"
+param w_nm 120
+  doc "trace width in nm (>=120nm for M8/M9 long runs)"
+param s_nm 120
+  doc "turn-to-turn spacing in nm"
+param din_nm 1000
+  doc "inner square opening diameter in nm"
+param m 1
+  doc "parallel multiplier"
+
+impl spice spice
+  format spice "X{name} {p} {n} {sub} asap7_ind turns={turns} w_nm={w_nm} s_nm={s_nm} din_nm={din_nm} m={m}"
+  format spectre "{name} ({p} {n} {sub}) asap7_ind turns={turns} w_nm={w_nm} s_nm={s_nm} din_nm={din_nm} m={m}"
+
+line 0 -30 0 -18
+rect -8 -18 8 18
+line 0 18 0 30
+line 8 0 20 0
+
+stext 22 -22 R0 {name}
+  size 0.14
+stext 22 -8 R0 IND
+  size 0.12
+stext 22 6 R0 N={turns}
+  size 0.12
+
+body spice
+  | .subckt asap7_ind p n sub turns=3 w_nm=120 s_nm=120 din_nm=1000 m=1
+  | .param dout = {din_nm + 2.0 * turns * (w_nm + s_nm) - 2.0 * s_nm}
+  | .param davg = {0.5 * (din_nm + dout) * 1e-9}
+  | .param rho  = {(dout - din_nm) / (dout + din_nm)}
+  | .param l_val = {(2.34 * 1.256637e-6 * turns * turns * davg / (1.0 + 2.75 * rho)) / m}
+  | .param len_sq = {(4.0 * turns * davg * 1e9) / w_nm}
+  | .param r_ser = {(0.65 * len_sq + 2.0) / m}
+  | .param c_ox  = {max(0.2e-15, 4.0 * turns * (davg * 1e6) * (w_nm * 1e-3) * 0.045e-15 * m)}
+  | .param c_ov  = {max(0.05e-15, turns * (w_nm * 1e-3) * (w_nm * 1e-3) * 0.12e-15 * m)}
+  | Rs p mid {r_ser}
+  | Ls mid n {l_val}
+  | Cp p n {c_ov}
+  | Cox1 p sub {c_ox * 0.5}
+  | Cox2 n sub {c_ox * 0.5}
+  | .ends asap7_ind

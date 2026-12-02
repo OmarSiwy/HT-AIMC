@@ -1,0 +1,157 @@
+schemify 1 shbench
+  doc "c07_analog_cell at tt27: SRAM write (w=+3 vs w=-3 vs w=+1) + 0.55V BEOL MOM compute settling on 100f BL_COL"
+  corner tt27
+
+inst 000001 core:vsource
+  at 0 0 R0
+  name VDD
+  value 0.7
+inst 000002 core:vsource
+  at 200 0 R0
+  name VWL
+  value "pulse(0 0.7 20p 5p 5p 120p 2000p)"
+inst 000003 core:vsource
+  at 400 0 R0
+  name VPOS
+  value "pulse(0.35 0.625 250p 8p 8p 300p 2000p)"
+inst 000004 core:vsource
+  at 600 0 R0
+  name VNEG
+  value "pulse(0.35 0.075 250p 8p 8p 300p 2000p)"
+inst 000005 core:vsource
+  at 800 0 R0
+  name VREST
+  value 0.35
+
+# Cell A: write w = +3 (qs=0, w1=1, w0=1) onto BL_A (100f load, precharged to 0.35V)
+inst 000006 core:vsource
+  at 1000 0 R0
+  name VHI
+  value 0.7
+inst 000007 core:vsource
+  at 1200 0 R0
+  name VLO
+  value 0
+inst 000008 cells:c07_analog_cell
+  at 300 300 R0
+  name XA_P3
+inst 000009 core:cap
+  at 600 300 R0
+  name CBLA
+  value 100f
+
+# Cell B: write w = -3 (qs=1, w1=1, w0=1) onto BL_B (100f load)
+inst 00000a cells:c07_analog_cell
+  at 900 300 R0
+  name XB_M3
+inst 00000b core:cap
+  at 1200 300 R0
+  name CBLB
+  value 100f
+
+# Cell C: write w = +1 (qs=0, w1=0, w0=1) onto BL_C (100f load)
+inst 00000c cells:c07_analog_cell
+  at 1500 300 R0
+  name XC_P1
+inst 00000d core:cap
+  at 1800 300 R0
+  name CBLC
+  value 100f
+
+inst 00000e asap7:nmos_slvt
+  at 0 200 R0
+  name MOSDI
+  nfin 1
+
+label 100001 0 -30 R0 vdd
+label 100002 0 30 R0 0
+label 100003 200 -30 R0 wl_wr
+label 100004 200 30 R0 0
+label 100005 400 -30 R0 v_pos
+label 100006 400 30 R0 0
+label 100007 600 -30 R0 v_neg
+label 100008 600 30 R0 0
+label 100009 800 -30 R0 v_rest
+label 10000a 800 30 R0 0
+label 10000b 1000 -30 R0 vhi
+label 10000c 1000 30 R0 0
+label 10000d 1200 -30 R0 vlo
+label 10000e 1200 30 R0 0
+
+# XA_P3 pins (at 300, 300)
+label 100010 200 220 R0 wl_wr
+label 100011 200 240 R0 vlo
+label 100012 200 260 R0 vhi
+label 100013 200 280 R0 vhi
+label 100014 200 300 R0 vlo
+label 100015 200 320 R0 vhi
+label 100016 200 340 R0 vlo
+label 100017 200 360 R0 v_pos
+label 100018 200 380 R0 v_neg
+label 100019 200 400 R0 v_rest
+label 10001a 400 280 R0 bl_a
+label 10001b 400 300 R0 vdd
+label 10001c 400 320 R0 0
+label 10001d 600 270 R0 bl_a
+label 10001e 600 330 R0 0
+
+# XB_M3 pins (at 900, 300)
+label 100020 800 220 R0 wl_wr
+label 100021 800 240 R0 vhi
+label 100022 800 260 R0 vlo
+label 100023 800 280 R0 vhi
+label 100024 800 300 R0 vlo
+label 100025 800 320 R0 vhi
+label 100026 800 340 R0 vlo
+label 100027 800 360 R0 v_pos
+label 100028 800 380 R0 v_neg
+label 100029 800 400 R0 v_rest
+label 10002a 1000 280 R0 bl_b
+label 10002b 1000 300 R0 vdd
+label 10002c 1000 320 R0 0
+label 10002d 1200 270 R0 bl_b
+label 10002e 1200 330 R0 0
+
+# XC_P1 pins (at 1500, 300)
+label 100030 1400 220 R0 wl_wr
+label 100031 1400 240 R0 vlo
+label 100032 1400 260 R0 vhi
+label 100033 1400 280 R0 vlo
+label 100034 1400 300 R0 vhi
+label 100035 1400 320 R0 vhi
+label 100036 1400 340 R0 vlo
+label 100037 1400 360 R0 v_pos
+label 100038 1400 380 R0 v_neg
+label 100039 1400 400 R0 v_rest
+label 10003a 1600 280 R0 bl_c
+label 10003b 1600 300 R0 vdd
+label 10003c 1600 320 R0 0
+label 10003d 1800 270 R0 bl_c
+label 10003e 1800 330 R0 0
+
+label 100040 20 170 R0 0
+label 100041 -20 200 R0 0
+label 100042 20 230 R0 0
+label 100043 20 200 R0 0
+
+corner tt27
+  lib ${PDK_MODELS} tt
+
+output dv_p3_80ps "at(v(bl_a), 330p) - at(v(bl_a), 245p)"
+  unit V
+output dv_p3_end "at(v(bl_a), 500p) - at(v(bl_a), 245p)"
+  unit V
+output dv_m3_end "at(v(bl_b), 500p) - at(v(bl_b), 245p)"
+  unit V
+output dv_p1_end "at(v(bl_c), 500p) - at(v(bl_c), 245p)"
+  unit V
+output ratio_p3_p1 "(at(v(bl_a), 500p) - at(v(bl_a), 245p)) / (at(v(bl_c), 500p) - at(v(bl_c), 245p))"
+output sym_err_p3_m3 "(at(v(bl_a), 500p) - at(v(bl_a), 245p)) + (at(v(bl_b), 500p) - at(v(bl_b), 245p))"
+  unit V
+output settle_err_80ps "(at(v(bl_a), 330p) - at(v(bl_a), 500p)) / (at(v(bl_a), 500p) - at(v(bl_a), 245p))"
+
+code tran spice
+  | .temp 27
+  | .options reltol=1e-6 vntol=1e-9 abstol=1e-15 method=gear maxord=2
+  | .ic v(bl_a)=0.35 v(bl_b)=0.35 v(bl_c)=0.35
+  | .tran 0.5p 520p uic
